@@ -599,410 +599,49 @@
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="projects-hero">
-    <div class="container">
-        <h1 data-aos="fade-up">Our Projects</h1>
-        <p data-aos="fade-up" data-aos-delay="200">
-            Discover innovative solutions built by our talented members using cutting-edge technologies
-        </p>
-    </div>
-</section>
-
-<!-- Projects Section -->
-<section class="projects-section">
-    <div class="container">
-        <!-- Navigation Tabs -->
-        <div class="projects-nav" data-aos="fade-up">
-            <a href="{{ url_for('main.projects') }}" class="nav-tab {% if not current_category %}active{% endif %}">All Projects</a>
-            <a href="{{ url_for('main.projects', category='web') }}" class="nav-tab {% if current_category == 'web' %}active{% endif %}">Web Development</a>
-            <a href="{{ url_for('main.projects', category='mobile') }}" class="nav-tab {% if current_category == 'mobile' %}active{% endif %}">Mobile Apps</a>
-            <a href="{{ url_for('main.projects', category='ai') }}" class="nav-tab {% if current_category == 'ai' %}active{% endif %}">AI/ML</a>
-            <a href="{{ url_for('main.projects', category='iot') }}" class="nav-tab {% if current_category == 'iot' %}active{% endif %}">IoT</a>
-            <a href="{{ url_for('main.projects', category='data') }}" class="nav-tab {% if current_category == 'data' %}active{% endif %}">Data Science</a>
-            <a href="{{ url_for('main.projects', category='cybersecurity') }}" class="nav-tab {% if current_category == 'cybersecurity' %}active{% endif %}">Cybersecurity</a>
-        </div>
-        
-        <!-- Featured Project -->
-        {% if projects and projects|length > 0 %}
-        {% set featured_project = projects[0] %}
-        <div class="featured-project" data-aos="fade-up" data-aos-delay="200">
-            <span class="featured-badge">Featured Project</span>
-            
-            <div class="featured-content">
-                <div class="featured-info">
-                    <h2>{{ featured_project.title }}</h2>
-                    <p class="featured-description">
-                        {{ featured_project.description[:300] }}{% if featured_project.description|length > 300 %}...{% endif %}
-                    </p>
-                    
-                    {% if featured_project.technologies %}
-                    <div class="tech-stack">
-                        {% for tech in featured_project.get_technologies_list()[:6] %}
-                        <span class="tech-badge">{{ tech }}</span>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                    
-                    <div class="featured-stats">
-                        <div class="stat-item">
-                            <span class="stat-number">{{ projects|length }}</span>
-                            <span class="stat-label">Total Projects</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-number">
-                                {% if featured_project.team_members %}
-                                    {{ featured_project.get_team_list()|length }}
-                                {% else %}
-                                    1
-                                {% endif %}
-                            </span>
-                            <span class="stat-label">Team Members</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-number">{{ featured_project.created_at.strftime('%Y') }}</span>
-                            <span class="stat-label">Year Completed</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-number">{{ featured_project.status|title }}</span>
-                            <span class="stat-label">Project Status</span>
-                        </div>
-                    </div>
-                    
-                    <div class="featured-actions">
-                        {% if featured_project.demo_link %}
-                        <a href="{{ featured_project.demo_link }}" class="btn-primary" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> View Demo
-                        </a>
-                        {% endif %}
-                        {% if featured_project.github_link %}
-                        <a href="{{ featured_project.github_link }}" class="btn-secondary" target="_blank">
-                            <i class="fab fa-github"></i> Source Code
-                        </a>
-                        {% endif %}
-                    </div>
-                </div>
-                
-                <div class="featured-image">
-                    {% if featured_project.image %}
-                        <img src="{{ featured_project.image }}" alt="{{ featured_project.title }}">
-                    {% else %}
-                        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80" alt="Project Image">
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        {% else %}
-        <div class="featured-project" data-aos="fade-up" data-aos-delay="200">
-            <span class="featured-badge">Featured Project</span>
-            
-            <div class="featured-content">
-                <div class="featured-info">
-                    <h2>Smart Campus Navigator</h2>
-                    <p class="featured-description">
-                        A comprehensive mobile application that helps students navigate KIUT campus, 
-                        find available study spaces, discover campus events in real-time, and connect 
-                        with peers. Built with React Native and integrated with Google Maps API.
-                    </p>
-                    
-                    <div class="tech-stack">
-                        <span class="tech-badge">React Native</span>
-                        <span class="tech-badge">Node.js</span>
-                        <span class="tech-badge">MongoDB</span>
-                        <span class="tech-badge">Google Maps API</span>
-                        <span class="tech-badge">Firebase</span>
-                        <span class="tech-badge">TypeScript</span>
-                    </div>
-                    
-                    <div class="featured-stats">
-                        <div class="stat-item">
-                            <span class="stat-number">1.2k</span>
-                            <span class="stat-label">Downloads</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-number">5</span>
-                            <span class="stat-label">Team Members</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-number">2024</span>
-                            <span class="stat-label">Year Completed</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-number">4.8★</span>
-                            <span class="stat-label">App Rating</span>
-                        </div>
-                    </div>
-                    
-                    <div class="featured-actions">
-                        <a href="#" class="btn-primary">
-                            <i class="fas fa-external-link-alt"></i> View Demo
-                        </a>
-                        <a href="#" class="btn-secondary">
-                            <i class="fab fa-github"></i> Source Code
-                        </a>
-                    </div>
-                </div>
-                
-                <div class="featured-image">
-                    <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80" alt="Smart Campus Navigator">
-                </div>
-            </div>
-        </div>
-        {% endif %}
-        
-        <!-- Filter Section -->
-        <div class="filter-section" data-aos="fade-up">
-            <h3 class="filter-title">Filter Projects</h3>
-            <div class="search-filter">
-                <input type="text" class="search-input" placeholder="Search projects by name, technology, or description..." id="project-search">
-                <select class="filter-select" id="difficulty-filter">
-                    <option value="">All Difficulties</option>
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
-                </select>
-                <select class="filter-select" id="status-filter">
-                    <option value="">All Status</option>
-                    <option value="completed">Completed</option>
-                    <option value="in-progress">In Progress</option>
-                    <option value="planning">Planning</option>
-                </select>
-            </div>
-        </div>
-        
-        <!-- Projects Grid -->
-        <h2 class="section-title" data-aos="fade-up">
-            {% if current_category %}
-                {{ current_category|title }} Projects
-            {% else %}
-                All Projects
-            {% endif %}
-        </h2>
-        
-        {% if projects %}
-        <div class="projects-grid" id="projects-grid">
-            {% for project in projects %}
-            <div class="project-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}"
-                 data-name="{{ project.title|lower }}"
-                 data-difficulty="{{ project.difficulty|default('intermediate') }}"
-                 data-status="{{ project.status|default('completed') }}">
-                {% if project.image %}
-                    <img src="{{ project.image }}" alt="{{ project.title }}" class="project-image">
-                {% else %}
-                    <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
-                         alt="{{ project.title }}" class="project-image">
-                {% endif %}
-                
-                <div class="project-header">
-                    <span class="difficulty-badge difficulty-{{ project.difficulty|default('intermediate') }}">
-                        {{ project.difficulty|default('Intermediate')|title }}
-                    </span>
-                    <span class="project-year">{{ project.created_at.strftime('%Y') }}</span>
-                </div>
-                
-                <h3 class="project-title">{{ project.title }}</h3>
-                
-                <p class="project-description">
-                    {{ project.description[:150] }}{% if project.description|length > 150 %}...{% endif %}
-                </p>
-                
-                {% if project.technologies %}
-                <div class="project-tech">
-                    {% for tech in project.get_technologies_list()[:4] %}
-                    <span class="tech-tag">{{ tech }}</span>
-                    {% endfor %}
-                    {% if project.get_technologies_list()|length > 4 %}
-                    <span class="tech-tag">+{{ project.get_technologies_list()|length - 4 }} more</span>
-                    {% endif %}
-                </div>
-                {% endif %}
-                
-                <div class="project-footer">
-                    <div class="project-meta">
-                        <span>
-                            <i class="fas fa-users"></i>
-                            {% if project.team_members %}
-                                {{ project.get_team_list()|length }}
-                            {% else %}
-                                1
-                            {% endif %}
-                        </span>
-                        <span>
-                            <i class="fas fa-code-branch"></i>
-                            {{ project.status|default('Completed')|title }}
-                        </span>
-                    </div>
-                    
-                    <div class="project-actions">
-                        {% if project.demo_link %}
-                        <a href="{{ project.demo_link }}" class="project-btn demo-btn" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Demo
-                        </a>
-                        {% endif %}
-                        {% if project.github_link %}
-                        <a href="{{ project.github_link }}" class="project-btn code-btn" target="_blank">
-                            <i class="fab fa-github"></i> Code
-                        </a>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state" data-aos="fade-up">
-            <i class="fas fa-project-diagram"></i>
-            <h3>
-                {% if current_category %}
-                    No {{ current_category|title }} Projects Yet
-                {% else %}
-                    No Projects Available
-                {% endif %}
-            </h3>
-            <p>
-                {% if current_category %}
-                    We haven't added any {{ current_category }} projects yet. Check back soon or browse other categories!
-                {% else %}
-                    Projects will appear here once they are added by administrators or members.
-                {% endif %}
-            </p>
-            <div class="hero-buttons">
-                <a href="{{ url_for('main.contact') }}" class="btn-primary">
-                    <i class="fas fa-lightbulb"></i> Submit Project Idea
-                </a>
-                <a href="{{ url_for('main.projects') }}" class="btn-secondary">
-                    <i class="fas fa-redo"></i> View All Categories
-                </a>
-            </div>
-        </div>
-        {% endif %}
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="projects-section" style="background: var(--surface-5);">
-    <div class="container">
-        <div class="cta-section" data-aos="fade-up">
-            <h2 class="cta-title">Start Your Own Project</h2>
-            <p class="cta-text">
-                Have an innovative idea? Join Digital Club to collaborate with like-minded students, 
-                access mentorship, and turn your concepts into real-world solutions.
-            </p>
-            <div class="hero-buttons">
-                <a href="{{ url_for('auth.register') }}" class="btn-primary">
-                    <i class="fas fa-rocket"></i> Join to Start Project
-                </a>
-                <a href="{{ url_for('main.contact') }}" class="btn-secondary">
-                    <i class="fas fa-lightbulb"></i> Submit Project Idea
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
+<div class="projects-page">
+<section class="projects-hero"><div class="container"><div class="projects-hero-meta"><span class="projects-eyebrow">PROJECT INDEX</span><span class="projects-index">KIUT / Digital Club</span></div><div class="projects-intro"><div class="projects-intro-copy"><h1>Built by members,<br>published with proof.</h1><p>Student work with its stack, team context and outcomes recorded. Only projects published by the club appear in the catalogue.</p></div></div></div></section>
+<section class="projects-process" aria-label="How projects are published"><div class="container projects-process-grid"><article><small>01</small><strong>Build</strong><p>Member teams ship a real artefact.</p></article><article><small>02</small><strong>Document</strong><p>Stack and outcomes are recorded.</p></article><article><small>03</small><strong>Review</strong><p>Admins publish the record.</p></article><article><small>04</small><strong>Show</strong><p>The catalogue stays public.</p></article></div></section>
+<section class="projects-section"><div class="container projects-catalogue">
+{% if not projects %}<div class="projects-notice" role="note"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><div><strong>Projects could not be loaded</strong><p>The content may have been moved or is no longer available.</p></div></div>{% endif %}
+<div class="projects-catalogue-heading"><h2>All projects</h2><p>Search by name, technology or description. Only projects published by the club appear here.</p></div>
+<div class="projects-filter-bar"><label class="projects-search"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="project-search" placeholder="Search projects by name, technology or description..." aria-label="Search projects"></label><select class="filter-select" id="year-filter" aria-label="Filter by year"><option value="">All years</option></select><select class="filter-select" id="technology-filter" aria-label="Filter by technology"><option value="">All technologies</option></select><button type="button" class="projects-reset" id="reset-project-filters"><i class="fas fa-rotate-left" aria-hidden="true"></i> Reset</button></div>
+<p class="projects-count">{{ projects|length }} projects published</p>
+{% if projects %}<div class="projects-grid" id="projects-grid">{% for project in projects %}<article class="project-card" data-name="{{ project.title|lower }}" data-year="{{ project.created_at.strftime('%Y') if project.created_at else '' }}" data-technologies="{{ project.technologies|default('', true)|lower }}">{% if project.image %}<img src="{{ project.image }}" alt="{{ project.title }}" class="project-image">{% endif %}<div class="project-header"><span class="project-year">{{ project.created_at.strftime('%Y') if project.created_at else '' }}</span></div><h3 class="project-title">{{ project.title }}</h3><p class="project-description">{{ (project.description or '')[:180] }}{% if project.description and project.description|length > 180 %}...{% endif %}</p>{% if project.technologies %}<div class="project-tech">{% for tech in project.get_technologies_list()[:5] %}<span class="tech-tag">{{ tech }}</span>{% endfor %}</div>{% endif %}<div class="project-footer"><div class="project-meta"><span><i class="fas fa-users" aria-hidden="true"></i> {{ project.get_team_list()|length if project.team_members else 1 }} members</span></div><div class="project-actions">{% if project.demo_link %}<a href="{{ project.demo_link }}" class="project-btn demo-btn" target="_blank" rel="noopener">View project</a>{% endif %}{% if project.github_link %}<a href="{{ project.github_link }}" class="project-btn code-btn" target="_blank" rel="noopener">Source</a>{% endif %}</div></div></article>{% endfor %}</div><div class="projects-filter-empty" id="projects-filter-empty" hidden>No projects match those filters.</div>
+{% else %}<div class="empty-state projects-empty-state"><i class="fas fa-folder-open" aria-hidden="true"></i><h3>No projects available</h3><p>Projects will appear here when they are published by administrators or members.</p><a href="{{ url_for('main.contact') }}">Submit a project idea <span aria-hidden="true">&#8594;</span></a></div>{% endif %}
+</div></section>
+<section class="projects-cta"><div class="container projects-cta-inner"><div><h2>Have an innovative idea?</h2><p>Join Digital Club to collaborate with like-minded students, access mentorship, and turn your concept into a real-world solution.</p></div><div class="projects-cta-actions"><a class="btn-primary" href="{{ url_for('auth.register') }}">Join to start a project <span aria-hidden="true">&#8599;</span></a><a class="btn-secondary" href="{{ url_for('main.contact') }}">Submit a project idea</a></div></div></section>
+</div>
 {% endblock %}
-
 {% block extra_scripts %}
 <script>
-    // Initialize AOS animations
-    AOS.init({
-        duration: 1000,
-        once: true,
-        offset: 100
-    });
-
-    // Filter functionality
-    const searchInput = document.getElementById('project-search');
-    const difficultyFilter = document.getElementById('difficulty-filter');
-    const statusFilter = document.getElementById('status-filter');
-    const projectsGrid = document.getElementById('projects-grid');
-
-    function filterProjects() {
-        const searchTerm = searchInput.value.toLowerCase();
-        const difficultyValue = difficultyFilter.value;
-        const statusValue = statusFilter.value;
-        
-        const projectCards = document.querySelectorAll('.project-card');
-        
-        projectCards.forEach(card => {
-            const name = card.querySelector('.project-title').textContent.toLowerCase();
-            const description = card.querySelector('.project-description').textContent.toLowerCase();
-            const difficulty = card.dataset.difficulty;
-            const status = card.dataset.status;
-            
-            const matchesSearch = name.includes(searchTerm) || description.includes(searchTerm);
-            const matchesDifficulty = !difficultyValue || difficulty === difficultyValue;
-            const matchesStatus = !statusValue || status === statusValue;
-            
-            if (matchesSearch && matchesDifficulty && matchesStatus) {
-                card.style.display = 'block';
-                card.style.animation = 'fadeIn 0.5s ease-in-out';
-            } else {
-                card.style.display = 'none';
-            }
+(() => {
+    const search = document.getElementById('project-search');
+    const year = document.getElementById('year-filter');
+    const technology = document.getElementById('technology-filter');
+    const reset = document.getElementById('reset-project-filters');
+    const cards = [...document.querySelectorAll('.project-card')];
+    const empty = document.getElementById('projects-filter-empty');
+    const unique = values => [...new Set(values.filter(Boolean))].sort((a, b) => b.localeCompare(a));
+    unique(cards.map(card => card.dataset.year)).forEach(value => year.add(new Option(value, value)));
+    unique(cards.flatMap(card => (card.dataset.technologies || '').split(',').map(item => item.trim())))
+        .forEach(value => technology.add(new Option(value.replace(/\b\w/g, letter => letter.toUpperCase()), value)));
+    function applyFilters() {
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach(card => {
+            const text = `${card.dataset.name} ${card.dataset.technologies} ${card.querySelector('.project-description')?.textContent || ''}`.toLowerCase();
+            const techs = (card.dataset.technologies || '').split(',').map(item => item.trim());
+            const matches = text.includes(query) && (!year.value || card.dataset.year === year.value) && (!technology.value || techs.includes(technology.value));
+            card.hidden = !matches;
+            if (matches) visible++;
         });
+        if (empty) empty.hidden = visible !== 0;
     }
-
-    // Add event listeners
-    searchInput.addEventListener('input', filterProjects);
-    difficultyFilter.addEventListener('change', filterProjects);
-    statusFilter.addEventListener('change', filterProjects);
-
-    // Add CSS animation for fade in effect
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .project-card {
-            display: block !important;
-        }
-    `;
-    document.head.appendChild(style);
-
-    // Project card hover enhancement
-    document.querySelectorAll('.project-card').forEach(card => {
-        const image = card.querySelector('.project-image');
-        if (image) {
-            card.addEventListener('mouseenter', () => {
-                image.style.transform = 'scale(1.05)';
-            });
-            
-            card.addEventListener('mouseleave', () => {
-                image.style.transform = 'scale(1)';
-            });
-        }
-    });
-
-    // Update active nav tab on scroll
-    function updateActiveNav() {
-        const navTabs = document.querySelectorAll('.nav-tab');
-        const currentPath = window.location.pathname + window.location.search;
-        
-        navTabs.forEach(tab => {
-            if (tab.href.includes(currentPath.replace('/projects', ''))) {
-                navTabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-            }
-        });
-    }
-
-    // Call on page load
-    document.addEventListener('DOMContentLoaded', updateActiveNav);
-
-    // Smooth scroll for navigation
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
+    search?.addEventListener('input', applyFilters);
+    year?.addEventListener('change', applyFilters);
+    technology?.addEventListener('change', applyFilters);
+    reset?.addEventListener('click', () => { search.value = ''; year.value = ''; technology.value = ''; applyFilters(); });
+})();
 </script>
 {% endblock %}

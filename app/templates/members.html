@@ -152,62 +152,10 @@
 {% endblock %}
 
 {% block content %}
-<section class="members-page">
-    <div class="container">
-        <div class="members-hero">
-            <h1 class="members-title">Members</h1>
-            <p class="members-subtitle">Overview of approved club members by status and program distribution.</p>
-        </div>
-
-        <div class="members-stat-grid">
-            <div class="members-stat-card">
-                <div class="members-stat-label">Total Members</div>
-                <div class="members-stat-value">{{ total_members }}</div>
-                <div class="members-stat-foot">All approved profiles</div>
-            </div>
-            <div class="members-stat-card">
-                <div class="members-stat-label">Students</div>
-                <div class="members-stat-value">{{ students_count }}</div>
-                <div class="members-stat-foot">Current student members</div>
-            </div>
-            <div class="members-stat-card">
-                <div class="members-stat-label">Alumni</div>
-                <div class="members-stat-value">{{ alumni_count }}</div>
-                <div class="members-stat-foot">Graduated club members</div>
-            </div>
-        </div>
-
-        <div class="course-table-card">
-            <div class="course-table-header">
-                <h5>Courses Distribution</h5>
-                <div class="course-table-meta">Distinct courses: {{ course_counts|length }}</div>
-            </div>
-
-            <div class="course-table-wrap">
-                <table class="course-table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Course</th>
-                            <th>Members</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in course_counts %}
-                        <tr>
-                            <td>{{ loop.index }}</td>
-                            <td>{{ row.course }}</td>
-                            <td class="course-count">{{ row.members_count }}</td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="3" class="empty-row">No course data available yet.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</section>
+<div class="members-redesign">
+<section class="members-intro"><div class="container members-intro-grid"><div class="members-intro-copy"><span class="members-eyebrow">KIUT DIGITAL CLUB / COMMUNITY</span><h1>The people<br>behind the club.</h1><p>Students, alumni and elected leaders form a community around technology. Profiles approved by the club help members find peers, opportunities and a place to contribute.</p><a class="btn-primary" href="{{ url_for('main.students') }}">Open the student directory <span aria-hidden="true">&#8599;</span></a><div class="members-intro-note">LEARN TOGETHER <span></span> BUILD TOGETHER</div></div><figure class="members-intro-photo"><img src="{{ url_for('static', filename='images/club/Digitalclub/0_97.JPG') }}" alt="KIUT Digital Club members gathered at a technology event"><figcaption>Students, mentors and partners at a club technology event.</figcaption></figure></div></section>
+<section class="members-people"><div class="container"><div class="members-section-heading"><div><span class="members-eyebrow">FIND YOUR PEOPLE</span><h2>Find your people</h2><p>The club brings students together around shared skills, interests and the desire to build something.</p></div></div><div class="members-people-grid"><article><span class="members-card-icon"><i class="fas fa-user-graduate" aria-hidden="true"></i></span><h3>Students</h3><p>Current KIUT students across programmes. Connect around your interests and find a project team.</p><a href="{{ url_for('main.students') }}">Explore students <span aria-hidden="true">&#8594;</span></a></article><article><span class="members-card-icon"><i class="fas fa-user-tie" aria-hidden="true"></i></span><h3>Alumni</h3><p>Former students remain connected to the club and its community through mentorship and experience.</p><a href="{{ url_for('main.alumni') }}">Explore alumni <span aria-hidden="true">&#8594;</span></a></article><article><span class="members-card-icon"><i class="fas fa-users" aria-hidden="true"></i></span><h3>Leadership roles</h3><p>The club is led by students elected to help members learn, organise and grow together.</p><a href="{{ url_for('main.leaders') }}">Meet the leadership <span aria-hidden="true">&#8594;</span></a></article></div></div></section>
+<section class="members-by-course"><div class="container"><div class="members-section-heading members-course-heading"><div><span class="members-eyebrow">A COMMUNITY BY COURSE</span><h2>The community by course</h2><p>Approved members by status, compiled from the club database.</p></div><a href="{{ url_for('auth.register') }}" class="members-outline-link">Join the community <span aria-hidden="true">&#8599;</span></a></div><div class="members-community-grid"><div class="members-count-panel"><div><strong>{{ total_members }}</strong><span>Members</span></div><div><strong>{{ students_count }}</strong><span>Students</span></div><div><strong>{{ alumni_count }}</strong><span>Alumni</span></div><p>Counts reflect approved member profiles.</p></div><div class="members-course-panel"><div class="members-course-panel-head"><div><h3>Membership by course</h3><p>Current approved members by programme.</p></div><span>{{ course_counts|length }} courses</span></div>{% if course_counts %}<div class="members-course-list">{% for row in course_counts %}<div><span>{{ row.course }}</span><strong>{{ row.members_count }}</strong></div>{% endfor %}</div>{% else %}<p class="members-no-courses">Course information will appear here when approved member profiles include programme details.</p>{% endif %}</div></div></div></section>
+<section class="members-cta"><div class="container members-cta-inner"><div><span class="members-eyebrow">A PLACE TO BEGIN</span><h2>Meet students who<br>are building things.</h2><p>Membership is free for KIUT students. Register, explore your profile, and join a conversation or project team.</p><div class="members-cta-actions"><a class="btn-primary" href="{{ url_for('auth.register') }}">Join the club <span aria-hidden="true">&#8599;</span></a><a class="btn-secondary" href="{{ url_for('main.events') }}">See upcoming sessions</a></div></div></div></section>
+</div>
 {% endblock %}

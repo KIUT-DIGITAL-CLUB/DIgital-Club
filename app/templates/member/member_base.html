@@ -1,4 +1,4 @@
-{% extends "baseAdmin.html" %}
+﻿{% extends "baseAdmin.html" %}
 
 {% block title %}{% block member_title %}Member Dashboard{% endblock %} - Digital Club{% endblock %}
 
@@ -12,7 +12,7 @@
     <div class="admin-sidebar" id="memberSidebar">
         <div class="admin-sidebar-header">
             <a href="{{ url_for('main.index') }}" class="admin-logo" aria-label="Digital Club Home">
-                <img src="{{ url_for('static', filename='DigitalClub_LOGO copy.svg') }}" alt="Digital Club Logo">
+                <img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="Digital Club Logo">
                 <div class="admin-logo-text">
                     <span>Digital Club</span>
                     <small>Member</small>
@@ -286,3 +286,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 {% endblock %}
+

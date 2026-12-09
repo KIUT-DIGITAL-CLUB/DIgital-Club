@@ -36,14 +36,16 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
     
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/public-redesign.css', v=63) }}">
 </head>
-<body>
+<body{% if request.endpoint in ['auth.login', 'auth.register'] %} class="auth-public-page"{% endif %}>
     <a class="visually-hidden-focusable" href="#main-content">Skip to main content</a>
+    {% if request.endpoint not in ['auth.login', 'auth.register'] %}
     <!-- Navigation -->
     <nav class="navbar" role="navigation" aria-label="Primary">
         <div class="nav-container">
             <a href="{{ url_for('main.index') }}" class="brand" aria-label="Digital Club Home">
-                <img src="{{ url_for('static', filename='DigitalClub_LOGO copy.svg') }}" alt="Digital Club Logo" class="brand-img">
+                <img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="Digital Club Logo" class="brand-img">
             </a>
 
             <button class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,12 +89,11 @@
 
                         <li class="nav-item nav-dropdown">
                             <button class="dropdown-toggle " type="button" aria-haspopup="true" aria-expanded="false">
-                                <span>Content</span>
+                                <span>Stories</span>
                                 <i class="fas fa-chevron-down"></i>
                             </button>
                             <ul class="dropdown-menu" role="menu">
                                 <li><a href="{{ url_for('main.news') }}" class="dropdown-item" role="menuitem"><i class="fas fa-newspaper"></i><span>News</span></a></li>
-                                <li><a href="{{ url_for('main.blogs') }}" class="dropdown-item" role="menuitem"><i class="fas fa-blog"></i><span>Blog</span></a></li>
                                 <li><a href="{{ url_for('main.gallery') }}" class="dropdown-item" role="menuitem"><i class="fas fa-images"></i><span>Gallery</span></a></li>
                             </ul>
                         </li>
@@ -102,10 +103,6 @@
                 </div>
 
                 <div class="nav-user" role="menubar">
-                    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">
-                        <i class="fas fa-sun" aria-hidden="true"></i>
-                        <span class="theme-label">Light</span>
-                    </button>
                     {% if current_user.is_authenticated %}
                         <div class="nav-user-mobile-actions" aria-label="Quick actions">
                             {% if current_user.role == 'admin' %}
@@ -140,20 +137,29 @@
                                 <li><a href="{{ url_for('auth.logout') }}" class="dropdown-item logout" role="menuitem"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
                             </ul>
                         </div>
+                        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">
+                            <i class="fas fa-sun" aria-hidden="true"></i>
+                            <span class="theme-label">Light</span>
+                        </button>
                     {% else %}
                         <a href="{{ url_for('auth.login') }}" class="nav-link user-action login" role="menuitem">
                             <i class="fas fa-sign-in-alt"></i>
                             <span>Login</span>
                         </a>
+                        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">
+                            <i class="fas fa-sun" aria-hidden="true"></i>
+                            <span class="theme-label">Light</span>
+                        </button>
                         <a href="{{ url_for('auth.register') }}" class="nav-link user-action register" role="menuitem">
                             <i class="fas fa-user-plus"></i>
-                            <span>Join</span>
+                            <span>Join Digital Club</span>
                         </a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </nav>
+    {% endif %}
 
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -180,60 +186,54 @@
         {% block content %}{% endblock %}
     </main>
 
+    {% if request.endpoint not in ['auth.login', 'auth.register'] %}
     <!-- Footer -->
     <footer class="footer">
         <div class="footer-container">
-            <div class="footer-section">
-                <div class="footer-logo">
-                    <img src="{{ url_for('static', filename='DigitalClub_LOGO copy.svg') }}" alt="Digital Club Logo" class="footer-logo-img">
-                   
+            <div class="footer-top">
+                <div class="footer-brand-block">
+                    <div class="footer-logo"><img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="Digital Club Logo" class="footer-logo-img"><span>KIUT Digital Club</span></div>
+                    <h2>Learn the craft, together.</h2>
+                    <p>A student technology community at Kampala International<br class="desktop-break"> University in Tanzania. Open to every KIUT student, free<br class="desktop-break"> to join.</p>
                 </div>
-                <p>Empowering students through technology and innovation at Kampala International University in Tanzania.</p>
-                <div class="social-links">
-                    <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                <div class="footer-subscribe">
+                    <h4>Newsletter</h4>
+                    <form class="newsletter-form" id="newsletter-form">
+                        <input type="email" placeholder="you@student.kiut.ac.tz" name="email" aria-label="Your student email" required>
+                        <button type="submit">Subscribe <span aria-hidden="true">→</span></button>
+                    </form>
+                    <p>Event and workshop announcements. No account required.</p>
                 </div>
             </div>
-            
-            <div class="footer-section">
-                <h4>Quick Links</h4>
-                <ul>
-                    <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+            <div class="footer-links-grid">
+                <div class="footer-section"><h4>Club</h4><ul>
+                    <li><a href="{{ url_for('main.about') }}">About us</a></li>
+                    <li><a href="{{ url_for('main.members') }}">Members</a></li>
+                    <li><a href="{{ url_for('main.public_elections') }}">Elections</a></li>
+                </ul></div>
+                <div class="footer-section"><h4>Activities</h4><ul>
                     <li><a href="{{ url_for('main.events') }}">Events</a></li>
                     <li><a href="{{ url_for('main.projects') }}">Projects</a></li>
                     <li><a href="{{ url_for('main.topics') }}">Topics</a></li>
-                </ul>
-            </div>
-            
-            <div class="footer-section">
-                <h4>Resources</h4>
-                <ul>
-                    <li><a href="https://kiut.ac.tz/" target="_blank">KIUT Website</a></li>
-                    <li><a href="{{ url_for('main.news') }}">News & Updates</a></li>
+                    <li><a href="{{ url_for('main.topics') }}">Learn</a></li>
+                </ul></div>
+                <div class="footer-section"><h4>Reading</h4><ul>
+                    <li><a href="{{ url_for('main.news') }}">News &amp; updates</a></li>
                     <li><a href="{{ url_for('main.gallery') }}">Gallery</a></li>
                     <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
-                </ul>
-            </div>
-            
-            <div class="footer-section">
-                <h4>Newsletter</h4>
-                <p>Stay updated with our latest activities and events.</p>
-                <form class="newsletter-form" id="newsletter-form">
-                    <input type="email" placeholder="Your email" name="email" required>
-                    <button type="submit">
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
-                </form>
+                </ul></div>
+                <div class="footer-section footer-contact"><h4>Contact</h4><ul>
+                    <li><a href="mailto:digitalclub@kiut.ac.tz"><i class="far fa-envelope" aria-hidden="true"></i> digitalclub@kiut.ac.tz</a></li>
+                    <li><a href="tel:+255715153999"><i class="fas fa-phone" aria-hidden="true"></i> +255 715 153 999</a></li>
+                    <li><span><i class="fas fa-location-dot" aria-hidden="true"></i> KIUT Campus, Gongo la Mboto<br>Dar es Salaam, Tanzania</span></li>
+                </ul></div>
             </div>
         </div>
-        
         <div class="footer-bottom">
-            <p>&copy; {{ current_year }} Digital Club - KIUT. All rights reserved.</p>
+            <p>&copy; {{ current_year }} KIUT Digital Club</p>
         </div>
     </footer>
+    {% endif %}
 
     {% if guards_week %}
     <div class="guards-widget" id="guards-widget" aria-live="polite">
@@ -382,6 +382,7 @@
   
         // Function to create and show the chatbot button within a Shadow DOM
         function showChatbotButton(theme_color) {
+          theme_color = "#31b65b";
           // Check if button already exists
           if (document.getElementById("chatbot-toggle-button-container")) {
             console.error("Chatbot button container already exists.");
@@ -403,11 +404,9 @@
           const button = document.createElement("button");
           button.id = "chatbot-toggle-button";
           button.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="86" height="86" fill=${theme_color} viewBox="0 0 24 24">
-        <path opacity="1" d="M12 23C18.0751 23 23 18.0751 23 12C23 5.92487 18.0751 1 12 1C5.92487 1 1 5.92487 1 12C1 13.7596 1.41318 15.4228 2.14781 16.8977C2.34303 17.2897 2.40801 17.7377 2.29483 18.1607L1.63966 20.6093C1.35525 21.6723 2.32772 22.6447 3.39068 22.3603L5.83932 21.7052C6.26233 21.592 6.71033 21.657 7.10228 21.8522C8.5772 22.5868 10.2404 23 12 23Z" fill=${theme_color}></path>
-        <path d="M10.9 12.0004C10.9 12.6079 11.3925 13.1004 12 13.1004C12.6075 13.1004 13.1 12.6079 13.1 12.0004C13.1 11.3929 12.6075 10.9004 12 10.9004C11.3925 10.9004 10.9 11.3929 10.9 12.0004Z" fill="white"></path>
-        <path d="M6.5 12.0004C6.5 12.6079 6.99249 13.1004 7.6 13.1004C8.20751 13.1004 8.7 12.6079 8.7 12.0004C8.7 11.3929 8.20751 10.9004 7.6 10.9004C6.99249 10.9004 6.5 11.3929 6.5 12.0004Z" fill="white"></path>
-        <path d="M15.3 12.0004C15.3 12.6079 15.7925 13.1004 16.4 13.1004C17.0075 13.1004 17.5 12.6079 17.5 12.0004C17.5 11.3929 17.0075 10.9004 16.4 10.9004C15.7925 10.9004 15.3 11.3929 15.3 12.0004Z" fill="white"></path>
+      <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill=${theme_color}></circle>
+        <path d="M6 6.5h12a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5h-5.2L8 20v-3H6a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 6 6.5Z" fill="none" stroke="white" stroke-width="1.6" stroke-linejoin="round"></path>
       </svg>
     `;
   
@@ -605,3 +604,4 @@
 </body>
 
 </html>
+

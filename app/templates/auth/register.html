@@ -556,6 +556,13 @@
 {% block content %}
 <div class="container register-container">
     <div class="register-card">
+        <section class="register-visual" aria-label="About KIUT Digital Club" style="--login-bg-image: url('{{ url_for('static', filename='images/club/Digitalclub/0_97.JPG') }}')">
+            <a class="register-visual-brand" href="{{ url_for('main.home') }}"><img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="KIUT Digital Club"><span>KIUT Digital Club</span></a>
+            <div class="register-visual-message"><h1>Where Technology<br>Meets Innovation.</h1><p>Where passion meets technology, creativity sparks innovation, and bold ideas become meaningful solutions. Together, we build a future driven by technology.</p></div>
+            <div class="register-visual-pillars"><span><i class="fas fa-book-open" aria-hidden="true"></i> Learn</span><span><i class="fas fa-users" aria-hidden="true"></i> Connect</span><span><i class="fas fa-lightbulb" aria-hidden="true"></i> Innovate</span></div>
+        </section>
+        <section class="register-panel">
+        <a class="auth-brand" href="{{ url_for('main.home') }}"><img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="KIUT Digital Club"><span>KIUT Digital Club</span></a>
         <div class="register-header">
             <h2><i class="fas fa-user-plus"></i> Join Digital Club</h2>
             <p>Become a member of KIUT's premier tech community</p>
@@ -725,7 +732,7 @@
             <div id="turnstile-wrap" style="display:none; margin-bottom: 0.75rem;">
                 {% if turnstile_site_key %}
                 <div class="small text-muted mb-2">Please verify you are human to continue.</div>
-                <div id="turnstile-container"></div>
+                <div id="turnstile-container" data-sitekey="{{ turnstile_site_key }}"></div>
                 {% else %}
                 <div class="small text-danger">Human verification is not configured. Please contact admin.</div>
                 {% endif %}
@@ -753,6 +760,7 @@
                 </a>
             </p>
         </div>
+        </section>
     </div>
 </div>
 {% endblock %}
@@ -770,6 +778,18 @@
     
     // Initialize
     updateProgress();
+    syncStepRequiredFields();
+
+    // Hidden steps should not participate in browser validation. Their values
+    // remain enabled and are still included when the complete form is submitted.
+    function syncStepRequiredFields() {
+        document.querySelectorAll('.form-step').forEach((step) => {
+            step.querySelectorAll('input[required], select[required], textarea[required], input[data-step-required="true"], select[data-step-required="true"], textarea[data-step-required="true"]').forEach((field) => {
+                if (!field.dataset.stepRequired) field.dataset.stepRequired = 'true';
+                field.required = step.classList.contains('active');
+            });
+        });
+    }
     
     // Next Button
     nextBtn.addEventListener('click', () => {
@@ -801,6 +821,7 @@
             // Hide current, show next
             currentFormStep.classList.remove('active', 'slide-out');
             nextFormStep.classList.add('active');
+            syncStepRequiredFields();
             
             // Update progress
             if (step > currentStep) {
@@ -969,8 +990,10 @@
         var mount = document.getElementById('turnstile-container');
         if (!mount || !window.turnstile) return;
         mount.innerHTML = '';
+        var sitekey = mount.getAttribute('data-sitekey');
+        if (!sitekey) return;
         window.turnstile.render(mount, {
-            sitekey: {{ turnstile_site_key|tojson }},
+            sitekey: sitekey,
             theme: getTurnstileTheme(),
             callback: function (token) {
                 turnstileToken = token || '';

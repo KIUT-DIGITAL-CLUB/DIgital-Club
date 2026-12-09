@@ -370,6 +370,80 @@
 {% block content %}
 <section class="events-page">
     <div class="container">
+        <div class="events-redesign">
+            <header class="events-hero">
+                <div class="events-hero-copy">
+                    <h1>The club calendar,<br><span>open to all.</span></h1>
+                    <p>Workshops, hackathons and talks published by KIUT Digital Club.<br>Registration is reviewed by the organiser before attendance is confirmed.</p>
+                    <div class="events-hero-links"><a class="events-calendar-link" href="#events-list">Jump to the calendar <span aria-hidden="true">&rarr;</span></a><a class="events-members-link" href="{{ url_for('member.dashboard') }}">Members see more events</a></div>
+                </div>
+                <div class="events-calendar-card" aria-label="Event calendar">
+                    <div class="calendar-heading"><button type="button" id="calendar-prev" aria-label="Previous month">&lsaquo;</button><strong id="calendar-month">Calendar</strong><span class="calendar-live-label">Live calendar</span><button type="button" id="calendar-next" aria-label="Next month">&rsaquo;</button></div>
+                    <div class="calendar-weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                    <div class="calendar-days" id="calendar-days" aria-live="polite"></div>
+                    <small>Public dates only. Member-only events appear in your dashboard after signing in.</small>
+                </div>
+            </header>
+
+            <section class="events-overview" id="events-list">
+                <div class="events-section-heading">
+                    <h2>What's on</h2>
+                    <nav class="event-filters" aria-label="Filter events by category">
+                        <a class="{% if not current_category %}active{% endif %}" href="{{ url_for('main.events') }}">All</a>
+                        <a class="{% if current_category == 'workshop' %}active{% endif %}" href="{{ url_for('main.events', category='workshop') }}">Workshops</a>
+                        <a class="{% if current_category == 'hackathon' %}active{% endif %}" href="{{ url_for('main.events', category='hackathon') }}">Hackathons</a>
+                        <a class="{% if current_category == 'tech_talk' %}active{% endif %}" href="{{ url_for('main.events', category='tech_talk') }}">Tech talks</a>
+                        <a class="{% if current_category == 'social_event' %}active{% endif %}" href="{{ url_for('main.events', category='social_event') }}">Social</a>
+                    </nav>
+                </div>
+                {% if not upcoming_events and not past_events %}
+                <div class="events-notice"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><div><strong>Events calendar is limited</strong><p>No public events are published right now. Check back for the next session.</p></div></div>
+                {% endif %}
+                <div class="event-columns">
+                    <section class="event-list-pane">
+                        <div class="event-pane-heading"><h3>Upcoming</h3><span>{{ upcoming_events|length }} scheduled</span></div>
+                        {% if upcoming_events %}
+                            {% for event in upcoming_events %}
+                            <a class="event-list-row" href="{{ url_for('main.event_rsvp', event_id=event.id) }}"><time>{{ event.event_date.strftime('%b %d') }}</time><span><strong>{{ event.title }}</strong><small>{{ event.category|title }} &middot; {{ event.location or 'KIUT' }}</small></span><b aria-hidden="true">&rarr;</b></a>
+                            {% endfor %}
+                        {% else %}
+                        <div class="events-empty"><strong>No upcoming events published</strong><p>New public sessions will appear here when the club office posts them.</p></div>
+                        {% endif %}
+                    </section>
+                    <section class="event-list-pane past-pane">
+                        <div class="event-pane-heading"><h3>Past events &middot; archive</h3><span>{{ past_events|length }} archived</span></div>
+                        {% if past_events %}
+                            {% for event in past_events[:4] %}
+                            <a class="event-list-row" href="{{ url_for('main.events') }}"><time>{{ event.event_date.strftime('%b %d') }}</time><span><strong>{{ event.title }}</strong><small>{{ event.category|title }} &middot; {{ event.location or 'KIUT' }}</small></span></a>
+                            {% endfor %}
+                        {% else %}
+                        <div class="events-empty"><strong>No public events in the archive yet</strong><p>Past event records will appear here.</p></div>
+                        {% endif %}
+                    </section>
+                </div>
+            </section>
+
+            <section class="events-challenges">
+                <h2>Hackathons and<br>coding challenges</h2>
+                <p>Current competitions, school challenges and hackathons are announced here. Public event listings are updated by the club office.</p>
+                <div class="challenge-note"><i class="fas fa-circle-info" aria-hidden="true"></i><div><strong>Want to take part in a competition?</strong><p>Sign in to follow member activities and watch for new challenge announcements.</p><a href="{{ url_for('auth.login') }}">Member sign in <span aria-hidden="true">&rarr;</span></a></div></div>
+            </section>
+
+            <section class="events-review">
+                <h2>Three steps,<br>reviewed by a person</h2>
+                <div class="review-steps">
+                    <article><small>01</small><h3>Events are submitted</h3><p>Club organisers share the key event details.</p></article>
+                    <article><small>02</small><h3>Digital Club reviews</h3><p>We check the information before it is published. Capacity and eligibility are confirmed.</p></article>
+                    <article><small>03</small><h3>Confirmation</h3><p>Public events are listed here. Members receive extra information when needed.</p></article>
+                </div>
+                <p class="review-note"><i class="fas fa-circle-info" aria-hidden="true"></i> Need help with an event listing? <a href="{{ url_for('main.contact') }}">Contact the club office.</a></p>
+            </section>
+
+            <section class="events-cta">
+                <div><h2>Events are announced<br>to members first.</h2><p>Join the club to see session details, RSVP, and follow new workshops and activities.</p></div>
+                <div class="events-cta-actions"><a class="btn-primary" href="{{ url_for('auth.register') }}">Join the club <span aria-hidden="true">&rarr;</span></a><a class="btn-secondary" href="{{ url_for('main.contact') }}">Contact the club</a></div>
+            </section>
+        </div>
         <!-- Hero Section -->
         <div class="events-hero">
             <h1>Public Events</h1>
@@ -486,4 +560,37 @@
         {% endif %}
     </div>
 </section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const eventDates = {{ calendar_events|tojson }};
+  const calendarDays = document.getElementById('calendar-days');
+  const calendarMonth = document.getElementById('calendar-month');
+  let shownMonth = new Date();
+  function renderEventCalendar() {
+    if (!calendarDays || !calendarMonth) return;
+    const year = shownMonth.getFullYear();
+    const month = shownMonth.getMonth();
+    calendarMonth.textContent = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(shownMonth);
+    const firstDay = new Date(year, month, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const activeDates = new Set((eventDates || []).map(event => event.date));
+    const today = new Date();
+    calendarDays.innerHTML = '';
+    for (let index = 0; index < startOffset; index++) calendarDays.append(document.createElement('span'));
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const cell = document.createElement('span');
+      cell.textContent = day;
+      if (activeDates.has(date)) cell.classList.add('has-event');
+      if (year === today.getFullYear() && month === today.getMonth() && day === today.getDate()) cell.classList.add('today');
+      calendarDays.append(cell);
+    }
+  }
+  document.getElementById('calendar-prev')?.addEventListener('click', () => { shownMonth = new Date(shownMonth.getFullYear(), shownMonth.getMonth() - 1, 1); renderEventCalendar(); });
+  document.getElementById('calendar-next')?.addEventListener('click', () => { shownMonth = new Date(shownMonth.getFullYear(), shownMonth.getMonth() + 1, 1); renderEventCalendar(); });
+  renderEventCalendar();
+</script>
 {% endblock %}

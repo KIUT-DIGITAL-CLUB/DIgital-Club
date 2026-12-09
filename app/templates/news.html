@@ -555,17 +555,20 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="news-hero">
-    <div class="container">
-        <h1 data-aos="fade-up">News & Updates</h1>
-        <p data-aos="fade-up" data-aos-delay="200">
-            Stay informed with the latest announcements, events, and achievements from Digital Club
-        </p>
+    <div class="container news-hero-inner">
+        <time class="news-date-stamp" id="news-date-stamp"></time>
+        <h1 data-aos="fade-up">News</h1>
+        <div class="news-hero-summary">
+            <p data-aos="fade-up" data-aos-delay="200">Announcements, results and notices published by the club office. Every<br class="news-desktop-break"> notice below is a live record.</p>
+            <span>Public notices</span>
+        </div>
     </div>
 </section>
 
 <!-- News Section -->
 <section class="news-section">
     <div class="container">
+        <div class="news-section-heading"><h2>Latest news</h2></div>
         <!-- Category Filter -->
         <div class="filter-section" data-aos="fade-up">
             <div class="filter-tabs">
@@ -720,13 +723,9 @@
             {% endif %}
             
         {% else %}
-        <div class="empty-state" data-aos="fade-up">
-            <i class="fas fa-newspaper"></i>
-            <h3>No News Found</h3>
-            <p>Check back later for updates, announcements, and exciting news from Digital Club.</p>
-            <a href="{{ url_for('main.events') }}" class="btn-primary">
-                <i class="fas fa-calendar"></i> View Upcoming Events
-            </a>
+        <div class="news-load-state" data-aos="fade-up">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <div><strong>News could not be loaded</strong><p>The content may have been moved or is no longer available.</p></div>
         </div>
         {% endif %}
 
@@ -750,6 +749,15 @@
 
 {% block extra_scripts %}
 <script>
+    const newsDate = document.getElementById('news-date-stamp');
+    if (newsDate) {
+        const formattedDate = new Intl.DateTimeFormat('en-GB', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        }).format(new Date());
+        newsDate.textContent = formattedDate;
+        newsDate.dateTime = new Date().toISOString().slice(0, 10);
+    }
+
     // Initialize AOS animations
     AOS.init({
         duration: 1000,

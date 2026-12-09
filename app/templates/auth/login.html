@@ -54,53 +54,25 @@
 {% block content %}
 <div class="container login-container">
     <div class="login-card">
-        <div class="login-header">
-            <h2><i class="fas fa-sign-in-alt"></i> Welcome Back</h2>
-            <p>Sign in to your Digital Club account</p>
-        </div>
-        
-        <form method="POST" id="loginForm">
-            <div class="form-group">
-                <label class="form-label">Email Address</label>
-                <input type="email" name="email" class="form-control" placeholder="your.email@kiut.ac.tz" required>
-            </div>
-            
-            <div class="form-group" style="margin-bottom: 2rem;">
-                <label class="form-label">Password</label>
-                <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
-            </div>
-            
-            {% if turnstile_site_key %}
-            <div class="turnstile-wrap">
-                <div class="small text-muted mb-2">Please verify you are human to continue.</div>
-                <div id="turnstile-container" data-sitekey="{{ turnstile_site_key }}"></div>
-            </div>
-            {% else %}
-            <div class="small text-danger mb-2">Human verification is not configured. Please contact admin.</div>
-            {% endif %}
-            <button type="submit" class="btn-primary" id="loginSubmit" style="width: 100%; margin-bottom: 1rem;">
-                <i class="fas fa-rocket"></i> Sign In
-            </button>
-        </form>
-        
-        <div class="login-footer">
-            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-                Forgot your password?
-                <a href="{{ url_for('auth.forgot_password') }}" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">
-                    Reset it here
-                </a>
-            </p>
-            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-                Don't have an account? 
-                <a href="{{ url_for('auth.register') }}" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">
-                    Join Digital Club <i class="fas fa-arrow-right"></i>
-                </a>
-            </p>
-        </div>
+        <section class="login-visual" aria-label="About KIUT Digital Club" style="--login-bg-image: url('{{ url_for('static', filename='images/club/Digitalclub/0_97.JPG') }}')">
+            <a class="login-visual-brand" href="{{ url_for('main.home') }}"><img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="KIUT Digital Club"><span>KIUT Digital Club</span></a>
+            <div class="login-visual-message"><h1>Where Technology<br>Meets <span>Innovation.</span></h1><p>Where passion meets technology, creativity sparks innovation, and bold ideas become meaningful solutions. Together, we build a future driven by technology.</p></div>
+            <div class="login-visual-pillars"><span><i class="fas fa-book-open" aria-hidden="true"></i> Learn</span><span><i class="fas fa-users" aria-hidden="true"></i> Connect</span><span><i class="fas fa-lightbulb" aria-hidden="true"></i> Innovate</span></div>
+        </section>
+        <section class="login-panel">
+            <div class="login-header"><h2>Welcome Back!</h2><p>Sign in to your Digital Club account</p></div>
+            <form method="POST" id="loginForm">
+                <div class="form-group"><label class="form-label" for="login-email"><i class="fas fa-envelope" aria-hidden="true"></i> Email Address</label><input id="login-email" type="email" name="email" class="form-control" placeholder="your.email@kiut.ac.tz" required></div>
+                <div class="form-group login-password-group"><label class="form-label" for="login-password"><i class="fas fa-lock" aria-hidden="true"></i> Password</label><input id="login-password" type="password" name="password" class="form-control" placeholder="Enter your password" required></div>
+                <div class="login-forgot-row"><span></span><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></div>
+                {% if turnstile_site_key %}<div class="turnstile-wrap"><div class="small text-muted mb-2">Please verify you are human to continue.</div><div id="turnstile-container" data-sitekey="{{ turnstile_site_key }}"></div></div>{% else %}<div class="small text-danger mb-2">Human verification is not configured. Please contact admin.</div>{% endif %}
+                <button type="submit" class="btn-primary" id="loginSubmit"><i class="fas fa-sign-in-alt" aria-hidden="true"></i> Sign In</button>
+            </form>
+            <div class="login-footer"><div class="login-footer-divider"><span></span>Don't have an account?<span></span></div><a href="{{ url_for('auth.register') }}">Join Digital Club <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+        </section>
     </div>
 </div>
 {% endblock %}
-
 {% block extra_scripts %}
 {% if turnstile_site_key %}
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>

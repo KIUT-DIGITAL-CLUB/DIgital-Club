@@ -505,29 +505,27 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="gallery-hero">
-    <div class="container">
-        <h1 data-aos="fade-up">Gallery</h1>
-        <p data-aos="fade-up" data-aos-delay="200">
-            Explore photos and videos from our events, workshops, hackathons, and community activities
-        </p>
+    <div class="container gallery-hero-inner">
+        <div class="gallery-hero-heading"><h1 data-aos="fade-up">The club, in frames.</h1></div>
+        <p data-aos="fade-up" data-aos-delay="200">Photographs and videos from workshops, competitions and showcases, published with the permission of the people in them.</p>
+        <div class="gallery-hero-photos" aria-label="Digital Club photos">
+            <img src="{{ url_for('static', filename='images/club/Digitalclub/0_109.JPG') }}" alt="KIUT Digital Club members at a technology event" fetchpriority="high">
+            <img src="{{ url_for('static', filename='images/club/Digitalclub/0_71.JPG') }}" alt="Students collaborating around a laptop" loading="lazy">
+            <img src="{{ url_for('static', filename='images/club/Digitalclub/0_58.JPG') }}" alt="Digital Club students learning together" loading="lazy">
+        </div>
     </div>
 </section>
 
 <!-- Gallery Section -->
 <section class="gallery-section">
     <div class="container">
-        <h2 class="section-title" data-aos="fade-up">Visual Memories</h2>
-        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
-            Capturing moments of learning, innovation, and collaboration
-        </p>
-        
-        <!-- Filter Controls -->
-        <div class="filter-controls" data-aos="fade-up" data-aos-delay="400">
-            <button class="filter-btn active" data-filter="all">All Media</button>
-            <button class="filter-btn" data-filter="image">Photos</button>
-            <button class="filter-btn" data-filter="video">Videos</button>
-            <button class="filter-btn" data-filter="event">Events</button>
-            <button class="filter-btn" data-filter="workshop">Workshops</button>
+        <div class="gallery-section-heading" data-aos="fade-up">
+            <h2>Club media</h2>
+            <div class="filter-controls" data-aos="fade-up" data-aos-delay="100">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="image">Photographs</button>
+                <button class="filter-btn" data-filter="video">Videos</button>
+            </div>
         </div>
         
         <!-- Gallery Grid -->
@@ -598,35 +596,29 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state" data-aos="fade-up">
-            <i class="fas fa-images"></i>
-            <h3>Gallery Coming Soon</h3>
-            <p>We're working on adding amazing photos and videos from our events and activities.</p>
-            <a href="{{ url_for('main.events') }}" class="btn-primary">
-                <i class="fas fa-calendar"></i> View Upcoming Events
-            </a>
+        <div class="gallery-load-state" data-aos="fade-up">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <div><strong>Media could not be loaded</strong><p>The content may have been moved or is no longer available.</p></div>
         </div>
         {% endif %}
     </div>
 </section>
 
-<!-- CTA Section -->
-<section class="gallery-section" style="background: var(--surface-5);">
+<section class="gallery-record-section">
     <div class="container">
-        <div class="cta-section" data-aos="fade-up">
-            <h2 class="cta-title">Share Your Moments</h2>
-            <p class="cta-text">
-                Have photos or videos from Digital Club events? Share them with us to be featured in our gallery!
-            </p>
-            <div class="hero-buttons">
-                <a href="{{ url_for('main.contact') }}" class="btn-primary">
-                    <i class="fas fa-upload"></i> Submit Media
-                </a>
-                <a href="{{ url_for('main.events') }}" class="btn-secondary">
-                    <i class="fas fa-calendar"></i> View Events
-                </a>
-            </div>
+        <h2>A record of the<br>work, not decoration</h2>
+        <div class="gallery-record-grid">
+            <article><i class="fas fa-camera" aria-hidden="true"></i><h3>Workshops &amp; sessions</h3><p>Photos from weekly sessions, bootcamps and technical workshops.</p></article>
+            <article><i class="fas fa-trophy" aria-hidden="true"></i><h3>Competitions</h3><p>Challenge highlights, judging sessions and award moments.</p></article>
+            <article><i class="fas fa-people-group" aria-hidden="true"></i><h3>Projects &amp; community</h3><p>Project showcases, team working sessions and community meetups.</p></article>
         </div>
+    </div>
+</section>
+
+<section class="gallery-share-section">
+    <div class="container gallery-share-box">
+        <div><h2>Were you at a club activity?</h2><p>Send approved photographs to the communications team. The club publishes media through the administration panel, with permission from the people in the photograph.</p></div>
+        <a href="{{ url_for('main.contact') }}" class="btn-primary">Contact the team <span aria-hidden="true">&nearr;</span></a>
     </div>
 </section>
 

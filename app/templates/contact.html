@@ -507,27 +507,26 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="contact-hero">
-    <div class="container">
-        <h1 data-aos="fade-up">Contact Us</h1>
-        <p data-aos="fade-up" data-aos-delay="200">
-            Get in touch with Digital Club - KIUT. We're here to answer your questions, 
-            collaborate on projects, and help you grow in technology.
-        </p>
+    <div class="container contact-hero-inner">
+        <div class="contact-hero-copy">
+            <h1 data-aos="fade-up">Talk to the club.</h1>
+            <p data-aos="fade-up" data-aos-delay="200">Questions about membership, projects, partnerships, or mentorship.<br>The club office reads every message and replies on weekdays.</p>
+        </div>
+        <div class="contact-hero-details" aria-label="Club contact details">
+            <a href="mailto:digitalclub@kiut.ac.tz"><i class="far fa-envelope" aria-hidden="true"></i><span>digitalclub@kiut.ac.tz</span></a>
+            <a href="tel:+255716153399"><i class="fas fa-phone" aria-hidden="true"></i><span>+255 716 153 399</span></a>
+            <span><i class="fas fa-location-dot" aria-hidden="true"></i><span>Gongo la Mboto, Dar es Salaam</span></span>
+        </div>
     </div>
 </section>
 
 <!-- Contact Section -->
 <section class="contact-section">
     <div class="container">
-        <h2 class="section-title" data-aos="fade-up">Get in Touch</h2>
-        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
-            Reach out to us for inquiries, collaborations, or to learn more about our programs
-        </p>
-        
         <div class="contact-grid" data-aos="fade-up" data-aos-delay="400">
             <!-- Contact Form -->
             <div class="contact-form-card">
-                <h3 class="form-title">Send us a Message</h3>
+                <h3 class="form-title">Send us a message</h3>
                 
                 <form method="POST">
                     <div class="form-group">
@@ -554,7 +553,7 @@
                                   placeholder="Tell us more about your inquiry..." required></textarea>
                     </div>
                     
-                    <button type="submit" class="btn-primary" style="width: 100%; padding: 1.2rem;">
+                    <button type="submit" class="btn-primary contact-submit">
                         <i class="fas fa-paper-plane"></i> Send Message
                     </button>
                 </form>
@@ -620,132 +619,53 @@
                     </div>
                 </div>
                 
-                <div class="social-section">
-                    <h3 class="social-title">Connect With Us</h3>
-                    <p class="social-description">
-                        Follow us on social media for the latest updates, events, and tech insights
-                    </p>
-                    
-                    <div class="social-grid">
-                        <a href="#" class="social-card" target="_blank" rel="noopener noreferrer">
-                            <i class="fab fa-facebook-f social-icon"></i>
-                            <span class="social-name">Facebook</span>
-                        </a>
-                        
-                        <a href="#" class="social-card" target="_blank" rel="noopener noreferrer">
-                            <i class="fab fa-twitter social-icon"></i>
-                            <span class="social-name">Twitter</span>
-                        </a>
-                        
-                        <a href="#" class="social-card" target="_blank" rel="noopener noreferrer">
-                            <i class="fab fa-instagram social-icon"></i>
-                            <span class="social-name">Instagram</span>
-                        </a>
-                        
-                        <a href="#" class="social-card" target="_blank" rel="noopener noreferrer">
-                            <i class="fab fa-linkedin-in social-icon"></i>
-                            <span class="social-name">LinkedIn</span>
-                        </a>
-                        
-                        <a href="#" class="social-card" target="_blank" rel="noopener noreferrer">
-                            <i class="fab fa-github social-icon"></i>
-                            <span class="social-name">GitHub</span>
-                        </a>
-                        
-                        <a href="#" class="social-card" target="_blank" rel="noopener noreferrer">
-                            <i class="fab fa-telegram social-icon"></i>
-                            <span class="social-name">Telegram</span>
-                        </a>
+                <div class="hours-grid contact-hours" data-aos="fade-up" data-aos-delay="600">
+                    <div class="hours-card">
+                        <h3 class="hours-title">Office hours</h3>
+                        <p class="hours-item">Monday – Friday<br><strong>9:00 AM – 5:00 PM</strong></p>
+                    </div>
+                    <div class="hours-card">
+                        <h3 class="hours-title">Club meetings</h3>
+                        <p class="hours-item">Weekly tech sessions<br><strong>Wednesday, 4:00 PM</strong></p>
+                    </div>
+                    <div class="hours-card support-card">
+                        <h3 class="hours-title">Quick support</h3>
+                        <p class="hours-item">Technical and project support<br><strong>We reply within 24–48 hours</strong></p>
                     </div>
                 </div>
             </div>
         </div>
         
-        <!-- Hours & Availability -->
-        <div class="hours-grid" data-aos="fade-up" data-aos-delay="600">
-            <div class="hours-card">
-                <div class="hours-icon">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
-                <h3 class="hours-title">Meeting Hours</h3>
-                <ul class="hours-list">
-                    <li class="hours-item">Monday - Friday</li>
-                    <li class="hours-item highlight">9:00 AM - 5:00 PM</li>
-                    <li class="hours-item">Saturday</li>
-                    <li class="hours-item">10:00 AM - 2:00 PM</li>
-                    <li class="hours-item">Sunday: Closed</li>
-                </ul>
-            </div>
-            
-            <div class="hours-card">
-                <div class="hours-icon">
-                    <i class="fas fa-users"></i>
-                </div>
-                <h3 class="hours-title">Club Meetings</h3>
-                <ul class="hours-list">
-                    <li class="hours-item">Weekly Tech Sessions</li>
-                    <li class="hours-item highlight">Every Wednesday 4:00 PM</li>
-                    <li class="hours-item">Workshops</li>
-                    <li class="hours-item">Every Saturday 10:00 AM</li>
-                    <li class="hours-item">Location: KIUT Tech Lab</li>
-                </ul>
-            </div>
-            
-            <div class="hours-card">
-                <div class="hours-icon">
-                    <i class="fas fa-headset"></i>
-                </div>
-                <h3 class="hours-title">Quick Support</h3>
-                <ul class="hours-list">
-                    <li class="hours-item">Technical Queries</li>
-                    <li class="hours-item highlight">24-48 hour response</li>
-                    <li class="hours-item">Project Support</li>
-                    <li class="hours-item">Schedule a meeting</li>
-                    <li class="hours-item">Emergency: +255 716 153 399</li>
-                </ul>
-            </div>
-        </div>
-        
         <!-- Map Section -->
         <div class="map-section" data-aos="fade-up">
-            <h2 class="map-title">Find Our Campus</h2>
-            
-            <div class="map-container">
-                <iframe 
-                    src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d7922.061507094932!2d39.15610654232788!3d-6.886919783037395!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x185c37f5d4dd8981%3A0xbb051746b026d171!2sKampala%20International%20University%20in%20Tanzania!5e0!3m2!1sen!2stz!4v1760300669430!5m2!1sen!2stz" 
-                    class="map-iframe"
-                    allowfullscreen="" 
-                    loading="lazy" 
-                    referrerpolicy="no-referrer-when-downgrade"
-                    title="KIUT Campus Location">
-                </iframe>
+            <div class="map-copy">
+                <h2 class="map-title">KIUT campus location</h2>
+                <p>The club is based at Kampala International University in Tanzania, Gongo la Mboto, Dar es Salaam. Club sessions use the KIUT Tech Lab unless an event specifies otherwise.</p>
+                <div class="map-actions">
+                    <a href="https://maps.app.goo.gl/nPxLKexsxsemM1Cw9" target="_blank" rel="noopener noreferrer" class="map-button">
+                        Open in Google Maps <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://www.google.com/maps/dir//Kampala+International+University+in+Tanzania,+Dar+es+Salaam,+Tanzania/@-6.886302,39.156128,17z/data=!4m9!4m8!1m0!1m5!1m1!1s0x185c4d9e08c76e9f:0x930b98e65ce42928!2m2!1d39.156128!2d-6.886302!3e0" target="_blank" rel="noopener noreferrer" class="map-button secondary">
+                        Get directions
+                    </a>
+                </div>
             </div>
-            
-            <div class="map-actions">
-                <a href="https://maps.app.goo.gl/nPxLKexsxsemM1Cw9" 
-                   target="_blank"  
-                   rel="noopener noreferrer"
-                   class="map-button">
-                    <i class="fas fa-external-link-alt"></i> Open in Google Maps
-                </a>
-                <a href="https://www.google.com/maps/dir//Kampala+International+University+in+Tanzania,+Dar+es+Salaam,+Tanzania/@-6.886302,39.156128,17z/data=!4m9!4m8!1m0!1m5!1m1!1s0x185c4d9e08c76e9f:0x930b98e65ce42928!2m2!1d39.156128!2d-6.886302!3e0" 
-                   target="_blank"  
-                   rel="noopener noreferrer"
-                   class="map-button secondary">
-                    <i class="fas fa-directions"></i> Get Directions
-                </a>
+
+            <div class="map-container map-location-card">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d7922.061507094932!2d39.15610654232788!3d-6.886919783037395!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x185c37f5d4dd8981%3A0xbb051746b026d171!2sKampala%20International%20University%20in%20Tanzania!5e0!3m2!1sen!2stz!4v1760300669430!5m2!1sen!2stz"
+                    class="map-iframe"
+                    allowfullscreen
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    title="Interactive map showing KIUT campus location">
+                </iframe>
             </div>
         </div>
         
         <!-- CTA Section -->
-        <div style="margin-top: 5rem; text-align: center;" data-aos="fade-up">
-            <h2 style="font-size: clamp(2rem, 4vw, 2.5rem); color: var(--text-primary); margin-bottom: 1.5rem;">
-                Ready to Join or Collaborate?
-            </h2>
-            <p style="color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 2.5rem; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 1.7;">
-                Whether you're a student looking to join, an organization wanting to partner, 
-                or a professional interested in mentoring, we'd love to hear from you.
-            </p>
+        <div class="contact-cta" data-aos="fade-up">
+            <div><span class="contact-cta-kicker">Ready when you are</span><h2>Whether you're a student, an organisation<br>or a mentor, we'd love to hear from you.</h2></div>
             <div class="hero-buttons">
                 <a href="{{ url_for('auth.register') }}" class="btn-primary">
                     <i class="fas fa-user-plus"></i> Join as Member
