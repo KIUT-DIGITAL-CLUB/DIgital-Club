@@ -2074,3 +2074,55 @@ body.auth-public-page .register-visual-pillars span { border-right: 0 !important
   body.auth-public-page .register-panel .form-label { font-size: .84rem; }
   body.auth-public-page .register-panel .form-control { min-height: 42px; font-size: .9rem; }
 }
+
+/* Dark mode for the public pages, driven by the existing theme toggle. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --public-bg: #101c15;
+  --public-ink: #edf7ef;
+  --public-muted: #aec2b3;
+  --public-green: #35b85a;
+  --public-line: #355a41;
+  --public-soft: #182a1f;
+  --public-white: #192b20;
+}
+:root[data-theme="dark"] body:has(.navbar) {
+  background: var(--public-bg) !important;
+  color: var(--public-ink) !important;
+}
+:root[data-theme="dark"] body:has(.navbar) .main-content,
+:root[data-theme="dark"] body:has(.navbar) .main-content > section,
+:root[data-theme="dark"] body:has(.navbar) .main-content > div:not(.flash-messages) {
+  background-color: var(--public-bg) !important;
+  color: var(--public-ink) !important;
+}
+:root[data-theme="dark"] body:has(.navbar) .navbar {
+  border-color: rgba(180, 220, 190, .14);
+  background: rgba(18, 34, 24, .94);
+  box-shadow: 0 9px 24px rgba(0, 0, 0, .28);
+}
+:root[data-theme="dark"] body:has(.navbar) :is(.nav-link, .dropdown-toggle) { color: #b7cbbd; }
+:root[data-theme="dark"] body:has(.navbar) :is(.nav-link:hover, .dropdown-toggle:hover) { color: var(--public-ink); }
+:root[data-theme="dark"] body:has(.navbar) .theme-toggle { border-color: #42694d; color: #c3d8c9; }
+:root[data-theme="dark"] body:has(.navbar) .theme-toggle:hover { background: #213b2a; color: #f3fff5; }
+:root[data-theme="dark"] body:has(.navbar) .dropdown-menu,
+:root[data-theme="dark"] body:has(.navbar) :is(.card, .about-card, .contact-card, .leader-card, .member-card, .alumni-card, .gallery-item, .blog-card, .project-item, .event-card, .news-item, .topic-card, .category-card, .path-card, .stat-card, .value-card, .program-card, .team-card, .faq-item) {
+  border-color: var(--public-line) !important;
+  background-color: var(--public-white) !important;
+  color: var(--public-ink) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+:root[data-theme="dark"] body:has(.navbar) :is(input, select, textarea, .newsletter-form input) {
+  border-color: var(--public-line) !important;
+  background-color: #14251a !important;
+  color: var(--public-ink) !important;
+}
+:root[data-theme="dark"] body:has(.navbar) :is(input, textarea)::placeholder { color: #91aa98; }
+:root[data-theme="dark"] body:has(.navbar) .footer,
+:root[data-theme="dark"] body:has(.navbar) .footer-top,
+:root[data-theme="dark"] body:has(.navbar) .footer-links-grid { background-color: var(--public-soft) !important; }
+:root[data-theme="dark"] body:has(.navbar) :is(.footer, .footer h2, .footer h3, .footer h4, .footer p, .footer a, .footer span) { color: var(--public-muted); }
+:root[data-theme="dark"] body:has(.navbar) .footer :is(h2, h3, h4) { color: var(--public-ink); }
+:root[data-theme="dark"] body:has(.navbar) .footer a:hover { color: #70d78a; }
+:root[data-theme="dark"] body:has(.navbar) .footer :is(.footer-bottom, .footer-links-grid, .footer-top) { border-color: var(--public-line); }
+:root[data-theme="dark"] body:has(.navbar) .theme-toggle i { color: #b7cbbd; }

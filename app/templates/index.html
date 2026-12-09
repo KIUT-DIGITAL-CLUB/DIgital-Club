@@ -1,19 +1,19 @@
 ﻿{% extends "base.html" %}
 {% block title %}KIUT Digital Club | Learn, build and grow together{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home-hero.css', v=5) }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/home-sections.css', v=3) }}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home-hero.css', v=10) }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/home-sections.css', v=4) }}">{% endblock %}
 {% block content %}
 <section class="hero-section" aria-labelledby="home-title">
   <div class="hero-copy">
-    <h1 id="home-title">Technology is<br>better when we<br><span>explore it together.</span></h1>
+    <h1 id="home-title"><span class="hero-marker marker-one">Technology</span> is<br><span class="hero-marker marker-two">better</span> when we<br><span class="hero-marker marker-three">explore</span> it <span class="hero-marker marker-four">together.</span></h1>
     <p>KIUT Digital Club brings students together to explore technology, exchange ideas, develop practical skills and collaborate on projects, competitions and creative initiatives.</p>
     <div class="hero-actions"><a href="{{ url_for('auth.register') }}" class="hero-join">Join the club <span aria-hidden="true">→</span></a><a href="#how-it-works" class="hero-learn">How the club works <span aria-hidden="true">↗</span></a></div>
   </div>
   <div class="hero-collage" aria-label="KIUT Digital Club members and activities">
-    <img class="collage-photo photo-one" src="{{ url_for('static', filename='images/club/Digitalclub/WhatsApp Image 2026-11-15 at 15.36.15.jpeg') }}" alt="KIUT Digital Club students together at the DevFest 2026 event">
-    <img class="collage-photo photo-two" src="{{ url_for('static', filename='images/club/Digitalclub/0_71.JPG') }}" alt="Digital Club members working with laptops">
-    <img class="collage-photo photo-three" src="{{ url_for('static', filename='images/club/Digitalclub/0_109.JPG') }}" alt="Club members gathered at a technology event">
-    <img class="collage-photo photo-four" src="{{ url_for('static', filename='images/club/Digitalclub/0_97.JPG') }}" alt="Students sharing ideas at a DevFest session">
-    <img class="collage-photo photo-five" src="{{ url_for('static', filename='images/club/Digitalclub/WhatsApp Image 2026-11-15 at 15.36.14 (1).jpeg') }}" alt="KIUT Digital Club members after a DevFest event">
+    <div class="collage-item photo-one"><img class="collage-photo" src="{{ url_for('static', filename='images/club/Digitalclub/WhatsApp Image 2026-11-15 at 15.36.15.jpeg') }}" alt="KIUT Digital Club students together at the DevFest 2026 event"></div>
+    <div class="collage-item photo-two"><img class="collage-photo" src="{{ url_for('static', filename='images/club/Digitalclub/0_71.JPG') }}" alt="Digital Club members working with laptops"></div>
+    <div class="collage-item photo-three"><img class="collage-photo" src="{{ url_for('static', filename='images/club/Digitalclub/0_109.JPG') }}" alt="Club members gathered at a technology event"></div>
+    <div class="collage-item photo-four"><img class="collage-photo" src="{{ url_for('static', filename='images/club/Digitalclub/0_97.JPG') }}" alt="Students sharing ideas at a DevFest session"></div>
+    <div class="collage-item photo-five"><img class="collage-photo" src="{{ url_for('static', filename='images/club/Digitalclub/WhatsApp Image 2026-11-15 at 15.36.14 (1).jpeg') }}" alt="KIUT Digital Club members after a DevFest event"></div>
   </div>
 </section>
 
@@ -29,7 +29,26 @@
   <article><small>04</small><div><h3>Mentorship</h3><p>Get guidance from experienced developers, alumni, and industry professionals to support your growth.</p></div></article>
 </div></div></section>
 
-<section class="tech-ribbon" aria-label="Areas of technology"><span>Programming languages</span><span>Databases &amp; storage</span><span>Networking &amp; infrastructure</span><span>Development tools</span><span>Design &amp; UX</span><span>Data science</span></section>
+<section class="tech-ribbon" aria-label="Areas of technology">
+  <div class="tech-ribbon-track">
+    <div class="tech-ribbon-group">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 12l5 7M16 5l5 7-5 7M14 4l-4 16"/></svg>Programming languages</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Databases &amp; storage</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="m7 7.5 3.2 3M17 7.5l-3.2 3M7 16.5l3.2-3M17 16.5l-3.2-3"/></svg>Networking &amp; infrastructure</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Development tools</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1.4A3.5 3.5 0 0 0 21 11.2C20.4 6.5 16.5 3 12 3Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="15.5" cy="8.5" r="1"/></svg>Design &amp; UX</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg>Data science</span>
+    </div>
+    <div class="tech-ribbon-group" aria-hidden="true">
+      <span><svg viewBox="0 0 24 24"><path d="M8 5 3 12l5 7M16 5l5 7-5 7M14 4l-4 16"/></svg>Programming languages</span>
+      <span><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Databases &amp; storage</span>
+      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="m7 7.5 3.2 3M17 7.5l-3.2 3M7 16.5l3.2-3M17 16.5l-3.2-3"/></svg>Networking &amp; infrastructure</span>
+      <span><svg viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Development tools</span>
+      <span><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1.4A3.5 3.5 0 0 0 21 11.2C20.4 6.5 16.5 3 12 3Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="15.5" cy="8.5" r="1"/></svg>Design &amp; UX</span>
+      <span><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg>Data science</span>
+    </div>
+  </div>
+</section>
 
 <section class="section home-paths"><div class="container"><div class="home-section-heading"><h2 class="section-title">Pick a direction and go deep</h2><a class="outline-link" href="{{ url_for('main.topics') }}">All topics <span>→</span></a></div><div class="path-feature"><div class="path-list"><a href="{{ url_for('main.topics') }}"><small>01</small>Web Development <span>→</span></a><a href="{{ url_for('main.topics') }}"><small>02</small>Mobile Development <span>→</span></a><a href="{{ url_for('main.topics') }}"><small>03</small>AI &amp; Machine Learning <span>→</span></a><a href="{{ url_for('main.topics') }}"><small>04</small>Cybersecurity <span>→</span></a><a href="{{ url_for('main.topics') }}"><small>05</small>Cloud Computing <span>→</span></a><a href="{{ url_for('main.topics') }}"><small>06</small>Game Development <span>→</span></a></div><div class="path-feature-content"><img src="{{ url_for('static', filename='images/club/Digitalclub/0_71.JPG') }}" alt="Club members using laptops during a collaborative session"><h3>Web Development</h3><p>Master frontend and backend development. Build responsive websites and web applications using modern frameworks.</p><div class="skill-tags"><span>HTML/CSS</span><span>JavaScript</span><span>React</span><span>Node.js</span><span>MongoDB</span></div><a href="{{ url_for('main.topics') }}">Explore web development <span>→</span></a></div></div></div></section>
 

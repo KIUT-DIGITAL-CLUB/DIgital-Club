@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
     
     {% block extra_head %}{% endblock %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/public-redesign.css', v=63) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/public-redesign.css', v=64) }}">
 </head>
 <body{% if request.endpoint in ['auth.login', 'auth.register'] %} class="auth-public-page"{% endif %}>
     <a class="visually-hidden-focusable" href="#main-content">Skip to main content</a>
@@ -192,7 +192,7 @@
         <div class="footer-container">
             <div class="footer-top">
                 <div class="footer-brand-block">
-                    <div class="footer-logo"><img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="Digital Club Logo" class="footer-logo-img"><span>KIUT Digital Club</span></div>
+                    <div class="footer-logo"><img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="KIUT Digital Club" class="footer-logo-img"></div>
                     <h2>Learn the craft, together.</h2>
                     <p>A student technology community at Kampala International<br class="desktop-break"> University in Tanzania. Open to every KIUT student, free<br class="desktop-break"> to join.</p>
                 </div>
@@ -285,7 +285,7 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js', v=2) }}"></script>
     <script>
         // Immediate overflow fix for mobile
         (function () {
@@ -393,8 +393,8 @@
           const buttonContainer = document.createElement("div");
           buttonContainer.id = "chatbot-toggle-button-container";
           buttonContainer.style.position = "fixed";
-          buttonContainer.style.bottom = "2em";
-          buttonContainer.style.right = "2em";
+          buttonContainer.style.bottom = "12px";
+          buttonContainer.style.right = "12px";
           buttonContainer.style.zIndex = "20001";
   
           // Attach Shadow DOM to the button container
@@ -403,6 +403,8 @@
           // Create the button element
           const button = document.createElement("button");
           button.id = "chatbot-toggle-button";
+          button.type = "button";
+          button.setAttribute("aria-label", "Open KIUT Digital Club chat");
           button.innerHTML = `
       <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="11" fill=${theme_color}></circle>
@@ -414,12 +416,12 @@
           const buttonStyle = document.createElement("style");
           buttonStyle.textContent = `
       #chatbot-toggle-button {
-        width: 60px;
-        height: 60px;
+        width: 64px;
+        height: 64px;
         border-radius: 50%;
         background-color: transparent;
-        border: none;
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        border: 2px solid #ffffff;
+        box-shadow: 0 8px 20px rgba(20, 70, 40, 0.24);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -429,8 +431,8 @@
       }
   
       #chatbot-toggle-button:hover {
-        transform: scale(1.1);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.7);
+        transform: scale(1.04);
+        box-shadow: 0 8px 22px rgba(20, 70, 40, 0.32);
       }
     `;
   
@@ -471,9 +473,6 @@
         // Function to toggle the chat window
         function toggleChatWindow() {
           const iframe = document.getElementById("chatbot-iframe");
-          const buttonContainer = document.getElementById(
-            "chatbot-toggle-button-container"
-          );
   
           if (iframe) {
             if (iframe.style.display === "none") {
@@ -481,7 +480,6 @@
               iframe.classList.remove("closing");
               iframe.classList.add("open");
               iframe.style.display = "block";
-              buttonContainer.style.display = "none"; // Hide the button
               playSound(); // Play sound when opened
             } else {
               // Hide the iframe with animation
@@ -489,7 +487,6 @@
               iframe.classList.add("closing");
               setTimeout(() => {
                 iframe.style.display = "none";
-                buttonContainer.style.display = "flex"; // Show the button again
               }, 300); // Match CSS transition duration
             }
           } else {
@@ -523,54 +520,43 @@
             iframe.style.boxShadow =
               "0 10px 16px rgba(48, 27, 27, 0.2), 0 6px 20px rgba(0, 0, 0, 0.19)";
             iframe.style.zIndex = "10000"; // Ensure it's on top
-            iframe.style.bottom = "1em"; // Final position
-            iframe.style.right = "1em"; // Final position
-            iframe.style.transition =
-              "transform 0.3s ease // Hide initially, opacity 0.3s ease, width 0.3s ease, height 0.3s ease, bottom 0.3s ease, right 0.3s ease";
+            iframe.style.bottom = "84px";
+            iframe.style.right = "12px";
+            iframe.setAttribute("title", "KIUT Digital Club chat assistant");
             iframe.style.display = "none";
   
             // Inject CSS for the chatbot iframe directly into the JS
             const style = document.createElement("style");
-            /*
-      #chatbot-iframe {
-       width: 30vw;
-          height: 70vh;
-          min-width: 350px;
-          max-width: 400px;
-          max-height: 600px;
-      }
-      */
             style.textContent = `
-  
         #chatbot-iframe {
-          width: 70vw;
-          height: 80vh;
-          min-width: 350px;
-          max-width: 475px;
-          max-height: 700px;
+          box-sizing: border-box;
+          width: min(400px, calc(100vw - 24px));
+          height: min(505px, calc(100dvh - 104px));
+          max-width: none;
+          max-height: none;
+          border: 1px solid #c7e5d1 !important;
+          border-radius: 18px !important;
+          transform: scale(.96);
+          transform-origin: bottom right;
+          opacity: 0;
+          transition: transform .24s ease, opacity .24s ease;
         }
-         
         #chatbot-iframe.open {
           display: block;
           transform: scale(1);
           opacity: 1;
         }
-  
-        /* Media query for small devices */
-        @media (max-width: 600px) {
-          #chatbot-iframe.open {
-            width: 95%; /* Take full width on small screens */
-            height: 50vh; /* Use 75% of the viewport height */
-          } 
-  
         #chatbot-iframe.closing {
-          transform: scale(0);
+          transform: scale(.96);
           opacity: 0;
-          transition: transform 0.3s ease, opacity 0.3s ease;
         }
-  
-        
-         
+        @media (max-width: 600px) {
+          #chatbot-iframe {
+            width: calc(100vw - 20px);
+            height: min(505px, calc(100dvh - 100px));
+            right: 10px !important;
+            bottom: 84px !important;
+          }
         }
       `;
             document.head.appendChild(style);

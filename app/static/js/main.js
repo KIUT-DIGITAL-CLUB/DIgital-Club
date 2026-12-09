@@ -15,7 +15,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (themeToggle) {
             const isLight = theme === 'light';
-            themeToggle.setAttribute('aria-pressed', String(isLight));
+            themeToggle.setAttribute('aria-pressed', String(!isLight));
+            themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+            themeToggle.title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
             if (themeLabel) themeLabel.textContent = isLight ? 'Dark' : 'Light';
             if (themeIcon) themeIcon.className = isLight ? 'fas fa-moon' : 'fas fa-sun';
         }

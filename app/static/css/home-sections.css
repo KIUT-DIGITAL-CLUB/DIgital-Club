@@ -8,9 +8,15 @@
 .principle-grid article > small, .community-benefits small { padding-top: 3px; color: #529369; font-size: .65rem; }
 .principle-grid h3, .community-benefits h3 { margin: 0 0 7px; color: var(--public-ink); font-size: .94rem; font-weight: 650; }
 .principle-grid p, .community-benefits p { max-width: 410px; margin: 0; color: var(--public-muted); font-size: .77rem; line-height: 1.55; }
-.tech-ribbon { display: flex; justify-content: space-around; gap: 26px; padding: 19px 5%; overflow: hidden; border-block: 1px solid var(--public-line); background: var(--public-bg); white-space: nowrap; }
-.tech-ribbon span { color: #82998b; font-size: .72rem; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; }
-.tech-ribbon span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 12px 1px 0; border-radius: 50%; background: var(--public-green); }
+.tech-ribbon { overflow: hidden; padding: 19px 0; border-block: 1px solid var(--public-line); background: var(--public-bg); white-space: nowrap; }
+.tech-ribbon-track { display: flex; width: max-content; animation: tech-ribbon-scroll 36s linear infinite; }
+.tech-ribbon-group { display: flex; flex: none; align-items: center; gap: 38px; padding-right: 38px; }
+.tech-ribbon span { display: inline-flex; flex: none; align-items: center; gap: 10px; color: #82998b; font-size: .72rem; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; }
+.tech-ribbon span::before { display: none; }
+.tech-ribbon svg { width: 17px; height: 17px; flex: none; fill: none; stroke: var(--public-green); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.tech-ribbon:hover .tech-ribbon-track { animation-play-state: paused; }
+@keyframes tech-ribbon-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .tech-ribbon-track { animation: none; } }
 .path-feature { display: grid; grid-template-columns: .82fr 1.18fr; gap: 38px; }
 .path-list { border-top: 1px solid var(--public-line); }
 .path-list a { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--public-line); color: var(--public-muted); font-size: .83rem; text-decoration: none; }
