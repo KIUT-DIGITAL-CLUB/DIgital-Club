@@ -1754,7 +1754,7 @@ body:has(.navbar) .members-cta-actions .btn-secondary { border: 1px solid var(--
   body:has(.navbar) .members-course-list { grid-template-columns: 1fr; }
   body:has(.navbar) .members-cta { padding: 42px 0; }
 }
-body:has(.navbar) .members-intro-copy h1 { color: #101010 !important; -webkit-text-fill-color: #101010 !important; }
+body:has(.navbar) .members-intro-copy h1 { color: var(--public-ink) !important; -webkit-text-fill-color: var(--public-ink) !important; }
 
 /* Standalone public login and registration pages */
 body.auth-public-page { min-height: 100vh; background: #f4fbf6 !important; color: #12271c !important; font-family: Inter, "Segoe UI", sans-serif !important; }
