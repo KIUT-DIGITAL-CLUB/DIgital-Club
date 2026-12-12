@@ -7,6 +7,11 @@
   --public-line: #b9dfc6;
   --public-soft: #e5f4e9;
   --public-white: #fbfefc;
+  --members-intro-bg: #e5f4eb;
+  --members-card-bg: #f8fcf9;
+  --members-card-icon-bg: #e5f4eb;
+  --members-card-accent: #248644;
+  --members-cta-bg: #d9f1e5;
 }
 body:has(.navbar) { background: var(--public-bg); color: var(--public-ink); font-family: Inter, "Segoe UI", sans-serif; }
 body:has(.navbar) .main-content { background: var(--public-bg); }
@@ -222,7 +227,7 @@ body:has(.hero-copy) .home-cta {
   margin-bottom: 0;
   padding: 76px 6%;
   border-block: 1px solid var(--public-line);
-  background: #d9f1e5;
+  background: var(--members-cta-bg);
 }
 body:has(.hero-copy) .home-cta-copy { min-width: 0; }
 body:has(.hero-copy) .home-cta h2 {
@@ -282,7 +287,7 @@ body:has(.hero-copy) .footer-subscribe { padding-top: 15px; }
 body:has(.hero-copy) .footer-subscribe h4,
 body:has(.hero-copy) .footer-links-grid .footer-section h4 { margin: 0 0 13px; color: #648271; font-size: .85rem; font-weight: 650; }
 body:has(.hero-copy) .footer-subscribe .newsletter-form { display: flex; gap: 6px; margin: 0 0 7px; }
-body:has(.hero-copy) .footer-subscribe .newsletter-form input { min-width: 0; min-height: 38px; flex: 1; padding: 0 11px; border: 1px solid var(--public-line); border-radius: 5px; background: #f8fcf9; color: var(--public-ink); font-size: .76rem; }
+body:has(.hero-copy) .footer-subscribe .newsletter-form input { min-width: 0; min-height: 38px; flex: 1; padding: 0 11px; border: 1px solid var(--public-line); border-radius: 5px; background: var(--members-card-bg); color: var(--public-ink); font-size: .76rem; }
 body:has(.hero-copy) .footer-subscribe .newsletter-form button { display: inline-flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 13px; border-radius: 5px; background: var(--public-green); color: var(--public-ink); font-size: .74rem; }
 body:has(.hero-copy) .footer-subscribe > p { margin: 0; color: var(--public-muted); font-size: .8rem; }
 body:has(.hero-copy) .footer-links-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 28px 0 30px; border-bottom: 1px solid var(--public-line); }
@@ -1010,7 +1015,7 @@ body:has(.navbar) .events-challenges h2,
 body:has(.navbar) .events-review h2 { margin: 0 0 10px; color: var(--public-ink); font-size: clamp(1.65rem, 2.6vw, 2.15rem); font-weight: 650; line-height: 1.08; letter-spacing: -.04em; }
 body:has(.navbar) .events-challenges > p { max-width: 570px; margin: 0 0 18px; color: var(--public-muted); font-size: .82rem; line-height: 1.55; }
 body:has(.navbar) .challenge-note { display: flex; gap: 12px; max-width: 850px; padding: 14px 16px; border: 1px dashed #9ac9a8; border-radius: 7px; background: rgba(255,255,255,.52); }
-body:has(.navbar) .challenge-note > i { margin-top: 2px; color: #248644; font-size: .78rem; }
+body:has(.navbar) .challenge-note > i { margin-top: 2px; color: var(--members-card-accent); font-size: .78rem; }
 body:has(.navbar) .challenge-note strong { color: var(--public-ink); font-size: .72rem; }
 body:has(.navbar) .challenge-note p { margin: 4px 0 7px; color: var(--public-muted); font-size: .64rem; }
 body:has(.navbar) .challenge-note a { display: inline-flex; padding: 5px 9px; border: 1px solid var(--public-line); border-radius: 4px; color: #248644; font-size: .65rem; text-decoration: none; }
@@ -1219,7 +1224,7 @@ body:has(.navbar) .projects-page .projects-hero { margin-top: 0 !important; padd
 /* Learning topics page */
 body:has(.navbar) .learning-page { color: var(--public-ink); }
 body:has(.navbar) .learning-page .container { width: min(100% - 48px, 1200px); max-width: 1200px; }
-body:has(.navbar) .learning-hero { padding: 42px 0 38px; border-bottom: 1px solid var(--public-line); background: #e5f4eb; }
+body:has(.navbar) .learning-hero { padding: 42px 0 38px; border-bottom: 1px solid var(--public-line); background: var(--members-intro-bg); }
 body:has(.navbar) .learning-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 310px; align-items: center; gap: 64px; }
 body:has(.navbar) .learning-eyebrow, body:has(.navbar) .learning-kicker { color: #779484; font-size: .62rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
 body:has(.navbar) .learning-hero-copy h1 { margin: 12px 0 10px; color: var(--public-ink); font-size: clamp(2.4rem, 4vw, 3.3rem); font-weight: 680; line-height: .98; letter-spacing: -.05em; }
@@ -1695,7 +1700,7 @@ body:has(.navbar) .members-section-heading h2 { margin: 0; color: var(--public-i
 body:has(.navbar) .members-section-heading p { max-width: 680px; margin: 9px 0 0; color: var(--public-muted); font-size: .9rem; line-height: 1.6; }
 body:has(.navbar) .members-people-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 body:has(.navbar) .members-people-grid article { min-height: 190px; padding: 19px; border: 1px solid var(--public-line); border-radius: 6px; background: #f8fcf9; }
-body:has(.navbar) .members-card-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: #e5f4eb; color: #248644; font-size: .85rem; }
+body:has(.navbar) .members-card-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: var(--members-card-icon-bg); color: var(--members-card-accent); font-size: .85rem; }
 body:has(.navbar) .members-people-grid h3 { margin: 13px 0 7px; color: var(--public-ink); font-size: 1.05rem; }
 body:has(.navbar) .members-people-grid p { min-height: 52px; margin: 0; color: var(--public-muted); font-size: .82rem; line-height: 1.55; }
 body:has(.navbar) .members-people-grid a { display: inline-flex; gap: 8px; margin-top: 12px; color: #248644; font-size: .78rem; font-weight: 650; text-decoration: none; }
@@ -2085,6 +2090,11 @@ body.auth-public-page .register-visual-pillars span { border-right: 0 !important
   --public-line: #355a41;
   --public-soft: #182a1f;
   --public-white: #192b20;
+  --members-intro-bg: #182a1f;
+  --members-card-bg: #192b20;
+  --members-card-icon-bg: #223d2b;
+  --members-card-accent: #65c985;
+  --members-cta-bg: #1b3325;
 }
 :root[data-theme="dark"] body:has(.navbar) {
   background: var(--public-bg) !important;
