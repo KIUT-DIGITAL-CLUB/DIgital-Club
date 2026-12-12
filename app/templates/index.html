@@ -60,7 +60,11 @@
 
 <section class="home-cta"><div class="home-cta-copy"><h2>There is a place here<br>whether you have written<br>code before or not.</h2><p>Membership is free for KIUT students. Register with your student email<br class="desktop-break"> and come to an orientation session.</p><div class="hero-actions">
 {% if current_user.is_authenticated %}
-<a class="hero-join" href="{{ url_for('main.dashboard') }}">Join the club <span aria-hidden="true">↗</span></a>
+{% if current_user.role == 'admin' %}
+<a class="hero-join" href="{{ url_for('admin.dashboard') }}">Join the club <span aria-hidden="true">↗</span></a>
+{% else %}
+<a class="hero-join" href="{{ url_for('member.dashboard') }}">Join the club <span aria-hidden="true">↗</span></a>
+{% endif %}
 <a class="hero-learn" href="{{ url_for('main.about') }}">Explore More</a>
 {% else %}
 <a class="hero-join" href="{{ url_for('auth.register') }}">Join the club <span aria-hidden="true">↗</span></a>
