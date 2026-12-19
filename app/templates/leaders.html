@@ -360,232 +360,165 @@
             height: 60px;
         }
     }
+
+    /* Leadership page composition based on the supplied four-part reference. */
+    .leadership-cover { position: relative; min-height: 635px; margin-top: -70px; overflow: hidden; background: #123d32; }
+    .leadership-cover-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+    .leadership-cover::before { position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, rgba(5, 34, 29, .04) 20%, rgba(5, 34, 29, .14) 58%, rgba(5, 34, 29, .35)); content: ""; }
+    .leadership-cover-band { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: 1.4fr .7fr; align-items: end; gap: 40px; min-height: 190px; padding: 74px max(6%, calc((100% - 1200px) / 2)) 42px; clip-path: polygon(0 0, 26% 9%, 54% 34%, 76% 48%, 100% 48%, 100% 100%, 0 100%); background: linear-gradient(110deg, #12a9dc, #118cbd); }
+    .leadership-cover-band h1 { margin: 0; color: #000 !important; -webkit-text-fill-color: #000 !important; background: none !important; font-size: clamp(2.25rem, 4vw, 3.2rem); font-weight: 680; letter-spacing: -.05em; line-height: 1.05; }
+    .leadership-cover-band p { max-width: 410px; margin: 0 0 8px; color: #06394b; font-size: .95rem; line-height: 1.8; }
+    .leadership-team-section, .leadership-structure-section { padding: 82px 0; background: #fbfefc; }
+    body:has(.navbar) .leadership-team-section > .container { width: min(1208px, 88.6%); max-width: 1208px; }
+    .leadership-team-layout { display: grid; grid-template-columns: minmax(360px, .69fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .team-intro { position: sticky; top: 100px; align-self: start; padding-top: 0; }
+    .leadership-structure-head h2 { margin: 0; color: #17231d !important; font-size: clamp(1.75rem, 2.5vw, 2.35rem); font-weight: 670; letter-spacing: -.045em; line-height: 1.05; }
+    .team-content { min-width: 0; }
+    .team-content-heading { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 18px; min-height: 178px; margin-bottom: 28px; padding: 18px 0; border-top: 2px solid #17211c; border-bottom: 1px solid #cbd8cf; }
+    .team-content-heading h2 { position: absolute; top: 50%; left: 50%; margin: 0; color: #121a20 !important; font-size: clamp(2.7rem, 4.8vw, 4rem); font-weight: 650; letter-spacing: -.05em; line-height: 1; transform: translate(-50%, -50%); white-space: nowrap; }
+    .team-content-heading p { align-self: flex-start; max-width: 265px; margin: 7px auto 0 0; color: #586878; font-size: .82rem; line-height: 1.55; }
+    .team-content-heading .team-sample-note { position: absolute; bottom: 18px; left: 0; max-width: 275px; margin: 0; color: #a1adba; font-size: .78rem; line-height: 1.5; }
+    .team-content-heading span { color: #7a8792; font-size: 2.4rem; line-height: 1; }
+    .leadership-election-note { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 14px 0; padding: 11px 14px; border: 1px solid #d7e9de; border-radius: 7px; background: #f1f8f3; color: #476451; font-size: .78rem; }
+    .leadership-election-note a { color: #168347; font-weight: 650; text-decoration: none; }
+    .team-roster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; }
+    .team-person { min-width: 0; }
+    .team-person-photo { display: grid; width: 100%; aspect-ratio: 4 / 5; place-items: center; overflow: hidden; background: #e8eff0; color: #71867d; }
+    .team-person-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .team-person h4 { margin: 10px 0 4px; overflow-wrap: anywhere; color: #182128 !important; font-size: 1rem; font-weight: 600; line-height: 1.3; }
+    .team-person p { margin: 0; color: #718091; font-size: .75rem; line-height: 1.45; }
+    .team-feature { display: grid; grid-template-columns: minmax(150px, 197px) minmax(0, 1fr); gap: 24px; margin: 0; padding: 0; border: 0; }
+    .team-feature .team-person-photo { aspect-ratio: 4 / 5; }
+    .team-feature h4 { margin: 0 0 7px; color: #141c22 !important; font-size: clamp(1.6rem, 2.5vw, 2.25rem); font-weight: 600; line-height: 1.08; }
+    .team-feature p { margin: 0 0 11px; color: #657385; font-size: .84rem; line-height: 1.55; }
+    .team-feature .team-feature-role { margin-bottom: 23px; color: #5c6e7f; font-size: .9rem; font-weight: 450; }
+    .team-feature-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; padding-top: 18px; border-top: 1px solid #b9e7d3; }
+    .team-feature-meta span { display: block; margin-bottom: 4px; color: #8090a0; font-size: .7rem; }
+    .team-feature-meta strong { display: block; color: #29333c; font-size: .82rem; font-weight: 450; line-height: 1.5; }
+    .team-feature-bio { margin-top: 23px !important; color: #536273 !important; font-size: .84rem !important; line-height: 1.9 !important; }
+    .team-empty { padding: 28px 0; color: #73847a; font-size: .85rem; }
+    .leadership-structure-section { background: #f8fcf9; }
+    .leadership-structure-head { display: grid; grid-template-columns: 1fr .8fr; align-items: end; gap: 32px; margin-bottom: 34px; }
+    .leadership-structure-head p { max-width: 410px; margin: 0; color: #718378; font-size: .78rem; line-height: 1.65; }
+    .org-chart { max-width: 950px; margin: 0 auto; }
+    .org-executive { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .org-node { display: grid; min-width: 205px; min-height: 54px; place-content: center; padding: 9px 16px; border: 1px solid #a9dfc5; border-radius: 8px; background: #e7f6ee; text-align: center; }
+    .org-node strong { color: #234536; font-size: .78rem; font-weight: 650; }
+    .org-node span { margin-top: 3px; color: #70877a; font-size: .68rem; }
+    .org-connector { width: 1px; height: 15px; background: #42bd7c; }
+    .org-teams { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 21px; padding: 28px 18px 19px; border-radius: 12px; background: #eaf7fb; }
+    .org-teams::before { position: absolute; top: -14px; right: 12.5%; left: 12.5%; height: 14px; border-top: 1px solid #39b7a0; border-right: 1px solid #39b7a0; border-left: 1px solid #39b7a0; content: ""; }
+    .org-team { text-align: center; }
+    .org-team .org-node { min-width: 0; min-height: 46px; border-color: #b3e5f2; background: #daf1f8; }
+    .org-team ul { display: grid; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .org-team li { color: #6e7f86; font-size: .66rem; line-height: 1.35; }
+    .leadership-community-cta { position: relative; display: grid; grid-template-columns: 1fr .8fr; align-items: center; gap: 35px; min-height: 330px; overflow: hidden; padding: 55px max(5.5%, calc((100% - 1200px) / 2)); background: #fff; }
+    .leadership-community-cta::before { position: absolute; top: -230px; right: -70px; width: 58%; height: 700px; border-radius: 50% 0 0 50%; background: #dff4eb; content: ""; transform: rotate(17deg); }
+    .leadership-community-copy { position: relative; z-index: 1; max-width: 560px; }
+    .leadership-community-copy h2 { margin: 0 0 14px; color: #17231d !important; font-size: clamp(2.2rem, 4vw, 3.1rem); font-weight: 680; letter-spacing: -.05em; line-height: 1.05; }
+    .leadership-community-copy p { max-width: 480px; margin: 0 0 23px; color: #647269; font-size: 1rem; line-height: 1.7; }
+    .leadership-cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .leadership-cta-actions a { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid #d9e4dc; border-radius: 6px; color: #30473a; font-size: .82rem; font-weight: 600; text-decoration: none; }
+    .leadership-cta-actions a:first-child { border-color: #00a96a; background: #00a96a; color: white; }
+    .leadership-community-mark { position: relative; z-index: 1; display: grid; min-height: 240px; place-items: center; }
+    .leadership-community-mark::before, .leadership-community-mark::after { position: absolute; width: 190px; height: 190px; border: 1px solid #35b98a; border-radius: 50%; content: ""; }
+    .leadership-community-mark::after { width: 135px; height: 135px; border-color: #21aee0; }
+    .leadership-community-mark img { position: relative; z-index: 1; width: 94px; height: 115px; object-fit: contain; }
+    @media (max-width: 900px) { .leadership-team-layout { grid-template-columns: 1fr; gap: 28px; } .team-intro { position: static; } .team-feature { grid-template-columns: 180px minmax(0, 1fr); max-width: 520px; } .team-roster { grid-template-columns: repeat(4, minmax(0, 1fr)); } .leadership-cover-band { grid-template-columns: 1fr .8fr; } }
+    @media (max-width: 640px) { .leadership-cover { min-height: 530px; } .leadership-cover-photo { object-position: 54% center; } .leadership-cover-band { grid-template-columns: 1fr; gap: 8px; min-height: 205px; padding: 64px 22px 28px; clip-path: polygon(0 0, 35% 8%, 100% 24%, 100% 100%, 0 100%); } .leadership-cover-band h1 { font-size: 2.05rem; } .leadership-cover-band p { max-width: none; font-size: .82rem; } .leadership-team-section, .leadership-structure-section { padding: 45px 0; } .team-content-heading { min-height: 150px; margin-bottom: 22px; padding: 14px 0; } .team-content-heading h2 { font-size: clamp(1.8rem, 8vw, 2.8rem); } .team-content-heading span { font-size: 1.5rem; } .team-content-heading p { max-width: 36%; font-size: .68rem; } .team-content-heading .team-sample-note { max-width: 40%; bottom: 12px; font-size: .64rem; } .leadership-team-layout { grid-template-columns: 1fr; gap: 24px; } .team-feature { grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); gap: 16px; } .team-feature h4 { font-size: 1.6rem; } .team-feature-meta { gap: 10px; } .team-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } .team-person h4 { margin-top: 8px; font-size: .92rem; } .team-person p { font-size: .72rem; } .leadership-election-note { align-items: flex-start; flex-direction: column; margin: 8px 0; padding: 9px; font-size: .72rem; } .leadership-structure-head { grid-template-columns: 1fr; gap: 12px; } .org-executive .org-node { min-width: 190px; } .org-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 24px 10px 14px; } .org-teams::before { right: 25%; left: 25%; } .leadership-community-cta { grid-template-columns: 1fr; gap: 12px; padding: 52px 24px 26px; } .leadership-community-cta::before { top: 100px; right: -260px; width: 100%; height: 500px; } .leadership-community-mark { min-height: 180px; } }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="leaders-hero">
-    <div class="container">
-        <h1 data-aos="fade-up">Our Leadership Team</h1>
-        <p data-aos="fade-up" data-aos-delay="200">
-            Meet the dedicated students leading Digital Club and driving innovation at KIUT
-        </p>
+<section class="leadership-cover" aria-labelledby="leadership-page-title">
+    <img class="leadership-cover-photo" src="{{ url_for('static', filename='images/club/Digitalclub/0_109.JPG') }}" alt="Digital Club members gathered at a technology event">
+    <div class="leadership-cover-band">
+        <h1 id="leadership-page-title">The people who guide the club.</h1>
+        <p>Elected students who direct KIUT Digital Club, support its teams and represent its members.</p>
     </div>
 </section>
 
-<!-- Leadership Structure -->
-<section class="leaders-section">
+<section class="leadership-team-section" aria-labelledby="team-section-title">
+    {% set team_members = [
+        {'name': 'Isaya Benson Kibaso', 'position': 'Chairperson'},
+        {'name': 'Abdulrahim Saleh Badru', 'position': 'Vice-Chairperson'},
+        {'name': 'Martina Rhobi Genya', 'position': 'Secretary'},
+        {'name': 'Radhi Abdulahi', 'position': 'Deputy Secretary'},
+        {'name': 'Irene Nsaghurwe Fanuel', 'position': 'Treasurer'},
+        {'name': 'Paul Francis Wasira', 'position': 'Project Management'},
+        {'name': 'Marion Julius Kilyavo', 'position': 'Project Management'},
+        {'name': 'Gerry Gerald Mushi', 'position': 'Project Management'},
+        {'name': 'Perfect Sebastian Ninga', 'position': 'Project Management'},
+        {'name': 'Isack Fulgensi Ibrahim', 'position': 'Communication & Branding'},
+        {'name': 'Abubakar Sharifu', 'position': 'Communication & Branding'},
+        {'name': 'Jadin Kulifa Mpanda', 'position': 'Coordination Officer'},
+        {'name': 'Jabir Iddi Pande', 'position': 'Coordination Officer'},
+        {'name': 'Shamim Abdallah', 'position': 'Coordination Officer'},
+        {'name': 'Charles Alfa', 'position': 'Event Planning Officer'},
+        {'name': 'Clerius Clerius', 'position': 'Event Planning Officer'}
+    ] %}
     <div class="container">
-        <h2 class="section-title" data-aos="fade-up">Leadership Structure</h2>
-        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
-            Our organized approach to student leadership and club management
-        </p>
-        
-        <div class="structure-grid" data-aos="fade-up" data-aos-delay="400">
-            <div class="structure-card">
-                <div class="structure-icon">
-                    <i class="fas fa-crown"></i>
-                </div>
-                <h3 class="structure-title">Executive Board</h3>
-                <p class="structure-description">
-                    Overall leadership and strategic direction of the club, 
-                    responsible for major decisions and external relations.
-                </p>
-            </div>
-            
-            <div class="structure-card">
-                <div class="structure-icon">
-                    <i class="fas fa-code"></i>
-                </div>
-                <h3 class="structure-title">Technical Leads</h3>
-                <p class="structure-description">
-                    Subject matter experts who lead workshops, mentor members, 
-                    and oversee technical projects and competitions.
-                </p>
-            </div>
-            
-            <div class="structure-card">
-                <div class="structure-icon">
-                    <i class="fas fa-users"></i>
-                </div>
-                <h3 class="structure-title">Department Heads</h3>
-                <p class="structure-description">
-                    Manage specific departments like events, marketing, 
-                    partnerships, and community outreach.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Leadership Team -->
-<section class="leaders-section" style="background: var(--surface-5);">
-    <div class="container">
-        {% if active_elections %}
-        <div class="mb-5" data-aos="fade-up">
-            <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 2rem; text-align: center;">
-                <h3 style="color: var(--text-primary); margin-bottom: 0.75rem;"><i class="fas fa-vote-yea me-2"></i>Leadership Elections</h3>
-                <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 1.25rem;">
-                    {% for e in active_elections %}
-                    <strong>{{ e.title }}</strong>{% if e.term_label %} ({{ e.term_label }}){% endif %}{% if not loop.last %} · {% endif %}
-                    {% endfor %}
-                </p>
-                <a href="{{ url_for('main.public_elections') }}" class="btn btn-primary me-2">View Elections</a>
-                {% if current_user.is_authenticated and current_user.role != 'admin' %}
-                <a href="{{ url_for('member.elections_browse') }}" class="btn btn-outline-primary">Member Portal</a>
-                {% elif not current_user.is_authenticated %}
-                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Login to Participate</a>
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
-
-        <h2 class="section-title" data-aos="fade-up">Meet Our Leaders</h2>
-        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
-            Passionate students committed to advancing technology education
-        </p>
-        
-        {% if leaders %}
-        <div class="leaders-grid" data-aos="fade-up" data-aos-delay="400">
-            {% for leader in leaders %}
-            <div class="leader-card">
-                {% if leader.member and leader.member.profile_image %}
-                    <img src="{{ url_for('static', filename='uploads/profiles/' + leader.member.profile_image) }}" 
-                         alt="{{ leader.member.full_name }}" class="leader-avatar">
-                {% else %}
-                    <div class="leader-avatar placeholder">
-                        <i class="fas fa-user"></i>
+        <div class="team-content-heading"><p>The elected students who direct KIUT Digital Club, support its teams and represent its members.</p><h2 id="team-section-title">Meet the team</h2><span>({{ team_members|length }})</span><p class="team-sample-note">Sample portraits are temporary placeholders and will be replaced when each member’s photo is available.</p></div>
+        <div class="leadership-team-layout">
+        <aside class="team-intro">
+            {% set featured = team_members[0] %}
+            <article class="team-feature">
+                <div class="team-person-photo"><img src="{{ url_for('static', filename='images/club/leadership-placeholder.jpg') }}" alt=""></div>
+                <div>
+                    <h4>{{ featured.name }}</h4><p class="team-feature-role">{{ featured.position }}</p>
+                    <div class="team-feature-meta">
+                        <div><span>Department</span><strong>Executive Committee</strong></div>
+                        <div><span>Session</span><strong>2026/2027</strong></div>
+                        <div><span>Programme</span><strong>BCS</strong></div>
+                        <div><span>Year of study</span><strong>Year 2</strong></div>
                     </div>
-                {% endif %}
-                
-                <h3 class="leader-name">{{ leader.member.full_name if leader.member else leader.user.email }}</h3>
-                <div class="leader-position">{{ leader.position }}</div>
-                
-                <div class="leader-info">
-                    {% if leader.member and leader.member.course %}
-                    <div class="info-item">
-                        <i class="fas fa-book"></i>
-                        <span>{{ leader.member.course }}</span>
-                    </div>
-                    {% endif %}
-                    
-                    {% if leader.member and leader.member.year %}
-                    <div class="info-item">
-                        <i class="fas fa-calendar"></i>
-                        <span>Year {{ leader.member.year }}</span>
-                    </div>
-                    {% endif %}
+                    <p class="team-feature-bio">KIUT Digital Club lists Isaya Benson Kibaso as Chairperson for the 2026/2027 academic session.</p>
                 </div>
-                
-                {% if leader.member and leader.member.bio %}
-                <div class="leader-bio">
-                    {{ leader.member.bio[:150] }}{% if leader.member.bio|length > 150 %}...{% endif %}
-                </div>
-                {% endif %}
-                
-                <div class="leader-social">
-                    {% if leader.member and leader.member.github %}
-                    <a href="{{ leader.member.github }}" target="_blank" class="social-link">
-                        <i class="fab fa-github"></i>
-                    </a>
-                    {% endif %}
-                    
-                    {% if leader.member and leader.member.linkedin %}
-                    <a href="{{ leader.member.linkedin }}" target="_blank" class="social-link">
-                        <i class="fab fa-linkedin"></i>
-                    </a>
-                    {% endif %}
-                    
-                    {% if leader.member and leader.member.email %}
-                    <a href="mailto:{{ leader.member.email }}" class="social-link">
-                        <i class="fas fa-envelope"></i>
-                    </a>
-                    {% endif %}
-                </div>
+            </article>
+        </aside>
+        <div class="team-content">
+            {% if active_elections %}
+            <div class="leadership-election-note"><span>Leadership elections are open: {% for election in active_elections %}<strong>{{ election.title }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}</span><a href="{{ url_for('main.public_elections') }}">View elections →</a></div>
+            {% endif %}
+            <div class="team-roster">
+                {% for member in team_members %}
+                    <article class="team-person">
+                        <div class="team-person-photo"><img src="{{ url_for('static', filename='images/club/leadership-placeholder.jpg') }}" alt=""></div>
+                        <h4>{{ member.name }}</h4><p>{{ member.position }}</p>
+                    </article>
+                {% endfor %}
             </div>
-            {% endfor %}
         </div>
-        {% else %}
-        <div class="empty-state" data-aos="fade-up">
-            <i class="fas fa-users"></i>
-            <h3>Leadership Team Coming Soon</h3>
-            <p>Our leadership positions are currently being filled. Check back soon to meet our team!</p>
-            <a href="{{ url_for('main.contact') }}" class="btn-primary">
-                <i class="fas fa-envelope"></i> Contact for Leadership Roles
-            </a>
         </div>
-        {% endif %}
     </div>
 </section>
 
-<!-- Election Process -->
-<section class="leaders-section">
+<section class="leadership-structure-section" aria-labelledby="structure-title">
     <div class="container">
-        <h2 class="section-title" data-aos="fade-up">Leadership Elections</h2>
-        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
-            Transparent and democratic process for selecting club leadership
-        </p>
-        
-        <div class="structure-grid" data-aos="fade-up" data-aos-delay="400">
-            <div class="structure-card">
-                <div class="structure-icon">
-                    <i class="fas fa-vote-yea"></i>
-                </div>
-                <h3 class="structure-title">Democratic Process</h3>
-                <p class="structure-description">
-                    All leadership positions are elected democratically by club 
-                    members through transparent voting processes.
-                </p>
+        <div class="leadership-structure-head"><h2 id="structure-title">Leadership structure</h2><p>Executive positions follow the order in which the club publishes them, with operational teams supporting their work.</p></div>
+        <div class="org-chart" aria-label="Leadership reporting structure">
+            <div class="org-executive">
+                <div class="org-node"><strong>Chairperson</strong><span>Isaya Benson Kibaso</span></div><span class="org-connector" aria-hidden="true"></span>
+                <div class="org-node"><strong>Vice-Chairperson</strong><span>Abdulrahim Saleh Badru</span></div><span class="org-connector" aria-hidden="true"></span>
+                <div class="org-node"><strong>Secretary</strong><span>Martina Rhobi Genya</span></div><span class="org-connector" aria-hidden="true"></span>
+                <div class="org-node"><strong>Deputy Secretary</strong><span>Radhi Abdulahi</span></div><span class="org-connector" aria-hidden="true"></span>
+                <div class="org-node"><strong>Treasurer</strong><span>Irene Nsaghurwe Fanuel</span></div>
             </div>
-            
-            <div class="structure-card">
-                <div class="structure-icon">
-                    <i class="fas fa-calendar-check"></i>
-                </div>
-                <h3 class="structure-title">Annual Elections</h3>
-                <p class="structure-description">
-                    Elections are held annually, giving every member the 
-                    opportunity to participate and contribute to club leadership.
-                </p>
-            </div>
-            
-            <div class="structure-card">
-                <div class="structure-icon">
-                    <i class="fas fa-handshake"></i>
-                </div>
-                <h3 class="structure-title">Mentorship Program</h3>
-                <p class="structure-description">
-                    New leaders receive mentorship from outgoing executives 
-                    to ensure smooth transitions and continuity.
-                </p>
+            <div class="org-teams">
+                <div class="org-team"><div class="org-node"><strong>Project Management</strong></div><ul><li>Paul Francis Wasira</li><li>Marion Julius Kilyavo</li><li>Gerry Gerald Mushi</li><li>Perfect Sebastian Ninga</li></ul></div>
+                <div class="org-team"><div class="org-node"><strong>Communication &amp; Branding</strong></div><ul><li>Isack Fulgensi Ibrahim</li><li>Abubakar Sharifu</li></ul></div>
+                <div class="org-team"><div class="org-node"><strong>Coordination Officers</strong></div><ul><li>Jadin Kulifa Mpanda</li><li>Jabir Iddi Pande</li><li>Shamim Abdallah</li></ul></div>
+                <div class="org-team"><div class="org-node"><strong>Event Planning Officers</strong></div><ul><li>Charles Alfa</li><li>Clerius Clerius</li></ul></div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- CTA Section -->
-<section class="leaders-section" style="background: var(--surface-5);">
-    <div class="container">
-        <div class="cta-section" data-aos="fade-up">
-            <h2 class="cta-title">Become a Leader</h2>
-            <p class="cta-text">
-                Develop leadership skills, make an impact, and help shape the future 
-                of technology education at KIUT.
-            </p>
-            <div class="hero-buttons">
-                <a href="{{ url_for('auth.register') }}" class="btn-primary">
-                    <i class="fas fa-rocket"></i> Join the Club
-                </a>
-                <a href="{{ url_for('main.contact') }}" class="btn-secondary">
-                    <i class="fas fa-question-circle"></i> Learn About Leadership Roles
-                </a>
-            </div>
-        </div>
-    </div>
+<section class="leadership-community-cta" aria-labelledby="community-cta-title">
+    <div class="leadership-community-copy"><h2 id="community-cta-title">Be Part of Our Community</h2><p>Discover opportunities to learn, collaborate and build through technology.</p><div class="leadership-cta-actions"><a href="{{ url_for('auth.register') }}">Join the club</a><a href="{{ url_for('main.about') }}">About the club</a></div></div>
+    <div class="leadership-community-mark" aria-hidden="true"><img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt=""></div>
 </section>
 {% endblock %}
-
 {% block extra_scripts %}
 <script>
     // Initialize AOS animations

@@ -1,0 +1,1617 @@
+/* Member pages theme layer.
+   Loaded after page-level styles so the mint/green design applies
+   across every member page without changing backend logic. */
+
+.member-layout {
+    --md-amber: #b45309;
+    --md-amber-soft: #fff4e5;
+    --md-red: #b42318;
+    --md-red-soft: #fff0ed;
+    --md-blue: #2b7bb9;
+    --md-blue-soft: #e6f2fb;
+    --md-neutral: #5f7a6e;
+    --md-neutral-soft: #eef3f1;
+}
+
+[data-theme="dark"] .member-layout {
+    --md-amber: #fbbf24;
+    --md-amber-soft: rgba(245, 158, 11, 0.16);
+    --md-red: #ffb4a6;
+    --md-red-soft: rgba(255, 99, 71, 0.16);
+    --md-blue: #8fc8f2;
+    --md-blue-soft: rgba(108, 184, 240, 0.14);
+    --md-neutral: #9bb3a7;
+    --md-neutral-soft: rgba(155, 179, 167, 0.12);
+}
+
+/* ---------- Page wrappers and headings ---------- */
+.member-layout .member-content .container {
+    max-width: 100%;
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.member-layout .member-content .container.my-5 {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+.member-layout .member-content .my-projects-page,
+.member-layout .member-content .change-password-page,
+.member-layout .member-content .add-project-page,
+.member-layout .member-content .edit-project-page,
+.member-layout .member-content .edit-profile-page,
+.member-layout .member-content .competition-detail-page {
+    background: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+}
+
+.member-layout .member-content > h1,
+.member-layout .member-content > h2,
+.member-layout .member-content .page-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--md-text) !important;
+    margin-bottom: 1rem !important;
+}
+
+.member-layout .member-content h1,
+.member-layout .member-content h2,
+.member-layout .member-content h3,
+.member-layout .member-content h4,
+.member-layout .member-content h5,
+.member-layout .member-content h6 {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content p {
+    color: var(--md-text-soft);
+}
+
+.member-layout .member-content .text-muted {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .text-secondary {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .text-primary {
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .text-success { color: var(--md-green-dark) !important; }
+.member-layout .member-content .text-info { color: var(--md-blue) !important; }
+.member-layout .member-content .text-warning { color: var(--md-amber) !important; }
+.member-layout .member-content .text-danger { color: var(--md-red) !important; }
+.member-layout .member-content .text-white { color: var(--md-text) !important; }
+
+.member-layout .member-content .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--md-text) !important;
+    letter-spacing: 0;
+}
+
+.member-layout .member-content .section-subtitle,
+.member-layout .member-content .help-text,
+.member-layout .member-content .input-hint {
+    color: var(--md-text-soft);
+    font-size: 0.78rem;
+}
+
+/* ---------- Cards ---------- */
+.member-layout .member-content .card,
+.member-layout .member-content .admin-card,
+.member-layout .member-content .profile-form,
+.member-layout .member-content .password-form,
+.member-layout .member-content .project-form,
+.member-layout .member-content .event-card,
+.member-layout .member-content .notice-hero,
+.member-layout .member-content .notice-card,
+.member-layout .member-content .notice-summary-card,
+.member-layout .member-content .notification-shell,
+.member-layout .member-content .tx-hero,
+.member-layout .member-content .tx-member-card,
+.member-layout .member-content .teams-hero,
+.member-layout .member-content .team-panel,
+.member-layout .member-content .request-item,
+.member-layout .member-content .leaderboard-table-container,
+.member-layout .member-content .leaderboard-section,
+.member-layout .member-content .competition-card,
+.member-layout .member-content .day-card,
+.member-layout .member-content .instructor-card,
+.member-layout .member-content .action-card,
+.member-layout .member-content .admin-table-container,
+.member-layout .member-content .projects-header,
+.member-layout .member-content .project-card,
+.member-layout .member-content .profile-header,
+.member-layout .member-content .form-section,
+.member-layout .member-content .section-card,
+.member-layout .member-content .criteria-card,
+.member-layout .member-content .judge-progress-card,
+.member-layout .member-content .my-position-card,
+.member-layout .member-content .competition-header-card,
+.member-layout .member-content .scoring-header,
+.member-layout .member-content .timetable-header,
+.member-layout .member-content .instructors-header,
+.member-layout .member-content .rankings-hero,
+.member-layout .member-content .leaderboard-header,
+.member-layout .member-content .digital-id-header,
+.member-layout .member-content .guard-of-the-club,
+.member-layout .member-content .alert-card {
+    background: var(--md-card) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 26px rgba(16, 38, 29, 0.05) !important;
+    color: var(--md-text);
+}
+
+[data-theme="dark"] .member-layout .member-content .card,
+[data-theme="dark"] .member-layout .member-content .admin-card,
+[data-theme="dark"] .member-layout .member-content .profile-form,
+[data-theme="dark"] .member-layout .member-content .password-form,
+[data-theme="dark"] .member-layout .member-content .project-form,
+[data-theme="dark"] .member-layout .member-content .event-card,
+[data-theme="dark"] .member-layout .member-content .notice-hero,
+[data-theme="dark"] .member-layout .member-content .notice-card,
+[data-theme="dark"] .member-layout .member-content .notice-summary-card,
+[data-theme="dark"] .member-layout .member-content .notification-shell,
+[data-theme="dark"] .member-layout .member-content .tx-hero,
+[data-theme="dark"] .member-layout .member-content .tx-member-card,
+[data-theme="dark"] .member-layout .member-content .teams-hero,
+[data-theme="dark"] .member-layout .member-content .team-panel,
+[data-theme="dark"] .member-layout .member-content .request-item,
+[data-theme="dark"] .member-layout .member-content .leaderboard-table-container,
+[data-theme="dark"] .member-layout .member-content .leaderboard-section,
+[data-theme="dark"] .member-layout .member-content .competition-card,
+[data-theme="dark"] .member-layout .member-content .day-card,
+[data-theme="dark"] .member-layout .member-content .instructor-card,
+[data-theme="dark"] .member-layout .member-content .action-card,
+[data-theme="dark"] .member-layout .member-content .admin-table-container,
+[data-theme="dark"] .member-layout .member-content .projects-header,
+[data-theme="dark"] .member-layout .member-content .project-card,
+[data-theme="dark"] .member-layout .member-content .profile-header,
+[data-theme="dark"] .member-layout .member-content .form-section,
+[data-theme="dark"] .member-layout .member-content .section-card,
+[data-theme="dark"] .member-layout .member-content .criteria-card,
+[data-theme="dark"] .member-layout .member-content .judge-progress-card,
+[data-theme="dark"] .member-layout .member-content .my-position-card,
+[data-theme="dark"] .member-layout .member-content .competition-header-card,
+[data-theme="dark"] .member-layout .member-content .scoring-header,
+[data-theme="dark"] .member-layout .member-content .timetable-header,
+[data-theme="dark"] .member-layout .member-content .instructors-header,
+[data-theme="dark"] .member-layout .member-content .rankings-hero,
+[data-theme="dark"] .member-layout .member-content .leaderboard-header,
+[data-theme="dark"] .member-layout .member-content .digital-id-header,
+[data-theme="dark"] .member-layout .member-content .guard-of-the-club,
+[data-theme="dark"] .member-layout .member-content .alert-card {
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Remove old neon accent lines on cards and headers */
+.member-layout .member-content .card::before,
+.member-layout .member-content .admin-card::before,
+.member-layout .member-content .notice-hero::before,
+.member-layout .member-content .notice-card::before,
+.member-layout .member-content .notification-top::before,
+.member-layout .member-content .tx-hero::before,
+.member-layout .member-content .teams-hero::before,
+.member-layout .member-content .team-panel::before,
+.member-layout .member-content .competition-card::before,
+.member-layout .member-content .instructor-card::before,
+.member-layout .member-content .instructor-header::before,
+.member-layout .member-content .action-card::before,
+.member-layout .member-content .project-card::before,
+.member-layout .member-content .profile-header::before,
+.member-layout .member-content .competition-header-card::before,
+.member-layout .member-content .instructors-header::before,
+.member-layout .member-content .timetable-header::before,
+.member-layout .member-content .rankings-hero::before,
+.member-layout .member-content .guard-of-the-club::before {
+    display: none !important;
+}
+
+.member-layout .member-content .admin-card-body,
+.member-layout .member-content .card-body {
+    background: transparent !important;
+}
+
+.member-layout .member-content .admin-card-header,
+.member-layout .member-content .card-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--md-border) !important;
+    padding: 15px 20px !important;
+    color: var(--md-text) !important;
+    border-radius: 18px 18px 0 0 !important;
+}
+
+.member-layout .member-content .admin-card-body,
+.member-layout .member-content .card-body {
+    padding: 18px 20px !important;
+    color: var(--md-text);
+}
+
+.member-layout .member-content .notice-hero,
+.member-layout .member-content .tx-hero,
+.member-layout .member-content .teams-hero,
+.member-layout .member-content .timetable-header,
+.member-layout .member-content .instructors-header,
+.member-layout .member-content .rankings-hero,
+.member-layout .member-content .competition-header-card,
+.member-layout .member-content .scoring-header,
+.member-layout .member-content .leaderboard-header,
+.member-layout .member-content .digital-id-header,
+.member-layout .member-content .profile-header {
+    padding: 20px 22px !important;
+    margin-bottom: 16px;
+}
+
+/* ---------- Buttons ---------- */
+.member-layout .member-content .admin-btn,
+.member-layout .member-content .action-btn,
+.member-layout .member-content .add-project-btn,
+.member-layout .member-content .project-link,
+.member-layout .member-content .contact-button,
+.member-layout .member-content .filter-pill,
+.member-layout .member-content .filter-button,
+.member-layout .member-content .session-tab,
+.member-layout .member-content .view-tab,
+.member-layout .member-content .day-nav-button,
+.member-layout .member-content .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0.55rem 1rem;
+    border-radius: 12px !important;
+    border: 1px solid var(--md-border);
+    background: var(--md-card);
+    color: var(--md-text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.member-layout .member-content .admin-btn:hover,
+.member-layout .member-content .action-btn:hover,
+.member-layout .member-content .add-project-btn:hover,
+.member-layout .member-content .project-link:hover,
+.member-layout .member-content .contact-button:hover,
+.member-layout .member-content .filter-pill:hover,
+.member-layout .member-content .filter-button:hover,
+.member-layout .member-content .session-tab:hover,
+.member-layout .member-content .view-tab:hover,
+.member-layout .member-content .day-nav-button:hover,
+.member-layout .member-content .nav-btn:hover {
+    border-color: var(--md-green);
+    color: var(--md-green-dark);
+    background: var(--md-green-soft);
+    transform: none;
+}
+
+.member-layout .member-content .admin-btn-primary,
+.member-layout .member-content .btn-primary,
+.member-layout .member-content .add-project-btn {
+    background: var(--md-green) !important;
+    border-color: var(--md-green) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px rgba(31, 157, 99, 0.22) !important;
+}
+
+.member-layout .member-content .admin-btn-primary:hover,
+.member-layout .member-content .btn-primary:hover,
+.member-layout .member-content .add-project-btn:hover {
+    background: var(--md-green-dark) !important;
+    border-color: var(--md-green-dark) !important;
+    color: #fff !important;
+    transform: none;
+}
+
+.member-layout .member-content .admin-btn-outline,
+.member-layout .member-content .btn-secondary {
+    background: var(--md-card) !important;
+    border-color: var(--md-border) !important;
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .admin-btn-outline:hover,
+.member-layout .member-content .btn-secondary:hover,
+.member-layout .member-content .btn-secondary:focus {
+    border-color: var(--md-green) !important;
+    color: var(--md-green-dark) !important;
+    background: var(--md-green-soft) !important;
+}
+
+.member-layout .member-content .admin-btn-success {
+    background: var(--md-green-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .admin-btn-success:hover {
+    background: var(--md-green) !important;
+    color: #fff !important;
+}
+
+.member-layout .member-content .admin-btn-danger {
+    background: var(--md-red-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-red) !important;
+}
+
+.member-layout .member-content .admin-btn-danger:hover {
+    background: var(--md-red) !important;
+    color: #fff !important;
+}
+
+.member-layout .member-content .admin-btn-warning {
+    background: var(--md-amber-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-amber) !important;
+}
+
+.member-layout .member-content .admin-btn-info {
+    background: var(--md-blue-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-blue) !important;
+}
+
+.member-layout .member-content .admin-btn-secondary {
+    background: var(--md-neutral-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-neutral) !important;
+}
+
+.member-layout .member-content .admin-btn-sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.74rem;
+}
+
+.member-layout .member-content .admin-btn:disabled,
+.member-layout .member-content .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.member-layout .member-content .action-btn.btn-delete {
+    background: var(--md-red-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-red) !important;
+}
+
+.member-layout .member-content .action-btn.btn-delete:hover {
+    background: var(--md-red) !important;
+    color: #fff !important;
+}
+
+/* ---------- Forms ---------- */
+.member-layout .member-content input[type="file"].form-control {
+    padding: 0.35rem 0.45rem !important;
+    color: var(--md-text-soft) !important;
+    color-scheme: light;
+}
+
+[data-theme="dark"] .member-layout .member-content input[type="file"].form-control {
+    color-scheme: dark;
+}
+
+.member-layout .member-content input[type="file"].form-control::file-selector-button {
+    background: var(--md-green-soft);
+    color: var(--md-green-dark);
+    border: 1px solid var(--md-border);
+    border-radius: 8px;
+    padding: 0.35rem 0.7rem;
+    margin-right: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.member-layout .member-content .admin-form-control,
+.member-layout .member-content .form-control,
+.member-layout .member-content .form-select,
+.member-layout .member-content .score-input,
+.member-layout .member-content .comment-input,
+.member-layout .member-content .profile-form .form-control,
+.member-layout .member-content .profile-form .form-select,
+.member-layout .member-content .profile-form textarea,
+.member-layout .member-content .password-form .form-control,
+.member-layout .member-content textarea.admin-form-control {
+    background: var(--md-card) !important;
+    border: 1px solid var(--md-border) !important;
+    color: var(--md-text) !important;
+    -webkit-text-fill-color: var(--md-text) !important;
+    border-radius: 12px !important;
+    padding: 0.65rem 0.85rem !important;
+    font-size: 0.84rem !important;
+    font-family: 'Inter', sans-serif;
+    box-shadow: none !important;
+    width: 100%;
+}
+
+.member-layout .member-content .admin-form-control:focus,
+.member-layout .member-content .form-control:focus,
+.member-layout .member-content .form-select:focus,
+.member-layout .member-content .score-input:focus,
+.member-layout .member-content .comment-input:focus {
+    border-color: var(--md-green) !important;
+    box-shadow: 0 0 0 3px var(--md-green-soft) !important;
+    background: var(--md-card) !important;
+    outline: none;
+}
+
+.member-layout .member-content .admin-form-control::placeholder,
+.member-layout .member-content .form-control::placeholder,
+.member-layout .member-content textarea::placeholder {
+    color: var(--md-muted) !important;
+    opacity: 1;
+}
+
+.member-layout .member-content .admin-form-label,
+.member-layout .member-content .form-label {
+    color: var(--md-text) !important;
+    font-weight: 600;
+    font-size: 0.78rem;
+    margin-bottom: 0.4rem;
+    display: block;
+}
+
+.member-layout .member-content .form-control-icon {
+    background: var(--md-card) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 12px !important;
+}
+
+.member-layout .member-content .form-control-icon input,
+.member-layout .member-content .form-control-icon select,
+.member-layout .member-content .form-control-icon textarea {
+    background: transparent !important;
+    border: none !important;
+    color: var(--md-text) !important;
+    -webkit-text-fill-color: var(--md-text) !important;
+    padding-left: 2.5rem !important;
+}
+
+.member-layout .member-content .form-control-icon i {
+    color: var(--md-muted);
+}
+
+.member-layout .member-content .form-check-label {
+    color: var(--md-text) !important;
+    font-weight: 500;
+}
+
+.member-layout .member-content .file-input-wrapper {
+    background: var(--md-bg-soft) !important;
+    border: 1px dashed var(--md-border) !important;
+    border-radius: 14px !important;
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .profile-image-preview {
+    border-radius: 16px;
+}
+
+/* ---------- Tables ---------- */
+.member-layout .member-content .table,
+.member-layout .member-content .leaderboard-table,
+.member-layout .member-content .teams-table,
+.member-layout .member-content .past-table,
+.member-layout .member-content .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    color: var(--md-text) !important;
+    margin: 0;
+}
+
+.member-layout .member-content .table th,
+.member-layout .member-content .leaderboard-table th,
+.member-layout .member-content .teams-table th,
+.member-layout .member-content .past-table th,
+.member-layout .member-content .admin-table th {
+    background: var(--md-bg-soft) !important;
+    color: var(--md-text-soft) !important;
+    border-bottom: 1px solid var(--md-border) !important;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.8rem 0.85rem !important;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.member-layout .member-content .table td,
+.member-layout .member-content .leaderboard-table td,
+.member-layout .member-content .teams-table td,
+.member-layout .member-content .past-table td,
+.member-layout .member-content .admin-table td {
+    padding: 0.8rem 0.85rem !important;
+    border-bottom: 1px solid var(--md-border) !important;
+    color: var(--md-text) !important;
+    background: transparent !important;
+    vertical-align: middle;
+}
+
+.member-layout .member-content .table tbody tr:last-child td,
+.member-layout .member-content .leaderboard-table tbody tr:last-child td,
+.member-layout .member-content .teams-table tbody tr:last-child td,
+.member-layout .member-content .past-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.member-layout .member-content .table tbody tr:hover td,
+.member-layout .member-content .leaderboard-table tbody tr:hover td,
+.member-layout .member-content .teams-table tbody tr:hover td,
+.member-layout .member-content .past-table tbody tr:hover td {
+    background: var(--md-bg-soft) !important;
+}
+
+.member-layout .member-content .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background: var(--md-bg-soft) !important;
+    color: var(--md-text) !important;
+    box-shadow: none !important;
+}
+
+.member-layout .member-content .rsvp-table td,
+.member-layout .member-content .rsvp-table th {
+    color: var(--md-text) !important;
+}
+
+/* ---------- Badges ---------- */
+.member-layout .member-content .admin-badge,
+.member-layout .member-content .competition-badge,
+.member-layout .member-content .status-badge,
+.member-layout .member-content .session-tag,
+.member-layout .member-content .tech-tag,
+.member-layout .member-content .expertise-tag,
+.member-layout .member-content .tag-category,
+.member-layout .member-content .tag-frequency,
+.member-layout .member-content .tag-level,
+.member-layout .member-content .tag-submission,
+.member-layout .member-content .tag-status,
+.member-layout .member-content .competition-tag,
+.member-layout .member-content .award-badge,
+.member-layout .member-content .badge,
+.member-layout .member-content .chip,
+.member-layout .member-content .tx-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px !important;
+    border-radius: 999px !important;
+    border: 1px solid transparent !important;
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+    line-height: 1.1;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+.member-layout .member-content .admin-badge-warning,
+.member-layout .member-content .badge-status-past,
+.member-layout .member-content .chip-warning,
+.member-layout .member-content .badge.bg-warning {
+    background: var(--md-amber-soft) !important;
+    color: var(--md-amber) !important;
+}
+
+.member-layout .member-content .admin-badge-danger,
+.member-layout .member-content .chip-muted,
+.member-layout .member-content .status-private {
+    background: var(--md-red-soft) !important;
+    color: var(--md-red) !important;
+}
+
+.member-layout .member-content .admin-badge-secondary,
+.member-layout .member-content .admin-badge-muted,
+.member-layout .member-content .badge.bg-secondary {
+    background: var(--md-neutral-soft) !important;
+    color: var(--md-neutral) !important;
+}
+
+.member-layout .member-content .admin-badge-info,
+.member-layout .member-content .chip-info,
+.member-layout .member-content .badge.bg-info {
+    background: var(--md-blue-soft) !important;
+    color: var(--md-blue) !important;
+}
+
+.member-layout .member-content .admin-badge-primary,
+.member-layout .member-content .admin-badge-success,
+.member-layout .member-content .chip-success,
+.member-layout .member-content .status-public,
+.member-layout .member-content .badge-status-ongoing,
+.member-layout .member-content .badge.bg-success,
+.member-layout .member-content .badge.bg-primary {
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .chip-success-outline {
+    background: transparent !important;
+    border-color: var(--md-green) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .chip-warning-outline {
+    background: transparent !important;
+    border-color: var(--md-amber) !important;
+    color: var(--md-amber) !important;
+}
+
+.member-layout .member-content .chip-muted-outline {
+    background: transparent !important;
+    border-color: var(--md-border) !important;
+    color: var(--md-neutral) !important;
+}
+
+/* ---------- Alerts, callouts, progress, pagination ---------- */
+.member-layout .member-content .alert,
+.member-layout .member-content .callout {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 14px !important;
+    color: var(--md-text) !important;
+    font-size: 0.82rem;
+    padding: 12px 16px;
+}
+
+.member-layout .member-content .alert-info,
+.member-layout .member-content .callout-info {
+    background: var(--md-blue-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .alert-success,
+.member-layout .member-content .callout-success {
+    background: var(--md-green-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .alert-warning,
+.member-layout .member-content .callout-warning {
+    background: var(--md-amber-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-amber) !important;
+}
+
+.member-layout .member-content .alert-danger {
+    background: var(--md-red-soft) !important;
+    border-color: transparent !important;
+    color: var(--md-red) !important;
+}
+
+.member-layout .member-content .callout-title {
+    font-weight: 700;
+    color: var(--md-text);
+}
+
+.member-layout .member-content .callout-text,
+.member-layout .member-content .callout-hint {
+    color: var(--md-text-soft);
+}
+
+.member-layout .member-content .progress {
+    height: 10px !important;
+    border-radius: 999px !important;
+    background: var(--md-green-soft) !important;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.member-layout .member-content .progress-bar {
+    background: var(--md-green) !important;
+    border-radius: 999px;
+    color: transparent !important;
+    font-size: 0 !important;
+}
+
+.member-layout .member-content .pagination {
+    gap: 6px;
+}
+
+.member-layout .member-content .page-link {
+    border-radius: 10px !important;
+    border: 1px solid var(--md-border) !important;
+    color: var(--md-text) !important;
+    background: var(--md-card) !important;
+    font-size: 0.8rem;
+    padding: 0.45rem 0.75rem;
+}
+
+.member-layout .member-content .page-item.active .page-link {
+    background: var(--md-green) !important;
+    border-color: var(--md-green) !important;
+    color: #fff !important;
+}
+
+.member-layout .member-content .page-item.disabled .page-link {
+    opacity: 0.5;
+}
+
+.member-layout .member-content .empty-state,
+.member-layout .member-content .notice-empty,
+.member-layout .member-content .tx-empty,
+.member-layout .member-content .admin-empty-state {
+    background: var(--md-card) !important;
+    border: 1px dashed var(--md-border) !important;
+    border-radius: 18px !important;
+    padding: 2rem 1.2rem !important;
+    text-align: center;
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .empty-state i,
+.member-layout .member-content .empty-state h5,
+.member-layout .member-content .empty-state h3 {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .empty-state i {
+    color: var(--md-green) !important;
+    opacity: 0.6;
+}
+
+/* ---------- Tabs / pills ---------- */
+.member-layout .member-content .nav-tabs {
+    border-bottom: none;
+    gap: 8px;
+}
+
+.member-layout .member-content .nav-tabs .nav-link {
+    border: 1px solid var(--md-border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    color: var(--md-text-soft);
+    background: var(--md-card);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.member-layout .member-content .nav-tabs .nav-link.active,
+.member-layout .member-content .filter-pill.active,
+.member-layout .member-content .filter-button.active,
+.member-layout .member-content .session-tab.active,
+.member-layout .member-content .view-tab.active,
+.member-layout .member-content .day-nav-button.active,
+.member-layout .member-content .nav-btn.active {
+    background: var(--md-green-soft) !important;
+    border-color: var(--md-green) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .tab-content > .tab-pane > .card {
+    margin-top: 0;
+}
+
+/* ---------- Events / notifications / rewards / membership ---------- */
+.member-layout .member-content .event-title,
+.member-layout .member-content .notice-card-title,
+.member-layout .member-content .project-title,
+.member-layout .member-content .competition-title,
+.member-layout .member-content .instructor-name {
+    font-family: 'Inter', sans-serif;
+    color: var(--md-text);
+}
+
+.member-layout .member-content .event-card {
+    padding: 18px !important;
+}
+
+.member-layout .member-content .event-meta {
+    color: var(--md-text-soft);
+    font-size: 0.8rem;
+}
+
+.member-layout .member-content .event-meta i {
+    color: var(--md-green);
+}
+
+.member-layout .member-content .event-description {
+    color: var(--md-text-soft);
+}
+
+.member-layout .member-content .notice-hero h1,
+.member-layout .member-content .tx-title,
+.member-layout .member-content .teams-title {
+    color: var(--md-text) !important;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.member-layout .member-content .tx-subtitle,
+.member-layout .member-content .teams-subtitle {
+    color: var(--md-text-soft);
+    font-size: 0.84rem;
+    margin: 0;
+}
+
+.member-layout .member-content .notice-card-body {
+    color: var(--md-text-soft);
+}
+
+.member-layout .member-content .notice-card.unread {
+    border-color: var(--md-green) !important;
+}
+
+.member-layout .member-content .notification-top {
+    background: var(--md-bg-soft) !important;
+    border-bottom: 1px solid var(--md-border) !important;
+    padding: 18px 20px !important;
+}
+
+.member-layout .member-content .notification-body {
+    color: var(--md-text-soft) !important;
+    padding: 20px !important;
+}
+
+.member-layout .member-content .status-icon {
+    font-size: 2.8rem;
+}
+
+.member-layout .member-content .status-icon-success { color: var(--md-green); }
+.member-layout .member-content .status-icon-warning { color: var(--md-amber); }
+.member-layout .member-content .status-icon-muted { color: var(--md-muted); }
+
+.member-layout .member-content .info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.member-layout .member-content .info-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--md-border);
+    font-size: 0.82rem;
+}
+
+.member-layout .member-content .info-list .label {
+    color: var(--md-text-soft);
+}
+
+.member-layout .member-content .info-list .value {
+    color: var(--md-text);
+    font-weight: 600;
+}
+
+.member-layout .member-content .bg-light {
+    background: var(--md-bg-soft) !important;
+    border-color: var(--md-border) !important;
+    color: var(--md-text) !important;
+}
+
+/* ---------- Projects ---------- */
+.member-layout .member-content .projects-header {
+    text-align: center;
+    padding: 26px 22px !important;
+    margin-bottom: 18px !important;
+}
+
+.member-layout .member-content .projects-grid {
+    gap: 16px;
+    margin-bottom: 0;
+}
+
+.member-layout .member-content .project-card {
+    padding: 20px !important;
+}
+
+.member-layout .member-content .project-card:hover {
+    border-color: var(--md-green) !important;
+    transform: none;
+    box-shadow: 0 10px 28px rgba(31, 157, 99, 0.12) !important;
+}
+
+.member-layout .member-content .project-image {
+    border-radius: 14px;
+    margin-bottom: 14px;
+    height: 180px;
+}
+
+.member-layout .member-content .project-description {
+    color: var(--md-text-soft);
+    font-size: 0.84rem;
+    margin-bottom: 14px;
+}
+
+.member-layout .member-content .project-link {
+    background: var(--md-bg-soft) !important;
+    border-color: var(--md-border) !important;
+    color: var(--md-text) !important;
+    border-radius: 999px !important;
+    padding: 0.45rem 0.9rem !important;
+}
+
+.member-layout .member-content .project-link:hover {
+    border-color: var(--md-green) !important;
+    color: var(--md-green-dark) !important;
+    background: var(--md-green-soft) !important;
+}
+
+.member-layout .member-content .project-status small {
+    color: var(--md-muted);
+}
+
+/* ---------- Timetable / instructors ---------- */
+.member-layout .member-content .day-card-header {
+    background: var(--md-bg-soft) !important;
+    border-bottom: 1px solid var(--md-border) !important;
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .day-title,
+.member-layout .member-content .day-icon,
+.member-layout .member-content .day-session-count {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .session-card {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-left: 3px solid var(--md-green) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+}
+
+.member-layout .member-content .session-topic,
+.member-layout .member-content .session-start,
+.member-layout .member-content .session-duration,
+.member-layout .member-content .meta-item,
+.member-layout .member-content .session-meta {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .meta-item i {
+    color: var(--md-green);
+}
+
+.member-layout .member-content .week-display,
+.member-layout .member-content .week-badge,
+.member-layout .member-content .week-date-range {
+    color: var(--md-text) !important;
+    font-family: 'Inter', sans-serif;
+}
+
+.member-layout .member-content .week-badge {
+    background: var(--md-green-soft);
+    color: var(--md-green-dark) !important;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.member-layout .member-content .day-nav-day,
+.member-layout .member-content .day-nav-date {
+    color: var(--md-text-soft);
+}
+
+.member-layout .member-content .instructor-header {
+    background: var(--md-bg-soft) !important;
+    border-bottom: 1px solid var(--md-border) !important;
+}
+
+.member-layout .member-content .instructor-avatar {
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .instructor-status,
+.member-layout .member-content .instructor-title,
+.member-layout .member-content .detail-label,
+.member-layout .member-content .detail-value,
+.member-layout .member-content .expertise-title {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .instructor-name {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .instructor-stat,
+.member-layout .member-content .stat-item {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+}
+
+.member-layout .member-content .instructor-value,
+.member-layout .member-content .stat-value {
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .instructor-label,
+.member-layout .member-content .stat-label {
+    color: var(--md-text-soft) !important;
+}
+
+/* ---------- Competitions / rankings / leaderboard / scoring ---------- */
+.member-layout .member-content .competition-card {
+    padding: 20px !important;
+}
+
+.member-layout .member-content .competition-title,
+.member-layout .member-content .competition-subtitle,
+.member-layout .member-content .competition-meta,
+.member-layout .member-content .competition-meta .meta-item,
+.member-layout .member-content .participant-count {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .competition-meta .meta-item i {
+    color: var(--md-green);
+}
+
+.member-layout .member-content .competition-grid {
+    gap: 16px;
+}
+
+.member-layout .member-content .section-header {
+    margin-bottom: 14px;
+}
+
+.member-layout .member-content .view-tabs {
+    display: inline-flex;
+    gap: 8px;
+    padding: 4px;
+    background: var(--md-card);
+    border: 1px solid var(--md-border);
+    border-radius: 999px;
+}
+
+.member-layout .member-content .view-tab {
+    border-radius: 999px !important;
+    border-color: transparent !important;
+    background: transparent !important;
+}
+
+.member-layout .member-content .guard-of-the-club,
+.member-layout .member-content .leaderboard-section {
+    padding: 18px 20px !important;
+}
+
+.member-layout .member-content .guard-name,
+.member-layout .member-content .guard-title,
+.member-layout .member-content .guard-meta,
+.member-layout .member-content .guard-points {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .guard-avatar,
+.member-layout .member-content .member-avatar {
+    background: var(--md-green-soft);
+    color: var(--md-green-dark);
+}
+
+.member-layout .member-content .guard-crown,
+.member-layout .member-content .guard-points i {
+    color: var(--md-green);
+}
+
+.member-layout .member-content .ranking-filters {
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.member-layout .member-content .rank-cell {
+    color: var(--md-text-soft);
+    background: transparent;
+}
+
+.member-layout .member-content .rank-1 .rank-cell,
+.member-layout .member-content .rank-2 .rank-cell,
+.member-layout .member-content .rank-3 .rank-cell {
+    color: var(--md-green-dark);
+}
+
+.member-layout .member-content .member-name,
+.member-layout .member-content .member-details,
+.member-layout .member-content .member-info {
+    color: var(--md-text);
+}
+
+.member-layout .member-content .description-box,
+.member-layout .member-content .countdown-container,
+.member-layout .member-content .info-item,
+.member-layout .member-content .rank-card,
+.member-layout .member-content .rank-highlight,
+.member-layout .member-content .my-position-card .position-header,
+.member-layout .member-content .criteria-card,
+.member-layout .member-content .scoring-submission-info,
+.member-layout .member-content .total-score-preview {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 14px !important;
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .info-label,
+.member-layout .member-content .stat-label,
+.member-layout .member-content .time-label,
+.member-layout .member-content .deadline-info,
+.member-layout .member-content .position-subtitle,
+.member-layout .member-content .scoring-submission-info .submission-meta {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .info-value,
+.member-layout .member-content .position-title,
+.member-layout .member-content .position-rank,
+.member-layout .member-content .time-value,
+.member-layout .member-content .stat-value,
+.member-layout .member-content .total-score-value,
+.member-layout .member-content .criteria-title,
+.member-layout .member-content .submission-details h4 {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .time-unit,
+.member-layout .member-content .criteria-weight,
+.member-layout .member-content .score-max-indicator {
+    background: var(--md-green-soft) !important;
+    border-color: var(--md-border) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .countdown-progress-bar,
+.member-layout .member-content .scoring-footer .progress-bar {
+    background: var(--md-green) !important;
+}
+
+.member-layout .member-content .criteria-description,
+.member-layout .member-content .position-subtitle {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .leaderboard-table-wrapper,
+.member-layout .member-content .past-table-wrap,
+.member-layout .member-content .teams-table-wrap {
+    border-radius: 14px;
+    overflow-x: auto;
+}
+
+/* ---------- Digital ID ---------- */
+.member-layout .member-content .digital-id-header {
+    padding: 20px 22px !important;
+}
+
+.member-layout .member-content .id-card-preview-container {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 16px !important;
+}
+
+.member-layout .member-content .id-number-display {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 14px !important;
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .id-number-value {
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .action-card {
+    padding: 18px !important;
+}
+
+.member-layout .member-content .action-icon {
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .action-card:hover .action-icon {
+    background: var(--md-green) !important;
+    color: #fff !important;
+}
+
+.member-layout .member-content .usage-list li,
+.member-layout .member-content .usage-text,
+.member-layout .member-content .action-description {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .usage-icon {
+    color: var(--md-green) !important;
+}
+
+/* ---------- Profile ---------- */
+.member-layout .member-content .profile-header {
+    display: block;
+}
+
+.member-layout .member-content .profile-section-title,
+.member-layout .member-content .profile-name {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .profile-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.member-layout .member-content .profile-title {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .id-badge {
+    background: var(--md-green) !important;
+    color: #fff !important;
+    border-radius: 999px !important;
+}
+
+.member-layout .member-content .profile-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.member-layout .member-content .profile-stat {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 12px !important;
+    color: var(--md-text) !important;
+    padding: 10px 12px;
+}
+
+.member-layout .member-content .profile-stat i {
+    color: var(--md-green) !important;
+}
+
+.member-layout .member-content .form-section {
+    padding: 18px 20px !important;
+    margin-bottom: 16px !important;
+}
+
+.member-layout .member-content .form-section:hover {
+    border-color: var(--md-border) !important;
+    box-shadow: 0 8px 26px rgba(16, 38, 29, 0.05) !important;
+    transform: none;
+}
+
+.member-layout .member-content .section-header {
+    margin-bottom: 14px;
+}
+
+.member-layout .member-content .section-icon {
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .social-link-input {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 12px !important;
+}
+
+.member-layout .member-content .social-icon.github { color: #24292f; }
+.member-layout .member-content .social-icon.linkedin { color: #0a66c2; }
+.member-layout .member-content .social-icon.twitter { color: #1da1f2; }
+
+[data-theme="dark"] .member-layout .member-content .social-icon.github { color: #eaf5ef; }
+
+/* ---------- Misc ---------- */
+.member-layout .member-content .security-tips,
+.member-layout .member-content .privacy-info {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 14px !important;
+    color: var(--md-text-soft) !important;
+    padding: 14px 16px;
+    margin-top: 18px;
+}
+
+.member-layout .member-content .security-tips h6,
+.member-layout .member-content .privacy-info h6 {
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .security-tips ul,
+.member-layout .member-content .privacy-info ul {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .strength-weak { color: var(--md-red); }
+.member-layout .member-content .strength-medium { color: var(--md-amber); }
+.member-layout .member-content .strength-strong { color: var(--md-green-dark); }
+
+.member-layout .member-content .crop-modal,
+.member-layout .member-content .crop-container {
+    background: var(--md-card) !important;
+    color: var(--md-text) !important;
+    border-color: var(--md-border) !important;
+}
+
+.member-layout .member-content .crop-header h3 {
+    color: var(--md-text) !important;
+}
+
+/* ---------- Elections pages ---------- */
+.member-layout .member-content .elections-page,
+.member-layout .member-content .election-page,
+.member-layout .member-content .results-page,
+.member-layout .member-content .vote-page,
+.member-layout .member-content .apply-wrap {
+    background: none !important;
+    color: var(--md-text) !important;
+    padding: 0 !important;
+}
+
+.member-layout .member-content .elections-hero,
+.member-layout .member-content .election-hero,
+.member-layout .member-content .results-header,
+.member-layout .member-content .election-card,
+.member-layout .member-content .position-block,
+.member-layout .member-content .results-block,
+.member-layout .member-content .ballot-position,
+.member-layout .member-content .role-card,
+.member-layout .member-content .apply-form {
+    background: var(--md-card) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 26px rgba(16, 38, 29, 0.05) !important;
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .elections-hero::before,
+.member-layout .member-content .election-hero::before,
+.member-layout .member-content .election-card::before,
+.member-layout .member-content .results-header::before,
+.member-layout .member-content .ballot-position::before {
+    display: none !important;
+}
+
+.member-layout .member-content .elections-hero h4,
+.member-layout .member-content .election-hero h4,
+.member-layout .member-content .results-header h4,
+.member-layout .member-content .ec-title,
+.member-layout .member-content .position-title,
+.member-layout .member-content .results-block-title,
+.member-layout .member-content .ballot-title,
+.member-layout .member-content .result-name,
+.member-layout .member-content .role-card-title,
+.member-layout .member-content .ballot-name {
+    color: var(--md-text) !important;
+    font-family: 'Inter', sans-serif;
+}
+
+.member-layout .member-content .elections-hero p,
+.member-layout .member-content .ec-term,
+.member-layout .member-content .ec-desc,
+.member-layout .member-content .ec-meta,
+.member-layout .member-content .position-subtitle,
+.member-layout .member-content .position-desc,
+.member-layout .member-content .election-desc,
+.member-layout .member-content .tl-label,
+.member-layout .member-content .candidate-count-note,
+.member-layout .member-content .ballot-meta,
+.member-layout .member-content .ballot-details,
+.member-layout .member-content .ballot-manifesto-label,
+.member-layout .member-content .role-card-sub,
+.member-layout .member-content .result-count .lbl,
+.member-layout .member-content .ec-stat .lbl {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .ec-meta .meta-item,
+.member-layout .member-content .ec-meta .meta-item i {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .election-tabs {
+    background: var(--md-card) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    padding: 4px;
+}
+
+.member-layout .member-content .election-tab {
+    color: var(--md-text-soft) !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+}
+
+.member-layout .member-content .election-tab.active {
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .election-tab .count-chip {
+    background: var(--md-bg-soft) !important;
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .election-tab.active .count-chip {
+    background: var(--md-green) !important;
+    color: #fff !important;
+}
+
+.member-layout .member-content .phase-badge,
+.member-layout .member-content .election-tag,
+.member-layout .member-content .status-pill,
+.member-layout .member-content .position-pill,
+.member-layout .member-content .applied-chip,
+.member-layout .member-content .voted-chip,
+.member-layout .member-content .voted-badge,
+.member-layout .member-content .elected-badge,
+.member-layout .member-content .live-tag,
+.member-layout .member-content .final-tag {
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+    border-color: transparent !important;
+}
+
+.member-layout .member-content .tag-warn,
+.member-layout .member-content .pill-pending,
+.member-layout .member-content .phase-nominations,
+.member-layout .member-content .phase-screening {
+    background: var(--md-amber-soft) !important;
+    color: var(--md-amber) !important;
+}
+
+.member-layout .member-content .pill-rejected,
+.member-layout .member-content .pill-neutral,
+.member-layout .member-content .ec-stat {
+    background: var(--md-neutral-soft) !important;
+    color: var(--md-neutral) !important;
+}
+
+.member-layout .member-content .ec-stat,
+.member-layout .member-content .timeline-strip,
+.member-layout .member-content .timeline-cell,
+.member-layout .member-content .ballot-option,
+.member-layout .member-content .voted-lock .ballot-option,
+.member-layout .member-content .result-row,
+.member-layout .member-content .roles-panel,
+.member-layout .member-content .ballot-manifesto,
+.member-layout .member-content .vote-notice,
+.member-layout .member-content .not-eligible-banner {
+    background: var(--md-bg-soft) !important;
+    border: 1px solid var(--md-border) !important;
+    border-radius: 14px !important;
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .ec-stat .num,
+.member-layout .member-content .tl-value,
+.member-layout .member-content .result-count .num,
+.member-layout .member-content .ballot-details span {
+    color: var(--md-text) !important;
+}
+
+.member-layout .member-content .ec-stat .num,
+.member-layout .member-content .ballot-icon,
+.member-layout .member-content .position-icon,
+.member-layout .member-content .results-block-icon,
+.member-layout .member-content .role-card-icon,
+.member-layout .member-content .election-tag i,
+.member-layout .member-content .not-eligible-banner i {
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .role-card-head:hover {
+    background: var(--md-bg-soft) !important;
+}
+
+.member-layout .member-content .role-card-body .roles-list li,
+.member-layout .member-content .roles-list li,
+.member-layout .member-content .roles-list li i {
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .roles-list li i,
+.member-layout .member-content .timeline-cell i,
+.member-layout .member-content .ballot-details i {
+    color: var(--md-green) !important;
+}
+
+.member-layout .member-content .ballot-option:hover {
+    border-color: var(--md-green) !important;
+    background: var(--md-green-soft) !important;
+}
+
+.member-layout .member-content .ballot-option:has(input:checked) {
+    border-color: var(--md-green) !important;
+    background: var(--md-green-soft) !important;
+}
+
+.member-layout .member-content .ballot-option:has(input:checked) .ballot-option-head {
+    background: transparent !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .ballot-photo-ph,
+.member-layout .member-content .result-photo-ph,
+.member-layout .member-content .passport-frame,
+.member-layout .member-content .passport-placeholder {
+    background: var(--md-bg-soft) !important;
+    border-color: var(--md-border) !important;
+    color: var(--md-text-soft) !important;
+}
+
+.member-layout .member-content .vote-bar-track {
+    background: var(--md-green-soft) !important;
+}
+
+.member-layout .member-content .vote-bar-fill {
+    background: var(--md-green) !important;
+}
+
+.member-layout .member-content .rank-num,
+.member-layout .member-content .rank-num.winner {
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+}
+
+.member-layout .member-content .result-row.is-winner {
+    border-color: var(--md-green) !important;
+}
+
+.member-layout .member-content .hero-icon-badge {
+    background: var(--md-green-soft) !important;
+    color: var(--md-green-dark) !important;
+}
+
+/* Responsive spacing for member pages */
+@media (max-width: 768px) {
+    .member-layout .member-content > h1,
+    .member-layout .member-content > h2,
+    .member-layout .member-content .page-title {
+        font-size: 1.35rem;
+    }
+
+    .member-layout .member-content .admin-card-body,
+    .member-layout .member-content .card-body {
+        padding: 14px 16px !important;
+    }
+
+    .member-layout .member-content .profile-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .member-layout .member-content .section-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .member-layout .member-content .view-tabs {
+        width: 100%;
+        flex-wrap: nowrap;
+    }
+
+    .member-layout .member-content .view-tab {
+        flex: 1 1 0;
+        justify-content: center;
+        white-space: nowrap;
+    }
+}

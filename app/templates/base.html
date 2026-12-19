@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
     
     {% block extra_head %}{% endblock %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/public-redesign.css', v=64) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/public-redesign.css', v=65) }}">
 </head>
 <body{% if request.endpoint in ['auth.login', 'auth.register'] %} class="auth-public-page"{% endif %}>
     <a class="visually-hidden-focusable" href="#main-content">Skip to main content</a>

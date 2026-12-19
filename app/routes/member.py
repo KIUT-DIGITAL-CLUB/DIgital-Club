@@ -759,6 +759,7 @@ def competitions_rankings():
     ).group_by(Member.id).order_by(db.desc('points')).all()
 
     top_member = points_rows[0] if points_rows else None
+    warmup_counts = {}
 
     leaderboard = []
     my_entry = None

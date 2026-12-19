@@ -10,7 +10,7 @@
 }
 body:has(.navbar) { background: var(--public-bg); color: var(--public-ink); font-family: Inter, "Segoe UI", sans-serif; }
 body:has(.navbar) .main-content { background: var(--public-bg); }
-body:has(.navbar) .navbar { position: sticky; top: 14px; z-index: 1000; width: min(1200px, calc(100% - 48px)); min-height: 64px; margin: 14px auto -78px; border: 1px solid rgba(21, 68, 40, .08); border-radius: 40px; background: rgba(247, 253, 249, .94); box-shadow: 0 9px 24px rgba(22, 54, 36, .09); backdrop-filter: blur(14px); }
+body:has(.navbar) .navbar { position: sticky; top: 14px; z-index: 1000; width: min(1200px, calc(100% - 48px)); min-height: 64px; margin: 14px auto -78px; border: 1px solid rgba(21, 68, 40, .08); border-radius: 40px; background: rgba(247, 253, 249, .48); box-shadow: 0 9px 24px rgba(22, 54, 36, .07); backdrop-filter: blur(14px); }
 body:has(.navbar) .nav-container { width: 100%; max-width: none; padding: 0 12px 0 22px; }
 body:has(.navbar) .brand { width: 84px; min-width: 84px; height: 58px; margin-right: 8px; }
 body:has(.navbar) .brand-img { display: block; width: 78px; height: 54px; object-fit: contain; object-position: left center; }
@@ -2098,7 +2098,7 @@ body.auth-public-page .register-visual-pillars span { border-right: 0 !important
 }
 :root[data-theme="dark"] body:has(.navbar) .navbar {
   border-color: rgba(180, 220, 190, .14);
-  background: rgba(18, 34, 24, .94);
+  background: rgba(18, 34, 24, .5);
   box-shadow: 0 9px 24px rgba(0, 0, 0, .28);
 }
 :root[data-theme="dark"] body:has(.navbar) :is(.nav-link, .dropdown-toggle) { color: #b7cbbd; }

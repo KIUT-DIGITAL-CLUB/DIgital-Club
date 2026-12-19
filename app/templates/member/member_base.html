@@ -9,76 +9,53 @@
 {% block content %}
 <div class="admin-layout member-layout">
     <!-- Member Sidebar -->
-    <div class="admin-sidebar" id="memberSidebar">
-        <div class="admin-sidebar-header">
-            <a href="{{ url_for('main.index') }}" class="admin-logo" aria-label="Digital Club Home">
+    <aside class="admin-sidebar member-sidebar" id="memberSidebar">
+        <div class="member-side-card member-brand-card">
+            <a href="{{ url_for('main.index') }}" class="member-brand" aria-label="Digital Club Home">
                 <img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="Digital Club Logo">
-                <div class="admin-logo-text">
-                    <span>Digital Club</span>
-                    <small>Member</small>
+                <div class="member-brand-text">
+                    <span>KIUT Digital Club</span>
+                    <small>Member dashboard</small>
                 </div>
             </a>
-            <button class="admin-sidebar-toggle" id="memberSidebarToggle" type="button" aria-label="Toggle sidebar">
-                <i class="fas fa-bars"></i>
+            <button class="member-collapse-btn" id="memberSidebarToggle" type="button" aria-label="Toggle sidebar">
+                <i class="fas fa-table-columns"></i>
             </button>
         </div>
 
-        <div class="admin-sidebar-actions">
-            <a href="{{ url_for('main.index') }}" class="admin-home-link" title="Back to site">
-                <i class="fas fa-arrow-left"></i>
-                <span>Back to Home</span>
-            </a>
-            <button class="theme-toggle admin-theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">
-                <i class="fas fa-sun" aria-hidden="true"></i>
-                <span class="theme-label">Light</span>
-            </button>
-        </div>
-
-        <nav class="admin-sidebar-nav">
-            <a href="{{ url_for('member.dashboard') }}" class="admin-nav-item {% if request.endpoint == 'member.dashboard' %}active{% endif %}">
-                <i class="fas fa-home"></i>
-                <span>Dashboard</span>
+        <nav class="member-side-card member-nav" aria-label="Member navigation">
+            <a href="{{ url_for('member.dashboard') }}" class="member-nav-item {% if request.endpoint == 'member.dashboard' %}active{% endif %}">
+                <i class="fas fa-house"></i>
+                <span class="member-nav-label">Home</span>
             </a>
 
-            <a href="{{ url_for('member.sessions_timetable') }}" class="admin-nav-item {% if request.endpoint in ['member.sessions_timetable', 'member.sessions_instructors', 'member.session_report_submit'] %}active{% endif %}">
-                <i class="fas fa-chalkboard-teacher"></i>
-                <span>Sessions</span>
+            <a href="{{ url_for('member.sessions_timetable') }}" class="member-nav-item {% if request.endpoint in ['member.sessions_timetable', 'member.sessions_instructors', 'member.session_report_submit'] %}active{% endif %}">
+                <i class="fas fa-book-open"></i>
+                <span class="member-nav-label">Learning Hub</span>
             </a>
 
-            <a href="{{ url_for('member.competitions_weekly') }}" class="admin-nav-item {% if request.endpoint in ['member.competitions_weekly', 'member.competitions_monthly', 'member.competition_detail', 'member.competition_submit', 'member.competition_leaderboard', 'member.competition_score_member', 'member.competition_enroll', 'member.competition_team_enroll', 'member.competition_team_submit'] %}active{% endif %}">
+            <a href="{{ url_for('member.events') }}" class="member-nav-item {% if request.endpoint in ['member.events', 'member.event_rsvp'] %}active{% endif %}">
+                <i class="fas fa-wave-square"></i>
+                <span class="member-nav-label">Activities</span>
+            </a>
+
+            <a href="{{ url_for('member.competitions_weekly') }}" class="member-nav-item {% if request.endpoint in ['member.competitions_weekly', 'member.competitions_monthly', 'member.competition_detail', 'member.competition_submit', 'member.competition_leaderboard', 'member.competition_score_member', 'member.competition_enroll', 'member.competition_team_enroll', 'member.competition_team_submit'] %}active{% endif %}">
                 <i class="fas fa-trophy"></i>
-                <span>Competitions</span>
+                <span class="member-nav-label">Competitions</span>
             </a>
 
-            <a href="{{ url_for('member.elections_browse') }}" class="admin-nav-item warmup-link {% if request.endpoint in ['member.elections_browse', 'member.election_detail', 'member.election_apply', 'member.election_vote', 'member.election_results', 'member.election_withdraw'] %}active{% endif %}">
-                <i class="fas fa-vote-yea"></i>
-                <span>Elections</span>
-                <span class="warmup-badge">NEW</span>
+            <a href="{{ url_for('member.membership') }}" class="member-nav-item {% if request.endpoint in ['member.membership', 'member.rewards'] %}active{% endif %}">
+                <i class="fas fa-crown"></i>
+                <span class="member-nav-label">Membership</span>
             </a>
 
-            <a href="{{ url_for('member.competitions_rankings') }}" class="admin-nav-item {% if request.endpoint == 'member.competitions_rankings' %}active{% endif %}">
+            <a href="{{ url_for('member.competitions_rankings') }}" class="member-nav-item {% if request.endpoint in ['member.competitions_rankings', 'member.points_transactions'] %}active{% endif %}">
                 <i class="fas fa-ranking-star"></i>
-                <span>Rankings</span>
+                <span class="member-nav-label">Rankings</span>
             </a>
+        </nav>
 
-            <a href="{{ url_for('member.teams_hub') }}" class="admin-nav-item {% if request.endpoint in ['member.teams_hub', 'member.teams_decide_request'] %}active{% endif %}">
-                <i class="fas fa-people-group"></i>
-                <span>Teams</span>
-            </a>
-
-            <a href="{{ url_for('member.events') }}" class="admin-nav-item {% if request.endpoint in ['member.events', 'member.event_rsvp'] %}active{% endif %}">
-                <i class="fas fa-calendar-check"></i>
-                <span>Events</span>
-            </a>
-
-            <a href="{{ url_for('member.notifications') }}" class="admin-nav-item {% if request.endpoint in ['member.notifications', 'member.notification_detail'] %}active{% endif %}">
-                <i class="fas fa-bell"></i>
-                <span>Notifications</span>
-                {% if unread_member_notifications > 0 %}
-                <span class="warmup-badge">{{ unread_member_notifications }}</span>
-                {% endif %}
-            </a>
-
+        <div class="member-side-card member-side-bottom">
             {% set profile_endpoints = [
                 'member.profile',
                 'member.edit_profile',
@@ -93,75 +70,86 @@
                 'member.rewards',
                 'member.membership'
             ] %}
-            <a href="{{ url_for('member.profile') }}" class="admin-nav-item {% if request.endpoint in profile_endpoints %}active{% endif %}">
-                <i class="fas fa-user"></i>
-                <span>Profile</span>
+            <a href="{{ url_for('member.profile') }}" class="member-nav-item member-settings-link {% if request.endpoint in profile_endpoints %}active{% endif %}">
+                <i class="fas fa-gear"></i>
+                <span class="member-nav-label">Settings</span>
             </a>
-        </nav>
-    </div>
+        </div>
+    </aside>
 
     <!-- Member Main Content -->
-    <div class="admin-main" id="memberMain">
-        <!-- Member Header -->
-        <div class="admin-header">
-            <div class="admin-header-content">
-                <div class="admin-header-left">
-                    <button class="member-mobile-toggle" id="memberSidebarToggleHeader" type="button" aria-label="Open navigation">
-                        <i class="fas fa-bars"></i>
+    <div class="admin-main member-main" id="memberMain">
+        <!-- Member Top Bar -->
+        <header class="member-topbar">
+            <div class="member-topbar-row">
+                <button class="member-mobile-toggle" id="memberSidebarToggleHeader" type="button" aria-label="Open navigation">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="member-pill member-topbar-nav">
+                    <button type="button" class="member-history-btn" onclick="history.back()" aria-label="Go back">
+                        <i class="fas fa-chevron-left"></i>
                     </button>
-                    <div>
-                        <h1 class="admin-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
-                        <nav class="admin-breadcrumb">
-                            <a href="{{ url_for('member.dashboard') }}">Member</a>
-                            {% block breadcrumb %}{% endblock %}
-                        </nav>
-                    </div>
+                    <button type="button" class="member-history-btn" onclick="history.forward()" aria-label="Go forward">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <span class="member-topbar-divider"></span>
+                    <span class="member-topbar-title">{% block page_title %}Home{% endblock %}</span>
                 </div>
 
-                <div class="admin-header-right">
-                    <a href="{{ url_for('member.notifications') }}" class="btn btn-outline-secondary position-relative me-2" title="Notifications">
+                <label class="member-pill member-search" for="memberDashboardSearch">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="search" id="memberDashboardSearch" placeholder="Search" aria-label="Search dashboard" autocomplete="off">
+                </label>
+
+                <div class="member-topbar-actions">
+                    <button class="member-icon-btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme" title="Toggle color theme">
+                        <i class="fas fa-sun" aria-hidden="true"></i>
+                        <span class="theme-label d-none">Light</span>
+                    </button>
+
+                    <a href="{{ url_for('member.notifications') }}" class="member-icon-btn" title="Notifications" aria-label="Notifications">
                         <i class="fas fa-bell"></i>
                         {% if unread_member_notifications > 0 %}
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                            {{ unread_member_notifications }}
-                        </span>
+                        <span class="member-icon-badge">{{ unread_member_notifications }}</span>
                         {% endif %}
                     </a>
+
                     <div class="dropdown">
-                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                        {% set display_name = current_user.email %}
-                        {% if current_user.member and current_user.member.full_name %}
-                            {% set first_name = current_user.member.full_name.split(' ')[0] %}
-                            {% if first_name %}
-                                {% set display_name = first_name|lower|capitalize %}
-                            {% endif %}
-                        {% endif %}
-                            <i class="fas fa-user"></i> {{ display_name }}
+                        <button class="member-avatar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                            <span class="member-avatar"><i class="fas fa-user"></i></span>
                         </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ url_for('member.profile') }}">
-                                <i class="fas fa-user"></i> My Profile
-                            </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('member.dashboard') }}">
-                                <i class="fas fa-home"></i> Dashboard
-                            </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('main.index') }}">
-                                <i class="fas fa-globe"></i> View Site
-                            </a></li>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% set display_name = current_user.email %}
+                            {% if current_user.member and current_user.member.full_name %}
+                                {% set first_name = current_user.member.full_name.split(' ')[0] %}
+                                {% if first_name %}
+                                    {% set display_name = first_name|lower|capitalize %}
+                                {% endif %}
+                            {% endif %}
+                            <li><span class="dropdown-item-text small text-muted">{{ display_name }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('member.profile') }}"><i class="fas fa-user"></i> My Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('member.dashboard') }}"><i class="fas fa-house"></i> Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('member.teams_hub') }}"><i class="fas fa-people-group"></i> Teams</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('member.elections_browse') }}"><i class="fas fa-vote-yea"></i> Elections</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('member.notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.index') }}"><i class="fas fa-globe"></i> View Site</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
                         </ul>
                     </div>
                 </div>
             </div>
-        </div>
+        </header>
 
         <!-- Member Content -->
-        <div class="admin-content">
+        <div class="admin-content member-content">
             {% block member_content %}{% endblock %}
         </div>
     </div>
 </div>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/member-theme.css') }}">
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -188,25 +176,29 @@ document.addEventListener('DOMContentLoaded', function() {
         main.classList.remove('sidebar-collapsed');
     }
 
-    toggle.addEventListener('click', function() {
-        if (isMobile()) {
-            sidebar.classList.toggle('show');
-        } else {
-            const collapsed = !sidebar.classList.contains('collapsed');
-            applyDesktopState(collapsed);
-            localStorage.setItem('memberSidebarCollapsed', collapsed);
-        }
-    });
+    if (toggle) {
+        toggle.addEventListener('click', function() {
+            if (isMobile()) {
+                sidebar.classList.toggle('show');
+            } else {
+                const collapsed = !sidebar.classList.contains('collapsed');
+                applyDesktopState(collapsed);
+                localStorage.setItem('memberSidebarCollapsed', collapsed);
+            }
+        });
+    }
 
-    headerToggle.addEventListener('click', function() {
-        if (isMobile()) {
-            sidebar.classList.toggle('show');
-        } else {
-            const collapsed = !sidebar.classList.contains('collapsed');
-            applyDesktopState(collapsed);
-            localStorage.setItem('memberSidebarCollapsed', collapsed);
-        }
-    });
+    if (headerToggle) {
+        headerToggle.addEventListener('click', function() {
+            if (isMobile()) {
+                sidebar.classList.toggle('show');
+            } else {
+                const collapsed = !sidebar.classList.contains('collapsed');
+                applyDesktopState(collapsed);
+                localStorage.setItem('memberSidebarCollapsed', collapsed);
+            }
+        });
+    }
 
     window.addEventListener('resize', function() {
         if (isMobile()) {
@@ -221,8 +213,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function setDropdownHeight(menu, open) {
         if (!menu) return;
         if (open) {
-            const height = menu.scrollHeight;
-            menu.style.maxHeight = `${height}px`;
+            menu.style.maxHeight = `${menu.scrollHeight}px`;
         } else {
             menu.style.maxHeight = '0px';
         }
@@ -239,8 +230,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 d.classList.remove('open');
                 const t = d.querySelector('.admin-nav-dropdown-toggle');
                 if (t) {
-                    const id = t.getAttribute('data-dropdown');
-                    localStorage.setItem('memberDropdown-' + id, 'false');
+                    localStorage.setItem('memberDropdown-' + t.getAttribute('data-dropdown'), 'false');
                 }
                 setDropdownHeight(d.querySelector('.admin-nav-dropdown-menu'), false);
             });
@@ -252,38 +242,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-
-    function restoreDropdownStates() {
-        dropdownToggles.forEach(toggleItem => {
-            const dropdown = toggleItem.closest('.admin-nav-dropdown');
-            const dropdownId = toggleItem.getAttribute('data-dropdown');
-            const savedState = localStorage.getItem('memberDropdown-' + dropdownId);
-            if (savedState === 'true') {
-                dropdown.classList.add('open');
-                setDropdownHeight(dropdown.querySelector('.admin-nav-dropdown-menu'), true);
-            }
-        });
-    }
-
-    function autoExpandActiveDropdowns() {
-        const activeSubitems = document.querySelectorAll('.admin-nav-subitem.active');
-        activeSubitems.forEach(subitem => {
-            const dropdown = subitem.closest('.admin-nav-dropdown');
-            if (dropdown) {
-                dropdown.classList.add('open');
-                setDropdownHeight(dropdown.querySelector('.admin-nav-dropdown-menu'), true);
-                const toggleItem = dropdown.querySelector('.admin-nav-dropdown-toggle');
-                if (toggleItem) {
-                    const dropdownId = toggleItem.getAttribute('data-dropdown');
-                    localStorage.setItem('memberDropdown-' + dropdownId, 'true');
-                }
-            }
-        });
-    }
-
-    restoreDropdownStates();
-    autoExpandActiveDropdowns();
 });
 </script>
 {% endblock %}
-
