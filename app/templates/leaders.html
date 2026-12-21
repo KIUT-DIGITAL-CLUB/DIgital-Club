@@ -371,7 +371,8 @@
     .leadership-team-section, .leadership-structure-section { padding: 82px 0; background: #fbfefc; }
     body:has(.navbar) .leadership-team-section > .container { width: min(1208px, 88.6%); max-width: 1208px; }
     .leadership-team-layout { display: grid; grid-template-columns: minmax(360px, .69fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-    .team-intro { position: sticky; top: 100px; align-self: start; padding-top: 0; }
+    html:has(.leadership-team-section), body:has(.leadership-team-section) { overflow-x: clip !important; }
+    .team-intro { position: sticky; top: 90px; align-self: start; padding-top: 0; }
     .leadership-structure-head h2 { margin: 0; color: #17231d !important; font-size: clamp(1.75rem, 2.5vw, 2.35rem); font-weight: 670; letter-spacing: -.045em; line-height: 1.05; }
     .team-content { min-width: 0; }
     .team-content-heading { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 18px; min-height: 178px; margin-bottom: 28px; padding: 18px 0; border-top: 2px solid #17211c; border-bottom: 1px solid #cbd8cf; }
@@ -385,6 +386,8 @@
     .team-person { min-width: 0; }
     .team-person-photo { display: grid; width: 100%; aspect-ratio: 4 / 5; place-items: center; overflow: hidden; background: #e8eff0; color: #71867d; }
     .team-person-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .team-person-photo.is-placeholder { background: linear-gradient(160deg, #edf4f0, #dcebe3); }
+    .team-person-photo.is-placeholder svg { width: 46%; height: auto; color: #93b4a4; }
     .team-person h4 { margin: 10px 0 4px; overflow-wrap: anywhere; color: #182128 !important; font-size: 1rem; font-weight: 600; line-height: 1.3; }
     .team-person p { margin: 0; color: #718091; font-size: .75rem; line-height: 1.45; }
     .team-feature { display: grid; grid-template-columns: minmax(150px, 197px) minmax(0, 1fr); gap: 24px; margin: 0; padding: 0; border: 0; }
@@ -439,31 +442,32 @@
 </section>
 
 <section class="leadership-team-section" aria-labelledby="team-section-title">
+    {% set placeholder_icon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7z"/></svg>' %}
     {% set team_members = [
-        {'name': 'Isaya Benson Kibaso', 'position': 'Chairperson'},
-        {'name': 'Abdulrahim Saleh Badru', 'position': 'Vice-Chairperson'},
-        {'name': 'Martina Rhobi Genya', 'position': 'Secretary'},
-        {'name': 'Radhi Abdulahi', 'position': 'Deputy Secretary'},
+        {'name': 'Isaya Benson Kibaso', 'position': 'Chairperson', 'photo': url_for('static', filename='Leaders/Isaya Benson.jpeg')},
+        {'name': 'Abdulrahim Saleh Badru', 'position': 'Vice-Chairperson', 'photo': url_for('static', filename='Leaders/Abdulrahim Saleh Badru.jpeg')},
+        {'name': 'Martina Rhobi Genya', 'position': 'Secretary', 'photo': url_for('static', filename='Leaders/Martina Rhobi Genya.jpeg')},
+        {'name': 'Radhi Abdulahi', 'position': 'Deputy Secretary', 'photo': url_for('static', filename='Leaders/Radhi Abdulahi.jpeg')},
         {'name': 'Irene Nsaghurwe Fanuel', 'position': 'Treasurer'},
         {'name': 'Paul Francis Wasira', 'position': 'Project Management'},
-        {'name': 'Marion Julius Kilyavo', 'position': 'Project Management'},
+        {'name': 'Marion Julius Kilyavo', 'position': 'Project Management', 'photo': url_for('static', filename='Leaders/Marion Julius.jpeg')},
         {'name': 'Gerry Gerald Mushi', 'position': 'Project Management'},
-        {'name': 'Perfect Sebastian Ninga', 'position': 'Project Management'},
+        {'name': 'Perfect Sebastian Ninga', 'position': 'Project Management', 'photo': url_for('static', filename='Leaders/Perfect Sebastian.jpeg')},
         {'name': 'Isack Fulgensi Ibrahim', 'position': 'Communication & Branding'},
         {'name': 'Abubakar Sharifu', 'position': 'Communication & Branding'},
-        {'name': 'Jadin Kulifa Mpanda', 'position': 'Coordination Officer'},
+        {'name': 'Jadin Kulifa Mpanda', 'position': 'Coordination Officer', 'photo': url_for('static', filename='Leaders/Jadin Kulifa.jpeg')},
         {'name': 'Jabir Iddi Pande', 'position': 'Coordination Officer'},
         {'name': 'Shamim Abdallah', 'position': 'Coordination Officer'},
         {'name': 'Charles Alfa', 'position': 'Event Planning Officer'},
         {'name': 'Clerius Clerius', 'position': 'Event Planning Officer'}
     ] %}
     <div class="container">
-        <div class="team-content-heading"><p>The elected students who direct KIUT Digital Club, support its teams and represent its members.</p><h2 id="team-section-title">Meet the team</h2><span>({{ team_members|length }})</span><p class="team-sample-note">Sample portraits are temporary placeholders and will be replaced when each member’s photo is available.</p></div>
+        <div class="team-content-heading"><p>The elected students who direct KIUT Digital Club, support its teams and represent its members.</p><h2 id="team-section-title">Meet the team</h2><span>({{ team_members|length }})</span><p class="team-sample-note">Photos are added as each member sends one. A placeholder shows where a photo is not yet available.</p></div>
         <div class="leadership-team-layout">
         <aside class="team-intro">
             {% set featured = team_members[0] %}
             <article class="team-feature">
-                <div class="team-person-photo"><img src="{{ url_for('static', filename='images/club/leadership-placeholder.jpg') }}" alt=""></div>
+                <div class="team-person-photo{% if not featured.photo %} is-placeholder{% endif %}">{% if featured.photo %}<img src="{{ featured.photo }}" alt="{{ featured.name }}">{% else %}{{ placeholder_icon|safe }}{% endif %}</div>
                 <div>
                     <h4>{{ featured.name }}</h4><p class="team-feature-role">{{ featured.position }}</p>
                     <div class="team-feature-meta">
@@ -483,7 +487,7 @@
             <div class="team-roster">
                 {% for member in team_members %}
                     <article class="team-person">
-                        <div class="team-person-photo"><img src="{{ url_for('static', filename='images/club/leadership-placeholder.jpg') }}" alt=""></div>
+                        <div class="team-person-photo{% if not member.photo %} is-placeholder{% endif %}">{% if member.photo %}<img src="{{ member.photo }}" alt="{{ member.name }}">{% else %}{{ placeholder_icon|safe }}{% endif %}</div>
                         <h4>{{ member.name }}</h4><p>{{ member.position }}</p>
                     </article>
                 {% endfor %}

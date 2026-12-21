@@ -1746,9 +1746,7 @@ body:has(.navbar) .members-intro-copy h1 { color: #101010 !important; -webkit-te
 body.auth-public-page { min-height: 100vh; background: #f4fbf6 !important; color: #12271c !important; font-family: Inter, "Segoe UI", sans-serif !important; }
 body.auth-public-page .main-content { min-height: 100vh; margin-top: 0; padding: 0; background: radial-gradient(ellipse at 50% 0%, #e5f4e9 0, #f4fbf6 52%, #f4fbf6 100%); }
 body.auth-public-page .flash-messages { position: fixed; top: 18px; right: 18px; z-index: 1200; }
-body.auth-public-page .guards-widget,
-body.auth-public-page #chatbot-toggle-button-container,
-body.auth-public-page #chatbot-iframe { display: none !important; }
+body.auth-public-page .guards-widget { display: none !important; }
 body.auth-public-page .login-container,
 body.auth-public-page .register-container { width: 100%; max-width: none; min-height: 100vh; margin: 0; padding: 36px 20px; }
 body.auth-public-page .login-container { align-items: center; }
@@ -2126,3 +2124,176 @@ body.auth-public-page .register-visual-pillars span { border-right: 0 !important
 :root[data-theme="dark"] body:has(.navbar) .footer a:hover { color: #70d78a; }
 :root[data-theme="dark"] body:has(.navbar) .footer :is(.footer-bottom, .footer-links-grid, .footer-top) { border-color: var(--public-line); }
 :root[data-theme="dark"] body:has(.navbar) .theme-toggle i { color: #b7cbbd; }
+
+/* Mobile menu drawer on public pages: full-screen panel with header, section lists and bottom actions.
+   Same links as the large-screen navbar; no blue text, uses the public green and ink colors. */
+@media (max-width: 768px) {
+  body:has(.navbar) .navbar { left: 12px; width: calc(100% - 24px); transform: none; background: var(--public-white); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body:has(.navbar).menu-open .navbar { z-index: 10001; background: var(--public-white); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* Hide the hamburger while the drawer is open so only the close X is clickable */
+  body:has(.navbar).menu-open .nav-toggle { visibility: hidden; pointer-events: none; }
+  body:has(.navbar) .nav-menu {
+    top: 0; right: auto; bottom: auto; left: 0;
+    width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+    align-items: stretch; padding: 0; gap: 0;
+    border: 0; border-radius: 0;
+    background: var(--public-white);
+    box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+    transform: translateX(101%);
+    transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+  }
+  body:has(.navbar) .nav-menu.active { right: auto; transform: translateX(0); }
+
+  /* Drawer header: club logo on the left, close button on the right */
+  body:has(.navbar) .nav-menu::before {
+    position: sticky; top: 0; z-index: 4;
+    display: block; flex: 0 0 68px; height: 68px;
+    background: #ffffff url('/static/Clublogo-cropped.png') no-repeat 20px center / auto 46px;
+    border-bottom: 1px solid var(--public-line);
+    content: '';
+  }
+  body:has(.navbar) .nav-menu .nav-close {
+    position: absolute; top: 12px; right: 12px; z-index: 5;
+    display: flex; width: 44px; height: 44px; align-items: center; justify-content: center;
+    padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: #17995a; font-size: 1.6rem; line-height: 1;
+  }
+  body:has(.navbar) .nav-menu .nav-close:hover,
+  body:has(.navbar) .nav-menu .nav-close:focus,
+  body:has(.navbar) .nav-menu .nav-close:active {
+    background: transparent; border: 0; color: #0f7d45; transform: none; box-shadow: none;
+  }
+
+  /* Link list */
+  body:has(.navbar) .nav-main {
+    flex: 1 0 auto; width: 100%; height: auto;
+    margin: 0; padding: 6px 20px 20px; border: 0;
+  }
+  body:has(.navbar) .nav-main::before { display: none; }
+  body:has(.navbar) .nav-list { display: flex; flex-direction: column; gap: 0; width: 100%; height: auto; }
+  body:has(.navbar) .nav-list > .nav-item { display: block; width: 100%; height: auto; }
+
+  /* Top-level links (Home, Contact): green and bold, like the design */
+  body:has(.navbar) .nav-list > .nav-item > .nav-link {
+    position: static;
+    display: flex; width: 100%; min-height: 54px; align-items: center; justify-content: space-between;
+    margin: 0; padding: 14px 0;
+    border: 0; border-radius: 0; background: transparent;
+    color: #17995a; font-size: 17px; font-weight: 600; line-height: 1.3;
+    text-align: left; text-decoration: none; transform: none;
+  }
+  body:has(.navbar) .nav-list > .nav-item > .nav-link::before { display: none; }
+  body:has(.navbar) .nav-list > .nav-item > .nav-link:hover,
+  body:has(.navbar) .nav-list > .nav-item > .nav-link:focus,
+  body:has(.navbar) .nav-list > .nav-item > .nav-link:active {
+    background: transparent; color: #0f7d45; transform: none; outline: none;
+  }
+
+  /* Section titles (About, Activities, Stories): small bold labels, no chevron */
+  body:has(.navbar) .nav-dropdown .dropdown-toggle {
+    position: static;
+    display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: space-between;
+    margin: 8px 0 0; padding: 12px 0 8px;
+    border: 0; border-radius: 0; background: transparent;
+    color: #3d6a52; font-size: 13px; font-weight: 700; letter-spacing: .02em; line-height: 1.3;
+    text-align: left; text-transform: none; transform: none;
+  }
+  body:has(.navbar) .nav-dropdown .dropdown-toggle:first-child { margin-top: 0; }
+  body:has(.navbar) .nav-dropdown .dropdown-toggle i.fa-chevron-down { display: none; }
+  body:has(.navbar) .nav-dropdown .dropdown-toggle:hover,
+  body:has(.navbar) .nav-dropdown .dropdown-toggle:focus,
+  body:has(.navbar) .nav-dropdown .dropdown-toggle:active,
+  body:has(.navbar) .nav-dropdown.active > .dropdown-toggle {
+    background: transparent; color: #17995a; transform: none; outline: none;
+  }
+  body:has(.navbar) .nav-dropdown.active > .dropdown-toggle::before { display: none; }
+
+  /* Dropdown items: text row with arrow and a thin line under each item */
+  body:has(.navbar) .nav-dropdown .dropdown-menu {
+    width: 100%; margin: 0; padding: 0;
+    border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  }
+  body:has(.navbar) .nav-dropdown.active .dropdown-menu {
+    max-height: var(--dropdown-height, 600px);
+    margin: 0 0 12px; padding: 0;
+    opacity: 1; transform: none; pointer-events: auto;
+  }
+  body:has(.navbar) .nav-dropdown .dropdown-item {
+    display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 0; padding: 14px 0;
+    border-bottom: 1px solid var(--public-line); border-radius: 0;
+    background: transparent;
+    color: var(--public-ink); font-size: 16px; font-weight: 500; line-height: 1.3;
+    text-align: left; text-decoration: none; transform: none;
+  }
+  body:has(.navbar) .nav-dropdown .dropdown-item > i { display: none; }
+  body:has(.navbar) .nav-dropdown .dropdown-item > span { flex: 1; }
+  body:has(.navbar) .nav-dropdown .dropdown-item::after { color: #6aa987; content: '\2197'; font-size: .85rem; line-height: 1; }
+  body:has(.navbar) .nav-dropdown .dropdown-item:hover,
+  body:has(.navbar) .nav-dropdown .dropdown-item:focus,
+  body:has(.navbar) .nav-dropdown .dropdown-item:active {
+    padding: 14px 0; background: transparent; color: #17995a; transform: none;
+  }
+
+  /* Bottom sticky actions: Join on top, Login below */
+  body:has(.navbar) .nav-menu .nav-user {
+    position: sticky; bottom: 0; z-index: 4;
+    flex: 0 0 auto; width: 100%;
+    margin: 0; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    border: 0; background: var(--public-white);
+    gap: 10px; flex-direction: column; align-items: stretch;
+  }
+  body:has(.navbar) .navbar .nav-menu .nav-user .login,
+  body:has(.navbar) .navbar .nav-menu .nav-user .register {
+    display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 8px;
+    margin: 0; padding: 0 18px;
+    border-radius: 10px;
+    background-image: none; box-shadow: none;
+    font-size: 16px; font-weight: 600; line-height: 1; text-decoration: none; transform: none;
+  }
+  body:has(.navbar) .navbar .nav-menu .nav-user .register {
+    order: 1;
+    border: 1px solid #2aa956;
+    background: #2aa956; background-image: none; color: #ffffff;
+  }
+  body:has(.navbar) .navbar .nav-menu .nav-user .register:hover,
+  body:has(.navbar) .navbar .nav-menu .nav-user .register:focus-visible {
+    border-color: #1f9a4a !important; background: #1f9a4a !important; background-image: none !important; color: #ffffff !important; box-shadow: none;
+  }
+  body:has(.navbar) .navbar .nav-menu .nav-user .login {
+    order: 2;
+    border: 1px solid #a6dabb;
+    background: transparent; background-image: none; color: #17995a;
+  }
+  body:has(.navbar) .navbar .nav-menu .nav-user .login:hover,
+  body:has(.navbar) .navbar .nav-menu .nav-user .login:focus-visible {
+    border-color: #7cc79a !important; background: #eef9f2 !important; background-image: none !important; color: #0f7d45 !important; box-shadow: none;
+  }
+  body:has(.navbar) .navbar .nav-menu .nav-user .user-action > i { display: none; }
+  body:has(.navbar) .nav-menu .nav-user .theme-toggle {
+    order: 3; align-self: center;
+    display: inline-flex; width: auto; min-width: 0; height: 34px; align-items: center; justify-content: center; gap: 7px;
+    margin-top: 2px; padding: 0 13px;
+    border: 1px solid var(--public-line); border-radius: 999px;
+    background: transparent; color: var(--public-muted);
+    box-shadow: none; font-size: 12px; font-weight: 600;
+  }
+  body:has(.navbar) .nav-menu .nav-user .theme-toggle .theme-label { display: inline; }
+  body:has(.navbar) .nav-menu .nav-user .theme-toggle i { color: inherit; font-size: 12px; }
+  body:has(.navbar) .nav-menu .nav-user .theme-toggle:hover {
+    background: var(--public-soft); border-color: var(--public-line); color: var(--public-ink); transform: none;
+  }
+  body:has(.navbar) .nav-menu .nav-user-mobile-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  body:has(.navbar) .nav-menu .nav-user-mobile-actions .nav-link {
+    display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; gap: 8px;
+    margin: 0; padding: 0 18px;
+    border: 1px solid #a6dabb; border-radius: 10px;
+    background: transparent; color: #17995a;
+    font-size: 15px; font-weight: 600; transform: none;
+  }
+  body:has(.navbar) .nav-menu .nav-user-mobile-actions .nav-link::before { display: none; }
+  body:has(.navbar) .nav-menu .nav-user-mobile-actions .nav-link:hover { background: #eef9f2; color: #0f7d45; transform: none; }
+  body:has(.navbar) .nav-menu .nav-user-mobile-actions .nav-link.logout { border-color: #ecc4c4; color: #b03838; }
+  :root[data-theme="dark"] body:has(.navbar) .nav-dropdown .dropdown-toggle { color: #a8cbb6; }
+  :root[data-theme="dark"] body:has(.navbar) .nav-dropdown.active > .dropdown-toggle { color: #4fce7c; }
+}
