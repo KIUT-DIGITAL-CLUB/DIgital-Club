@@ -541,14 +541,18 @@
                     <img src="{{ item.url }}" 
                          alt="{{ item.caption or 'Gallery Image' }}" 
                          loading="lazy" decoding="async"
-                         class="gallery-media">
+                         class="gallery-media"
+                         onerror="this.hidden = true; this.parentElement.classList.add('media-broken');">
+                    <div class="media-fallback" aria-hidden="true"><i class="fas fa-image"></i><span>Photo not available</span></div>
                     <div class="media-type">📷 Photo</div>
                     {% elif item.type == 'video' %}
                     {% if 'youtube.com' in item.url or 'youtu.be' in item.url %}
                     <img src="https://img.youtube.com/vi/{{ item.url|extract_youtube_id }}/hqdefault.jpg" 
                          alt="{{ item.caption or 'Gallery Video' }}"
                          loading="lazy" decoding="async"
-                         class="gallery-media">
+                         class="gallery-media"
+                         onerror="this.hidden = true; this.parentElement.classList.add('media-broken');">
+                    <div class="media-fallback" aria-hidden="true"><i class="fas fa-video"></i><span>Video not available</span></div>
                     <div class="video-overlay">
                         <div class="play-button">
                             <i class="fas fa-play"></i>
@@ -675,7 +679,7 @@
                     (filter === 'video' && type === 'video') ||
                     (filter === 'event' && category === 'event') ||
                     (filter === 'workshop' && category === 'workshop')) {
-                    item.style.display = 'block';
+                    item.style.display = '';
                     item.style.animation = 'fadeIn 0.5s ease-in-out';
                 } else {
                     item.style.display = 'none';
@@ -701,8 +705,9 @@
     // Open lightbox
     galleryItems.forEach((item, index) => {
         item.addEventListener('click', (e) => {
-            // Don't open if clicking on action buttons
+            // Don't open if clicking on action buttons or when the media did not load
             if (e.target.closest('.action-btn')) return;
+            if (item.querySelector('.media-container.media-broken')) return;
             
             currentIndex = index;
             currentItems = Array.from(galleryItems).filter(item => 
@@ -731,14 +736,19 @@
         
         if (type === 'image') {
             const img = mediaContainer.querySelector('img');
+            if (!img || img.hidden) { lightboxCaption.textContent = caption; return; }
             const lightboxImg = document.createElement('img');
             lightboxImg.src = img.src;
             lightboxImg.alt = img.alt;
             lightboxMedia.appendChild(lightboxImg);
         } else if (type === 'video') {
             const videoSrc = item.querySelector('video source')?.src || 
-                           item.querySelector('img')?.src;
+                           item.querySelector('img')?.src || '';
             
+            if (item.querySelector('.media-container.media-broken')) {
+                lightboxCaption.textContent = caption;
+                return;
+            }
             if (videoSrc.includes('youtube.com') || videoSrc.includes('youtu.be')) {
                 const youtubeId = extractYouTubeId(videoSrc);
                 const iframe = document.createElement('iframe');

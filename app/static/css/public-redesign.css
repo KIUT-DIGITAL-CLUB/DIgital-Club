@@ -880,8 +880,38 @@ body:has(.navbar) .gallery-share-box h2 { margin: 0 0 5px; color: var(--public-i
 body:has(.navbar) .gallery-share-box p { max-width: 600px; margin: 0; color: var(--public-muted); font-size: .68rem; line-height: 1.5; }
 body:has(.navbar) .gallery-share-box .btn-primary { flex: 0 0 auto; min-height: 34px; padding: 0 12px; border-radius: 5px; font-size: .68rem; }
 body:has(.navbar) .gallery-section .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
-body:has(.navbar) .gallery-section .gallery-item { border-radius: 8px; }
-body:has(.navbar) .gallery-section .media-container { height: clamp(180px, 19vw, 260px); }
+body:has(.navbar) .gallery-section .gallery-item { display: flex; flex-direction: column; height: 100%; border-radius: 8px; }
+body:has(.navbar) .gallery-section .media-container { flex: 0 0 auto; height: clamp(180px, 19vw, 260px); background: #e6f1ea; }
+body:has(.navbar) .gallery-section .media-container .gallery-media { display: block; width: 100%; height: 100%; object-fit: cover; }
+body:has(.navbar) .gallery-section .media-container.media-broken .gallery-media { display: none; }
+body:has(.navbar) .gallery-section .media-container.media-broken .video-overlay { display: none; }
+body:has(.navbar) .gallery-section .media-fallback { display: none; }
+body:has(.navbar) .gallery-section .media-container.media-broken .media-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #e8f4ec, #d6ecdf);
+  color: #3d6a52;
+  font-size: .84rem;
+  font-weight: 600;
+}
+body:has(.navbar) .gallery-section .media-fallback i { color: #2da84f; font-size: 1.45rem; }
+body:has(.navbar) .gallery-section .gallery-content { display: flex; flex-direction: column; flex: 1 1 auto; }
+body:has(.navbar) .gallery-section .gallery-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-bottom: 10px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+body:has(.navbar) .gallery-section .gallery-meta { margin-top: auto; }
+body:has(.navbar) .gallery-section .media-type { padding: 4px 10px; font-size: .68rem; font-weight: 600; }
 body:has(.navbar) .gallery-hero-heading h1 { font-size: clamp(2.8rem, 4.5vw, 3.8rem); }
 body:has(.navbar) .gallery-hero-inner > p { font-size: .98rem; line-height: 1.65; }
 body:has(.navbar) .gallery-section-heading h2 { font-size: clamp(2rem, 3.3vw, 2.65rem); }
