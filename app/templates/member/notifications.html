@@ -130,9 +130,12 @@
       {% endif %}
     </div>
     <div class="notice-card-body">{{ (item.message[:180] ~ ('...' if item.message|length > 180 else ''))|urlize(target='_blank')|safe }}</div>
-    <a href="{{ url_for('member.notification_detail', notification_id=item.id) }}" class="admin-btn admin-btn-outline">
-      <i class="fas fa-arrow-right"></i> Open
-    </a>
+    <form method="POST" action="{{ url_for('member.notification_detail', notification_id=item.id) }}" class="d-inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="admin-btn admin-btn-outline">
+        <i class="fas fa-arrow-right"></i> Open
+      </button>
+    </form>
   </div>
   {% endfor %}
 </div>

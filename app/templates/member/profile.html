@@ -857,10 +857,13 @@
                     <span>Back Side</span>
                 </a>
                 
-                <a href="{{ url_for('member.regenerate_id') }}" class="id-action-btn" onclick="return confirm('Regenerate your digital ID? This will create a new card with updated information.');">
-                    <i class="fas fa-rotate"></i>
-                    <span>Regenerate</span>
-                </a>
+                <form method="POST" action="{{ url_for('member.regenerate_id') }}" class="d-inline" onsubmit="return confirm('Regenerate your digital ID? This will create a new card with updated information.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="id-action-btn">
+                        <i class="fas fa-rotate"></i>
+                        <span>Regenerate</span>
+                    </button>
+                </form>
             </div>
             
             <div class="input-hint" style="margin-top: 1rem; text-align: center;">

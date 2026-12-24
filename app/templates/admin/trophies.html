@@ -46,11 +46,13 @@
                        class="admin-btn admin-btn-sm admin-btn-outline">
                         <i class="fas fa-edit"></i> Edit
                     </a>
-                    <a href="{{ url_for('admin.delete_trophy', trophy_id=trophy.id) }}" 
-                       class="admin-btn admin-btn-sm admin-btn-danger"
-                       onclick="return confirm('Delete this trophy? Members who earned it will lose it.')">
-                        <i class="fas fa-trash"></i> Delete
-                    </a>
+                    <form method="POST" action="{{ url_for('admin.delete_trophy', trophy_id=trophy.id) }}" class="d-inline"
+                          onsubmit="return confirm('Delete this trophy? Members who earned it will lose it.')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

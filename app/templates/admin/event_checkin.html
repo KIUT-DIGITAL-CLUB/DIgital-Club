@@ -187,7 +187,7 @@ function updateFilters() {
 function checkinRsvp(rsvpId) {
     if (!confirm('Check in this attendee?')) return;
     
-    fetch(`/admin/rsvps/checkin/Tsh {rsvpId}`, {
+    fetch(`{{ url_for('admin.checkin_rsvp', rsvp_id=0) }}`.replace('/0', `/${rsvpId}`), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -210,7 +210,7 @@ function checkinRsvp(rsvpId) {
 function undoCheckin(rsvpId) {
     if (!confirm('Undo check-in for this attendee?')) return;
     
-    fetch(`/admin/rsvps/checkin/Tsh {rsvpId}/undo`, {
+    fetch(`{{ url_for('admin.undo_checkin', rsvp_id=0) }}`.replace('/0/undo', `/${rsvpId}/undo`), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

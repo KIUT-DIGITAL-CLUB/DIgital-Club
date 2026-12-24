@@ -392,15 +392,19 @@
                         </div>
                     </a>
                     
-                    <a href="{{ url_for('member.regenerate_id') }}" class="action-card" onclick="return confirm('Regenerate your digital ID card? This will create a new card with updated information.');">
-                        <div class="action-icon">
-                            <i class="fas fa-rotate"></i>
-                        </div>
-                        <div class="action-title">Regenerate ID</div>
-                        <div class="action-description">
-                            Update your ID card with latest profile information
-                        </div>
-                    </a>
+                    <form method="POST" action="{{ url_for('member.regenerate_id') }}" class="action-card"
+                          onsubmit="return confirm('Regenerate your digital ID card? This will create a new card with updated information.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="border-0 bg-transparent w-100 text-start">
+                            <div class="action-icon">
+                                <i class="fas fa-rotate"></i>
+                            </div>
+                            <div class="action-title">Regenerate ID</div>
+                            <div class="action-description">
+                                Update your ID card with latest profile information
+                            </div>
+                        </button>
+                    </form>
                     
                     <a href="{{ url_for('member.profile') }}" class="action-card">
                         <div class="action-icon">
@@ -455,12 +459,16 @@
     document.querySelectorAll('.action-card').forEach(card => {
         card.addEventListener('mouseenter', function() {
             const icon = this.querySelector('.action-icon');
-            icon.style.transform = 'scale(1.1) rotate(5deg)';
+            if (icon) {
+                icon.style.transform = 'scale(1.1) rotate(5deg)';
+            }
         });
         
         card.addEventListener('mouseleave', function() {
             const icon = this.querySelector('.action-icon');
-            icon.style.transform = 'scale(1) rotate(0deg)';
+            if (icon) {
+                icon.style.transform = 'scale(1) rotate(0deg)';
+            }
         });
     });
     

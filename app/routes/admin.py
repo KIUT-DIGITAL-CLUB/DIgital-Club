@@ -163,7 +163,7 @@ def set_user_approval_mode():
     flash(f'Registration approval mode set to {mode}.', 'success')
     return redirect(url_for('admin.users'))
 
-@admin_bp.route('/approve-user/<int:user_id>')
+@admin_bp.route('/approve-user/<int:user_id>', methods=['POST'])
 @login_required
 @admin_required
 def approve_user(user_id):
@@ -181,7 +181,7 @@ def approve_user(user_id):
     flash(f'User {user.email} has been approved.', 'success')
     return redirect(url_for('admin.users'))
 
-@admin_bp.route('/reject-user/<int:user_id>')
+@admin_bp.route('/reject-user/<int:user_id>', methods=['POST'])
 @login_required
 @admin_required
 def reject_user(user_id):
@@ -203,9 +203,13 @@ def news():
 @admin_required
 def add_news():
     if request.method == 'POST':
-        title = request.form.get('title')
-        content = request.form.get('content')
+        title = (request.form.get('title') or '').strip()
+        content = (request.form.get('content') or '').strip()
         category = request.form.get('category')
+
+        if not title or not content:
+            flash('News title and content are required.', 'error')
+            return render_template('admin/add_news.html')
         
         news_item = News(
             title=title,
@@ -228,8 +232,13 @@ def edit_news(news_id):
     news_item = News.query.get_or_404(news_id)
     
     if request.method == 'POST':
-        news_item.title = request.form.get('title')
-        news_item.content = request.form.get('content')
+        title = (request.form.get('title') or '').strip()
+        content = (request.form.get('content') or '').strip()
+        if not title or not content:
+            flash('News title and content are required.', 'error')
+            return render_template('admin/edit_news.html', news_item=news_item)
+        news_item.title = title
+        news_item.content = content
         news_item.category = request.form.get('category')
         db.session.commit()
         
@@ -238,7 +247,7 @@ def edit_news(news_id):
     
     return render_template('admin/edit_news.html', news_item=news_item)
 
-@admin_bp.route('/news/delete/<int:news_id>')
+@admin_bp.route('/news/delete/<int:news_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_news(news_id):
@@ -290,9 +299,17 @@ def events():
 @admin_required
 def add_event():
     if request.method == 'POST':
-        title = request.form.get('title')
+        title = (request.form.get('title') or '').strip()
         description = request.form.get('description')
-        event_date = datetime.strptime(request.form.get('event_date'), '%Y-%m-%dT%H:%M')
+        event_date_value = request.form.get('event_date')
+        try:
+            event_date = datetime.strptime(event_date_value, '%Y-%m-%dT%H:%M')
+        except (TypeError, ValueError):
+            flash('Please provide a valid event date and time.', 'error')
+            return render_template('admin/add_event.html')
+        if not title:
+            flash('Event title is required.', 'error')
+            return render_template('admin/add_event.html')
         location = request.form.get('location')
         category = request.form.get('category', 'workshop')
         max_attendees = request.form.get('max_attendees', type=int)
@@ -346,7 +363,10 @@ def projects():
 @admin_required
 def add_project():
     if request.method == 'POST':
-        title = request.form.get('title')
+        title = (request.form.get('title') or '').strip()
+        if not title:
+            flash('Project title is required.', 'error')
+            return redirect(url_for('admin.add_project'))
         description = request.form.get('description')
         github_link = request.form.get('github_link')
         demo_link = request.form.get('demo_link')
@@ -393,9 +413,13 @@ def gallery():
 @admin_required
 def add_gallery_item():
     if request.method == 'POST':
-        item_type = request.form.get('type')
-        url = request.form.get('url')
+        item_type = (request.form.get('type') or '').strip()
+        url = (request.form.get('url') or '').strip()
         caption = request.form.get('caption')
+
+        if item_type not in ['image', 'video'] or not url:
+            flash('Choose a valid gallery type and provide a URL.', 'error')
+            return render_template('admin/add_gallery_item.html')
         
         gallery_item = Gallery(
             type=item_type,
@@ -484,7 +508,7 @@ def export_newsletter_csv():
         flash(f'Error exporting CSV: {str(e)}', 'error')
         return redirect(url_for('admin.newsletter'))
 
-@admin_bp.route('/newsletter/toggle-status/<int:subscriber_id>')
+@admin_bp.route('/newsletter/toggle-status/<int:subscriber_id>', methods=['POST'])
 @login_required
 @admin_required
 def toggle_newsletter_status(subscriber_id):
@@ -638,9 +662,20 @@ def edit_event(event_id):
     event = Event.query.get_or_404(event_id)
     
     if request.method == 'POST':
-        event.title = request.form.get('title')
+        title = (request.form.get('title') or '').strip()
+        event_date_value = request.form.get('event_date')
+        try:
+            event_date = datetime.strptime(event_date_value, '%Y-%m-%dT%H:%M')
+        except (TypeError, ValueError):
+            flash('Please provide a valid event date and time.', 'error')
+            return render_template('admin/edit_event.html', event=event)
+        if not title:
+            flash('Event title is required.', 'error')
+            return render_template('admin/edit_event.html', event=event)
+
+        event.title = title
         event.description = request.form.get('description')
-        event.event_date = datetime.strptime(request.form.get('event_date'), '%Y-%m-%dT%H:%M')
+        event.event_date = event_date
         event.location = request.form.get('location')
         event.category = request.form.get('category', 'workshop')
         event.max_attendees = request.form.get('max_attendees', type=int)
@@ -691,7 +726,7 @@ def edit_event(event_id):
     
     return render_template('admin/edit_event.html', event=event)
 
-@admin_bp.route('/events/delete/<int:event_id>')
+@admin_bp.route('/events/delete/<int:event_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_event(event_id):
@@ -709,7 +744,11 @@ def edit_project(project_id):
     project = Project.query.get_or_404(project_id)
     
     if request.method == 'POST':
-        project.title = request.form.get('title')
+        title = (request.form.get('title') or '').strip()
+        if not title:
+            flash('Project title is required.', 'error')
+            return redirect(url_for('admin.edit_project', project_id=project.id))
+        project.title = title
         project.description = request.form.get('description')
         project.image = request.form.get('image')
         project.github_link = request.form.get('github_link')
@@ -732,7 +771,7 @@ def edit_project(project_id):
     
     return render_template('admin/edit_project.html', project=project, members=members, technologies=technologies)
 
-@admin_bp.route('/projects/delete/<int:project_id>')
+@admin_bp.route('/projects/delete/<int:project_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_project(project_id):
@@ -750,8 +789,13 @@ def edit_gallery_item(item_id):
     item = Gallery.query.get_or_404(item_id)
     
     if request.method == 'POST':
-        item.type = request.form.get('type')
-        item.url = request.form.get('url')
+        item_type = (request.form.get('type') or '').strip()
+        item_url = (request.form.get('url') or '').strip()
+        if item_type not in ['image', 'video'] or not item_url:
+            flash('Choose a valid gallery type and provide a URL.', 'error')
+            return render_template('admin/edit_gallery_item.html', item=item)
+        item.type = item_type
+        item.url = item_url
         item.caption = request.form.get('caption')
         db.session.commit()
         
@@ -760,7 +804,7 @@ def edit_gallery_item(item_id):
     
     return render_template('admin/edit_gallery_item.html', item=item)
 
-@admin_bp.route('/gallery/delete/<int:item_id>')
+@admin_bp.route('/gallery/delete/<int:item_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_gallery_item(item_id):
@@ -825,9 +869,17 @@ def debug_leaders():
 @admin_required
 def add_leader():
     if request.method == 'POST':
-        user_id = request.form.get('user_id')
-        position = request.form.get('position')
+        user_id = request.form.get('user_id', type=int)
+        position = (request.form.get('position') or '').strip()
         display_order = request.form.get('display_order', 0, type=int)
+
+        member = Member.query.join(User).filter(
+            Member.user_id == user_id,
+            User.is_approved == True,
+        ).first() if user_id else None
+        if not member or not position:
+            flash('Select an approved member and provide a leadership position.', 'error')
+            return redirect(url_for('admin.add_leader'))
         
         # Check if user already has a leadership position
         existing_leader = Leader.query.filter_by(user_id=user_id).first()
@@ -868,7 +920,11 @@ def edit_leader(leader_id):
     leader = Leader.query.get_or_404(leader_id)
     
     if request.method == 'POST':
-        leader.position = request.form.get('position')
+        position = (request.form.get('position') or '').strip()
+        if not position:
+            flash('Leadership position is required.', 'error')
+            return render_template('admin/edit_leader.html', leader=leader)
+        leader.position = position
         leader.display_order = request.form.get('display_order', 0, type=int)
         
         db.session.commit()
@@ -878,7 +934,7 @@ def edit_leader(leader_id):
     
     return render_template('admin/edit_leader.html', leader=leader)
 
-@admin_bp.route('/leaders/delete/<int:leader_id>')
+@admin_bp.route('/leaders/delete/<int:leader_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_leader(leader_id):
@@ -902,8 +958,11 @@ def blogs():
 @admin_required
 def add_blog():
     if request.method == 'POST':
-        title = request.form.get('title')
-        content = request.form.get('content')
+        title = (request.form.get('title') or '').strip()
+        content = (request.form.get('content') or '').strip()
+        if not title or not content:
+            flash('Blog title and content are required.', 'error')
+            return render_template('admin/add_blog.html')
         excerpt = request.form.get('excerpt')
         category = request.form.get('category')
         tags = request.form.get('tags')
@@ -953,8 +1012,13 @@ def edit_blog(blog_id):
     blog = Blog.query.get_or_404(blog_id)
     
     if request.method == 'POST':
-        blog.title = request.form.get('title')
-        blog.content = request.form.get('content')
+        title = (request.form.get('title') or '').strip()
+        content = (request.form.get('content') or '').strip()
+        if not title or not content:
+            flash('Blog title and content are required.', 'error')
+            return render_template('admin/edit_blog.html', blog=blog)
+        blog.title = title
+        blog.content = content
         blog.excerpt = request.form.get('excerpt')
         blog.category = request.form.get('category')
         blog.tags = request.form.get('tags')
@@ -999,7 +1063,7 @@ def edit_blog(blog_id):
     
     return render_template('admin/edit_blog.html', blog=blog)
 
-@admin_bp.route('/blogs/delete/<int:blog_id>')
+@admin_bp.route('/blogs/delete/<int:blog_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_blog(blog_id):
@@ -1031,7 +1095,7 @@ def rsvps():
     return render_template('admin/rsvps.html', rsvps=rsvps, events=events, 
                          current_event_id=event_id, current_status=status_filter)
 
-@admin_bp.route('/rsvps/approve/<int:rsvp_id>')
+@admin_bp.route('/rsvps/approve/<int:rsvp_id>', methods=['POST'])
 @login_required
 @admin_required
 def approve_rsvp(rsvp_id):
@@ -1049,7 +1113,7 @@ def approve_rsvp(rsvp_id):
     flash(f'RSVP for {rsvp.full_name} has been approved. Acceptance code: {rsvp.acceptance_code}', 'success')
     return redirect(url_for('admin.rsvps'))
 
-@admin_bp.route('/rsvps/reject/<int:rsvp_id>')
+@admin_bp.route('/rsvps/reject/<int:rsvp_id>', methods=['POST'])
 @login_required
 @admin_required
 def reject_rsvp(rsvp_id):
@@ -1066,7 +1130,7 @@ def reject_rsvp(rsvp_id):
     flash(f'RSVP for {rsvp.full_name} has been rejected.', 'success')
     return redirect(url_for('admin.rsvps'))
 
-@admin_bp.route('/rsvps/disapprove/<int:rsvp_id>')
+@admin_bp.route('/rsvps/disapprove/<int:rsvp_id>', methods=['POST'])
 @login_required
 @admin_required
 def disapprove_rsvp(rsvp_id):
@@ -1247,11 +1311,15 @@ def technologies():
 @admin_required
 def add_technology():
     if request.method == 'POST':
-        name = request.form.get('name')
-        category = request.form.get('category')
+        name = (request.form.get('name') or '').strip()
+        category = (request.form.get('category') or '').strip()
         description = request.form.get('description')
         icon = request.form.get('icon')
         is_active = 'is_active' in request.form
+
+        if not name or not category:
+            flash('Technology name and category are required.', 'error')
+            return render_template('admin/add_technology.html')
         
         # Check if technology already exists
         existing = Technology.query.filter_by(name=name).first()
@@ -1282,8 +1350,13 @@ def edit_technology(tech_id):
     technology = Technology.query.get_or_404(tech_id)
     
     if request.method == 'POST':
-        technology.name = request.form.get('name')
-        technology.category = request.form.get('category')
+        name = (request.form.get('name') or '').strip()
+        category = (request.form.get('category') or '').strip()
+        if not name or not category:
+            flash('Technology name and category are required.', 'error')
+            return render_template('admin/edit_technology.html', technology=technology)
+        technology.name = name
+        technology.category = category
         technology.description = request.form.get('description')
         technology.icon = request.form.get('icon')
         technology.is_active = 'is_active' in request.form
@@ -1295,7 +1368,7 @@ def edit_technology(tech_id):
     
     return render_template('admin/edit_technology.html', technology=technology)
 
-@admin_bp.route('/technologies/delete/<int:tech_id>')
+@admin_bp.route('/technologies/delete/<int:tech_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_technology(tech_id):
@@ -1306,7 +1379,7 @@ def delete_technology(tech_id):
     flash('Technology deleted successfully.', 'success')
     return redirect(url_for('admin.technologies'))
 
-@admin_bp.route('/technologies/toggle-status/<int:tech_id>')
+@admin_bp.route('/technologies/toggle-status/<int:tech_id>', methods=['POST'])
 @login_required
 @admin_required
 def toggle_technology_status(tech_id):
@@ -2119,13 +2192,13 @@ def trophies():
 def add_trophy():
     """Add a new trophy"""
     if request.method == 'POST':
-        name = request.form.get('name')
+        name = (request.form.get('name') or '').strip()
         description = request.form.get('description')
         points_required = request.form.get('points_required', type=int)
         icon = request.form.get('icon')
         display_order = request.form.get('display_order', type=int, default=0)
         
-        if not name or not points_required:
+        if not name or points_required is None or points_required <= 0:
             flash('Trophy name and points required are mandatory.', 'error')
             return render_template('admin/add_trophy.html')
         
@@ -2160,9 +2233,14 @@ def edit_trophy(trophy_id):
     trophy = Trophy.query.get_or_404(trophy_id)
     
     if request.method == 'POST':
-        trophy.name = request.form.get('name')
+        name = (request.form.get('name') or '').strip()
+        points_required = request.form.get('points_required', type=int)
+        if not name or points_required is None or points_required <= 0:
+            flash('Trophy name and a valid points requirement are required.', 'error')
+            return render_template('admin/edit_trophy.html', trophy=trophy)
+        trophy.name = name
         trophy.description = request.form.get('description')
-        trophy.points_required = request.form.get('points_required', type=int)
+        trophy.points_required = points_required
         trophy.icon = request.form.get('icon')
         trophy.display_order = request.form.get('display_order', type=int, default=0)
         trophy.is_active = 'is_active' in request.form
@@ -2175,7 +2253,7 @@ def edit_trophy(trophy_id):
     return render_template('admin/edit_trophy.html', trophy=trophy)
 
 
-@admin_bp.route('/rewards/trophies/delete/<int:trophy_id>')
+@admin_bp.route('/rewards/trophies/delete/<int:trophy_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_trophy(trophy_id):
@@ -2276,6 +2354,8 @@ def add_payment(member_id):
     # Get default settings
     default_fee = float(SystemSettings.get_setting('membership_fee', '50.00'))
     default_months = int(SystemSettings.get_setting('membership_duration_months', '12'))
+    today = datetime.utcnow().date()
+    suggested_end = today + timedelta(days=default_months * 30)
     
     if request.method == 'POST':
         amount = request.form.get('amount', type=float)
@@ -2285,17 +2365,29 @@ def add_payment(member_id):
         payment_method = request.form.get('payment_method', 'cash')
         notes = request.form.get('notes', '').strip()
         
-        if not amount or not payment_date_str or not start_date_str or not end_date_str:
+        if amount is None or not payment_date_str or not start_date_str or not end_date_str:
             flash('All date fields and amount are required.', 'error')
-            return render_template('admin/add_payment.html', member=member, default_fee=default_fee)
-        
-        payment_date = datetime.strptime(payment_date_str, '%Y-%m-%d').date()
-        start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
-        end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+            return render_template('admin/add_payment.html', member=member, default_fee=default_fee,
+                                   today=today, suggested_end=suggested_end)
+
+        try:
+            payment_date = datetime.strptime(payment_date_str, '%Y-%m-%d').date()
+            start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+            end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+        except (TypeError, ValueError):
+            flash('Please provide valid payment dates.', 'error')
+            return render_template('admin/add_payment.html', member=member, default_fee=default_fee,
+                                   today=today, suggested_end=suggested_end)
+
+        if amount <= 0:
+            flash('Payment amount must be greater than zero.', 'error')
+            return render_template('admin/add_payment.html', member=member, default_fee=default_fee,
+                                   today=today, suggested_end=suggested_end)
         
         if end_date <= start_date:
             flash('End date must be after start date.', 'error')
-            return render_template('admin/add_payment.html', member=member, default_fee=default_fee)
+            return render_template('admin/add_payment.html', member=member, default_fee=default_fee,
+                                   today=today, suggested_end=suggested_end)
         
         # Get current financial period
         current_period = FinancialPeriod.query.filter_by(status='open').first()
@@ -2338,10 +2430,6 @@ def add_payment(member_id):
         flash(f'Payment recorded successfully for {member.full_name}!', 'success')
         return redirect(url_for('admin.member_detail', member_id=member.id))
     
-    # Calculate suggested end date
-    today = datetime.utcnow().date()
-    suggested_end = today + timedelta(days=default_months * 30)
-    
     return render_template('admin/add_payment.html',
                          member=member,
                          default_fee=default_fee,
@@ -2355,14 +2443,44 @@ def add_payment(member_id):
 def edit_payment(payment_id):
     """Edit an existing payment record"""
     payment = MembershipPayment.query.get_or_404(payment_id)
+    linked_transactions = FinancialTransaction.query.filter_by(
+        reference_type='payment', reference_id=payment.id
+    ).all()
+    if request.method == 'POST' and any(tx.financial_period.status == 'closed' for tx in linked_transactions):
+        flash('Payments linked to a closed financial period cannot be edited.', 'error')
+        return redirect(url_for('admin.payments'))
     
     if request.method == 'POST':
-        payment.amount = request.form.get('amount', type=float)
-        payment.payment_date = datetime.strptime(request.form.get('payment_date'), '%Y-%m-%d').date()
-        payment.start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
-        payment.end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
+        amount = request.form.get('amount', type=float)
+        payment_date_value = request.form.get('payment_date')
+        start_date_value = request.form.get('start_date')
+        end_date_value = request.form.get('end_date')
+        try:
+            payment_date = datetime.strptime(payment_date_value, '%Y-%m-%d').date()
+            start_date = datetime.strptime(start_date_value, '%Y-%m-%d').date()
+            end_date = datetime.strptime(end_date_value, '%Y-%m-%d').date()
+        except (TypeError, ValueError):
+            flash('Please provide valid payment dates.', 'error')
+            return render_template('admin/edit_payment.html', payment=payment)
+        if amount is None or amount <= 0:
+            flash('Payment amount must be greater than zero.', 'error')
+            return render_template('admin/edit_payment.html', payment=payment)
+        if end_date <= start_date:
+            flash('End date must be after start date.', 'error')
+            return render_template('admin/edit_payment.html', payment=payment)
+
+        payment.amount = amount
+        payment.payment_date = payment_date
+        payment.start_date = start_date
+        payment.end_date = end_date
         payment.payment_method = request.form.get('payment_method', 'cash')
         payment.notes = request.form.get('notes', '').strip()
+
+        for transaction in linked_transactions:
+            transaction.amount = payment.amount
+            transaction.transaction_date = payment.payment_date
+            transaction.description = f"Membership fee payment from {payment.member.full_name}"
+            transaction.notes = f"Payment method: {payment.payment_method or 'Not specified'}"
         
         db.session.commit()
         
@@ -2372,13 +2490,23 @@ def edit_payment(payment_id):
     return render_template('admin/edit_payment.html', payment=payment)
 
 
-@admin_bp.route('/payments/delete/<int:payment_id>')
+@admin_bp.route('/payments/delete/<int:payment_id>', methods=['POST'])
 @login_required
 @admin_required
 def delete_payment(payment_id):
     """Delete a payment record"""
     payment = MembershipPayment.query.get_or_404(payment_id)
     member_name = payment.member.full_name
+
+    linked_transactions = FinancialTransaction.query.filter_by(
+        reference_type='payment', reference_id=payment.id
+    ).all()
+    if any(tx.financial_period.status == 'closed' for tx in linked_transactions):
+        flash('Payments linked to a closed financial period cannot be deleted.', 'error')
+        return redirect(url_for('admin.payments'))
+
+    for transaction in linked_transactions:
+        db.session.delete(transaction)
     
     db.session.delete(payment)
     db.session.commit()
@@ -2482,9 +2610,20 @@ def settings():
     """System settings page"""
     if request.method == 'POST':
         # Update membership fee
-        membership_fee = request.form.get('membership_fee')
-        membership_duration = request.form.get('membership_duration_months')
-        default_event_points = request.form.get('default_event_points')
+        membership_fee = (request.form.get('membership_fee') or '').strip()
+        membership_duration = (request.form.get('membership_duration_months') or '').strip()
+        default_event_points = (request.form.get('default_event_points') or '').strip()
+
+        try:
+            if membership_fee and float(membership_fee) <= 0:
+                raise ValueError
+            if membership_duration and int(membership_duration) <= 0:
+                raise ValueError
+            if default_event_points and int(default_event_points) < 0:
+                raise ValueError
+        except ValueError:
+            flash('Enter a positive fee and duration, and a non-negative event points value.', 'error')
+            return redirect(url_for('admin.settings'))
         
         if membership_fee:
             SystemSettings.set_setting('membership_fee', membership_fee, 
@@ -2852,6 +2991,10 @@ def add_transaction(period_id):
     if period.status == 'closed':
         flash('Cannot add transactions to a closed period.', 'error')
         return redirect(url_for('admin.financial_period_detail', period_id=period_id))
+
+    categories = FinancialCategory.query.filter_by(is_active=True).order_by(
+        FinancialCategory.type.asc(), FinancialCategory.name.asc()
+    ).all()
     
     if request.method == 'POST':
         transaction_type = request.form.get('transaction_type')
@@ -2898,11 +3041,7 @@ def add_transaction(period_id):
         flash(f'Transaction "{description}" added successfully!', 'success')
         return redirect(url_for('admin.financial_period_detail', period_id=period_id))
     
-    # Get categories filtered by transaction type (will be filtered by JavaScript)
-    categories = FinancialCategory.query.filter_by(is_active=True).order_by(
-        FinancialCategory.type.asc(), FinancialCategory.name.asc()
-    ).all()
-    
+    # Categories are also needed when validation fails on POST.
     return render_template('admin/add_transaction.html', period=period, categories=categories)
 
 
@@ -2916,6 +3055,10 @@ def edit_transaction(transaction_id):
     if transaction.financial_period.status == 'closed':
         flash('Cannot edit transactions in a closed period.', 'error')
         return redirect(url_for('admin.financial_period_detail', period_id=transaction.financial_period_id))
+
+    categories = FinancialCategory.query.filter_by(is_active=True).order_by(
+        FinancialCategory.type.asc(), FinancialCategory.name.asc()
+    ).all()
     
     if request.method == 'POST':
         transaction_type = request.form.get('transaction_type')
@@ -2957,11 +3100,6 @@ def edit_transaction(transaction_id):
         flash(f'Transaction "{description}" updated successfully!', 'success')
         return redirect(url_for('admin.financial_period_detail', period_id=transaction.financial_period_id))
     
-    # Get categories filtered by transaction type
-    categories = FinancialCategory.query.filter_by(is_active=True).order_by(
-        FinancialCategory.type.asc(), FinancialCategory.name.asc()
-    ).all()
-    
     return render_template('admin/edit_transaction.html', transaction=transaction, categories=categories)
 
 
@@ -2975,6 +3113,12 @@ def delete_transaction(transaction_id):
     if transaction.financial_period.status == 'closed':
         flash('Cannot delete transactions in a closed period.', 'error')
         return redirect(url_for('admin.financial_period_detail', period_id=transaction.financial_period_id))
+
+    if transaction.reference_type == 'payment' and transaction.reference_id:
+        payment = db.session.get(MembershipPayment, transaction.reference_id)
+        if payment:
+            flash('Delete this linked transaction from the membership payments page.', 'error')
+            return redirect(url_for('admin.payments'))
     
     description = transaction.description
     period_id = transaction.financial_period_id
@@ -3008,7 +3152,7 @@ def add_financial_category():
         category_type = request.form.get('type')
         description = request.form.get('description', '').strip()
         
-        if not name or not category_type:
+        if not name or category_type not in ['revenue', 'expense']:
             flash('Name and type are required.', 'error')
             return render_template('admin/add_financial_category.html')
         
@@ -3409,31 +3553,54 @@ def competitions_monthly():
 @admin_required
 def competitions_add():
     if request.method == 'POST':
-        starts_at = datetime.strptime(request.form.get('starts_at'), '%Y-%m-%dT%H:%M') if request.form.get('starts_at') else None
-        ends_at = datetime.strptime(request.form.get('ends_at'), '%Y-%m-%dT%H:%M') if request.form.get('ends_at') else None
-        if not starts_at or not ends_at or ends_at <= starts_at:
+        title = (request.form.get('title') or '').strip()
+        description = (request.form.get('description') or '').strip()
+        category = (request.form.get('category') or '').strip()
+        frequency = (request.form.get('frequency') or '').strip()
+        submission_type = (request.form.get('submission_type') or '').strip()
+        try:
+            starts_at = datetime.strptime(request.form.get('starts_at'), '%Y-%m-%dT%H:%M')
+            ends_at = datetime.strptime(request.form.get('ends_at'), '%Y-%m-%dT%H:%M')
+            assessment_value = request.form.get('assessment_date')
+            assessment_date = datetime.strptime(assessment_value, '%Y-%m-%dT%H:%M') if assessment_value else None
+        except (TypeError, ValueError):
+            flash('Please provide valid competition dates and times.', 'error')
+            return redirect(url_for('admin.competitions_add'))
+
+        level = request.form.get('level', type=int) or 1
+        submission_max_mb = request.form.get('submission_max_mb', type=int) or 10
+        if not title or not description or not category or not frequency or not submission_type:
+            flash('Title, description, category, frequency, and submission type are required.', 'error')
+            return redirect(url_for('admin.competitions_add'))
+        if frequency not in ['weekly', 'monthly'] or submission_type not in ['video', 'github', 'report', 'link']:
+            flash('Choose a valid competition frequency and submission type.', 'error')
+            return redirect(url_for('admin.competitions_add'))
+        if level not in [1, 2, 3] or submission_max_mb < 1:
+            flash('Competition level and maximum file size must be valid positive values.', 'error')
+            return redirect(url_for('admin.competitions_add'))
+        if ends_at <= starts_at:
             flash('End time must be after start time.', 'error')
             return redirect(url_for('admin.competitions_add'))
 
         competition = Competition(
-            title=request.form.get('title'),
-            description=request.form.get('description'),
-            category=request.form.get('category'),
-            frequency=request.form.get('frequency'),
-            level=int(request.form.get('level') or 1),
+            title=title,
+            description=description,
+            category=category,
+            frequency=frequency,
+            level=level,
             status=request.form.get('status', 'draft'),
             eligibility_rule=request.form.get('eligibility_rule', 'default'),
             eligibility_years=request.form.get('eligibility_years'),
             requires_paid_membership=bool(request.form.get('requires_paid_membership')),
             submission_type=request.form.get('submission_type'),
-            submission_max_mb=int(request.form.get('submission_max_mb') or 10),
+            submission_max_mb=submission_max_mb,
             starts_at=starts_at,
             ends_at=ends_at,
             assessment_mode=request.form.get('assessment_mode', 'online'),
             assessment_instructions=request.form.get('assessment_instructions'),
             assessment_link=request.form.get('assessment_link'),
             assessment_location=request.form.get('assessment_location'),
-            assessment_date=datetime.strptime(request.form.get('assessment_date'), '%Y-%m-%dT%H:%M') if request.form.get('assessment_date') else None,
+            assessment_date=assessment_date,
             created_by=current_user.id,
         )
         db.session.add(competition)
@@ -3464,32 +3631,50 @@ def competitions_edit(competition_id):
             competition.assessment_instructions = request.form.get('assessment_instructions')
             competition.assessment_link = request.form.get('assessment_link')
             competition.assessment_location = request.form.get('assessment_location')
-            competition.assessment_date = datetime.strptime(request.form.get('assessment_date'), '%Y-%m-%dT%H:%M') if request.form.get('assessment_date') else competition.assessment_date
+            assessment_value = request.form.get('assessment_date')
+            try:
+                assessment_date = datetime.strptime(assessment_value, '%Y-%m-%dT%H:%M') if assessment_value else competition.assessment_date
+            except (TypeError, ValueError):
+                flash('Please provide a valid assessment date and time.', 'error')
+                return redirect(url_for('admin.competitions_edit', competition_id=competition.id))
+            competition.assessment_date = assessment_date
             flash('Competition is active. Only status and assessment details were updated.', 'warning')
         else:
-            starts_at = datetime.strptime(request.form.get('starts_at'), '%Y-%m-%dT%H:%M') if request.form.get('starts_at') else competition.starts_at
-            ends_at = datetime.strptime(request.form.get('ends_at'), '%Y-%m-%dT%H:%M') if request.form.get('ends_at') else competition.ends_at
+            try:
+                starts_value = request.form.get('starts_at')
+                ends_value = request.form.get('ends_at')
+                assessment_value = request.form.get('assessment_date')
+                starts_at = datetime.strptime(starts_value, '%Y-%m-%dT%H:%M') if starts_value else competition.starts_at
+                ends_at = datetime.strptime(ends_value, '%Y-%m-%dT%H:%M') if ends_value else competition.ends_at
+                assessment_date = datetime.strptime(assessment_value, '%Y-%m-%dT%H:%M') if assessment_value else competition.assessment_date
+            except (TypeError, ValueError):
+                flash('Please provide valid competition dates and times.', 'error')
+                return redirect(url_for('admin.competitions_edit', competition_id=competition.id))
             if ends_at <= starts_at:
                 flash('End time must be after start time.', 'error')
                 return redirect(url_for('admin.competitions_edit', competition_id=competition.id))
-            competition.title = request.form.get('title')
+            title = (request.form.get('title') or '').strip()
+            if not title:
+                flash('Competition title is required.', 'error')
+                return redirect(url_for('admin.competitions_edit', competition_id=competition.id))
+            competition.title = title
             competition.description = request.form.get('description')
             competition.category = request.form.get('category')
             competition.frequency = request.form.get('frequency')
-            competition.level = int(request.form.get('level') or competition.level)
+            competition.level = request.form.get('level', type=int) or competition.level
             competition.status = request.form.get('status', competition.status)
             competition.eligibility_rule = request.form.get('eligibility_rule', competition.eligibility_rule)
             competition.eligibility_years = request.form.get('eligibility_years')
             competition.requires_paid_membership = bool(request.form.get('requires_paid_membership'))
             competition.submission_type = request.form.get('submission_type')
-            competition.submission_max_mb = int(request.form.get('submission_max_mb') or competition.submission_max_mb)
+            competition.submission_max_mb = request.form.get('submission_max_mb', type=int) or competition.submission_max_mb
             competition.starts_at = starts_at
             competition.ends_at = ends_at
             competition.assessment_mode = request.form.get('assessment_mode', competition.assessment_mode)
             competition.assessment_instructions = request.form.get('assessment_instructions')
             competition.assessment_link = request.form.get('assessment_link')
             competition.assessment_location = request.form.get('assessment_location')
-            competition.assessment_date = datetime.strptime(request.form.get('assessment_date'), '%Y-%m-%dT%H:%M') if request.form.get('assessment_date') else competition.assessment_date
+            competition.assessment_date = assessment_date
         db.session.commit()
         flash('Competition updated.', 'success')
         return redirect(url_for('admin.competitions_view', competition_id=competition.id))
@@ -3811,10 +3996,28 @@ def competitions_team_submission_score(competition_id, submission_id):
 
     criteria = competition.criteria.order_by(CompetitionCriteria.id.asc()).all()
     if request.method == 'POST':
-        for c in criteria:
-            value = float(request.form.get(f'criteria_{c.id}') or 0)
-            if value > c.max_points:
-                value = c.max_points
+        parsed_scores = []
+        try:
+            for criterion in criteria:
+                value = float(request.form.get(f'criteria_{criterion.id}') or 0)
+                if not math.isfinite(value) or value < 0:
+                    raise ValueError
+                parsed_scores.append((criterion, min(value, criterion.max_points or 0)))
+        except (TypeError, ValueError):
+            flash('Scores must be valid non-negative numbers.', 'error')
+            return redirect(url_for('admin.competitions_team_submission_score', competition_id=competition.id, submission_id=submission.id))
+
+        bonus_value = None
+        if judge.is_chair and request.form.get('bonus_points') not in (None, ''):
+            try:
+                bonus_value = float(request.form.get('bonus_points'))
+                if not math.isfinite(bonus_value) or bonus_value < 0:
+                    raise ValueError
+            except (TypeError, ValueError):
+                flash('Bonus points must be a valid non-negative number.', 'error')
+                return redirect(url_for('admin.competitions_team_submission_score', competition_id=competition.id, submission_id=submission.id))
+
+        for c, value in parsed_scores:
             score_row = CompetitionTeamScore.query.filter_by(
                 submission_id=submission.id,
                 judge_id=current_user.id,
@@ -3830,10 +4033,8 @@ def competitions_team_submission_score(competition_id, submission_id):
             score_row.score = value
             score_row.comment = request.form.get(f'comment_{c.id}')
 
-        if judge.is_chair:
-            bonus = request.form.get('bonus_points', type=float)
-            if bonus is not None:
-                submission.bonus_points = float(bonus)
+        if bonus_value is not None:
+            submission.bonus_points = bonus_value
 
         db.session.commit()
         _calculate_team_submission_scores(submission)
@@ -4074,10 +4275,18 @@ def competitions_score(competition_id, submission_id):
 
     criteria = competition.criteria.order_by(CompetitionCriteria.id.asc()).all()
     if request.method == 'POST':
-        for c in criteria:
-            value = float(request.form.get(f'criteria_{c.id}') or 0)
-            if value > c.max_points:
-                value = c.max_points
+        parsed_scores = []
+        try:
+            for criterion in criteria:
+                value = float(request.form.get(f'criteria_{criterion.id}') or 0)
+                if not math.isfinite(value) or value < 0:
+                    raise ValueError
+                parsed_scores.append((criterion, min(value, criterion.max_points or 0)))
+        except (TypeError, ValueError):
+            flash('Scores must be valid non-negative numbers.', 'error')
+            return redirect(url_for('admin.competitions_score', competition_id=competition.id, submission_id=submission.id))
+
+        for c, value in parsed_scores:
             score_row = CompetitionScore.query.filter_by(
                 submission_id=submission.id,
                 judge_id=current_user.id,
@@ -4614,8 +4823,15 @@ def sessions_session_add(week_id):
         try:
             session_date_val = datetime.strptime(session_date, '%Y-%m-%d').date()
             start_time_val = datetime.strptime(start_time, '%H:%M').time()
+            teaching_minutes_val = int(teaching_minutes)
+            questions_minutes_val = int(questions_minutes)
+            instructor_user_id_val = int(instructor_user_id)
         except ValueError:
-            flash('Invalid date/time format.', 'error')
+            flash('Invalid date, time, duration, or instructor value.', 'error')
+            return redirect(url_for('admin.sessions_session_add', week_id=week.id))
+
+        if teaching_minutes_val < 1 or questions_minutes_val < 0 or not User.query.get(instructor_user_id_val):
+            flash('Choose a valid instructor and positive session duration.', 'error')
             return redirect(url_for('admin.sessions_session_add', week_id=week.id))
 
         day_of_week = session_date_val.weekday()
@@ -4629,9 +4845,9 @@ def sessions_session_add(week_id):
             mode=mode,
             meeting_link=meeting_link,
             location=location,
-            teaching_minutes=int(teaching_minutes),
-            questions_minutes=int(questions_minutes),
-            instructor_user_id=int(instructor_user_id),
+            teaching_minutes=teaching_minutes_val,
+            questions_minutes=questions_minutes_val,
+            instructor_user_id=instructor_user_id_val,
             status=status,
             created_by=current_user.id,
         )
@@ -4676,8 +4892,15 @@ def sessions_session_edit(session_id):
         try:
             session_date_val = datetime.strptime(session_date, '%Y-%m-%d').date()
             start_time_val = datetime.strptime(start_time, '%H:%M').time()
+            teaching_minutes_val = int(teaching_minutes)
+            questions_minutes_val = int(questions_minutes)
+            instructor_user_id_val = int(instructor_user_id)
         except ValueError:
-            flash('Invalid date/time format.', 'error')
+            flash('Invalid date, time, duration, or instructor value.', 'error')
+            return redirect(url_for('admin.sessions_session_edit', session_id=session.id))
+
+        if teaching_minutes_val < 1 or questions_minutes_val < 0 or not User.query.get(instructor_user_id_val):
+            flash('Choose a valid instructor and positive session duration.', 'error')
             return redirect(url_for('admin.sessions_session_edit', session_id=session.id))
 
         session.session_date = session_date_val
@@ -4688,9 +4911,9 @@ def sessions_session_edit(session_id):
         session.mode = mode
         session.meeting_link = meeting_link
         session.location = location
-        session.teaching_minutes = int(teaching_minutes)
-        session.questions_minutes = int(questions_minutes)
-        session.instructor_user_id = int(instructor_user_id)
+        session.teaching_minutes = teaching_minutes_val
+        session.questions_minutes = questions_minutes_val
+        session.instructor_user_id = instructor_user_id_val
         session.status = status
         db.session.commit()
         flash('Session updated.', 'success')
@@ -4735,7 +4958,13 @@ def sessions_report_approve(report_id):
     if not winner_user_id:
         flash('Select a winner to award points.', 'error')
         return redirect(url_for('admin.sessions_reports'))
-    winner = User.query.get(int(winner_user_id))
+    try:
+        winner_id = int(winner_user_id)
+    except (TypeError, ValueError):
+        flash('Select a valid winner.', 'error')
+        return redirect(url_for('admin.sessions_reports'))
+
+    winner = User.query.get(winner_id)
     if not winner or not winner.member:
         flash('Selected user does not have a member profile.', 'error')
         return redirect(url_for('admin.sessions_reports'))

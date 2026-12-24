@@ -196,12 +196,18 @@
                             <p class="admin-activity-meta">{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
                         </div>
                         <div class="btn-group">
-                            <a href="{{ url_for('admin.approve_user', user_id=user.id) }}" class="admin-btn admin-btn-sm admin-btn-success">
-                                <i class="fas fa-check"></i>
-                            </a>
-                            <a href="{{ url_for('admin.reject_user', user_id=user.id) }}" class="admin-btn admin-btn-sm admin-btn-danger">
-                                <i class="fas fa-times"></i>
-                            </a>
+                            <form method="POST" action="{{ url_for('admin.approve_user', user_id=user.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="admin-btn admin-btn-sm admin-btn-success">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin.reject_user', user_id=user.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </form>
                         </div>
                     </div>
                     {% endfor %}

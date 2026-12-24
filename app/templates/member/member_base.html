@@ -136,7 +136,12 @@
                             <li><a class="dropdown-item" href="{{ url_for('member.notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('main.index') }}"><i class="fas fa-globe"></i> View Site</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            <li>
+                                <form method="POST" action="{{ url_for('auth.logout') }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="dropdown-item border-0 bg-transparent w-100 text-start"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                                </form>
+                            </li>
                         </ul>
                     </div>
                 </div>
