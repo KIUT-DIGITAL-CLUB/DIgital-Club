@@ -1863,6 +1863,16 @@ body.auth-public-page .login-panel .form-group { margin-bottom: 22px; }
 body.auth-public-page .login-panel .form-label { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; color: #183322; font-size: .98rem; font-weight: 650; }
 body.auth-public-page .login-panel .form-label i { color: #16a65a; font-size: 1.05rem; }
 body.auth-public-page .login-panel .form-control { min-height: 54px; padding: 12px 15px; font-size: 1rem; }
+body.auth-public-page .login-panel .password-field,
+body.auth-public-page .register-panel .password-field { position: relative; }
+body.auth-public-page .login-panel .password-field .form-control,
+body.auth-public-page .register-panel .password-field .form-control { padding-right: 48px; }
+body.auth-public-page .login-panel .password-toggle,
+body.auth-public-page .register-panel .password-toggle { position: absolute; top: 50%; right: 8px; display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #607b6b; cursor: pointer; transform: translateY(-50%); }
+body.auth-public-page .login-panel .password-toggle:hover,
+body.auth-public-page .login-panel .password-toggle:focus-visible,
+body.auth-public-page .register-panel .password-toggle:hover,
+body.auth-public-page .register-panel .password-toggle:focus-visible { background: rgba(22, 141, 77, .08); color: #168d4d; }
 body.auth-public-page .login-password-group { margin-bottom: 8px !important; }
 body.auth-public-page .login-forgot-row { display: flex; justify-content: flex-end; margin: 4px 0 18px; }
 body.auth-public-page .login-forgot-row a { color: #168d4d; font-size: .88rem; font-weight: 600; text-decoration: none; }
