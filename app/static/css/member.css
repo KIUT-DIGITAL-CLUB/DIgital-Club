@@ -306,6 +306,24 @@
     padding: 11px 14px;
 }
 
+.member-logout-form {
+    margin: 4px 0 0;
+}
+
+.member-logout-btn {
+    width: 100%;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.member-logout-btn:hover {
+    background: var(--md-red-soft);
+    color: var(--md-red);
+    border-color: transparent;
+}
+
 .member-layout .admin-sidebar.collapsed .member-brand-text,
 .member-layout .admin-sidebar.collapsed .member-nav-label,
 .member-layout .admin-sidebar.collapsed .member-nav-badge {

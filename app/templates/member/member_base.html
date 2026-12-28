@@ -53,9 +53,7 @@
                 <i class="fas fa-ranking-star"></i>
                 <span class="member-nav-label">Rankings</span>
             </a>
-        </nav>
 
-        <div class="member-side-card member-side-bottom">
             {% set profile_endpoints = [
                 'member.profile',
                 'member.edit_profile',
@@ -74,6 +72,16 @@
                 <i class="fas fa-gear"></i>
                 <span class="member-nav-label">Settings</span>
             </a>
+        </nav>
+
+        <div class="member-side-card member-side-bottom">
+            <form method="POST" action="{{ url_for('auth.logout') }}" class="member-logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="member-nav-item member-logout-btn" title="Logout" aria-label="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="member-nav-label">Logout</span>
+                </button>
+            </form>
         </div>
     </aside>
 
