@@ -591,6 +591,27 @@
     }
 }
 
+/* Small tablets: free space in the top bar when the sidebar is wide */
+@media (max-width: 900px) and (min-width: 769px) {
+    .member-topbar {
+        padding: 14px 20px 10px;
+    }
+
+    .member-layout .member-content.admin-content {
+        padding: 10px 20px 36px;
+    }
+
+    .member-search,
+    .member-history-btn,
+    .member-topbar-divider {
+        display: none;
+    }
+}
+
+.member-sidebar-backdrop {
+    display: none;
+}
+
 @media (max-width: 768px) {
     .member-layout .admin-sidebar.member-sidebar {
         transform: translateX(-120%);
@@ -599,6 +620,27 @@
 
     .member-layout .admin-sidebar.member-sidebar.show {
         transform: translateX(0);
+    }
+
+    /* Drawer: keep cards together at the top and let them scroll on short screens */
+    .member-layout .admin-sidebar.member-sidebar .member-nav {
+        margin: 0;
+    }
+
+    .member-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.4);
+        z-index: 998;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+
+    .member-sidebar-backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
     }
 
     .member-layout .admin-main.member-main,

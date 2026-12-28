@@ -84,6 +84,7 @@
             </form>
         </div>
     </aside>
+    <div class="member-sidebar-backdrop" id="memberSidebarBackdrop"></div>
 
     <!-- Member Main Content -->
     <div class="admin-main member-main" id="memberMain">
@@ -170,6 +171,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const main = document.getElementById('memberMain');
     const toggle = document.getElementById('memberSidebarToggle');
     const headerToggle = document.getElementById('memberSidebarToggleHeader');
+    const backdrop = document.getElementById('memberSidebarBackdrop');
+    const toggleIcon = toggle ? toggle.querySelector('i') : null;
     const dropdownToggles = document.querySelectorAll('.admin-nav-dropdown-toggle');
 
     function isMobile() {
@@ -189,10 +192,36 @@ document.addEventListener('DOMContentLoaded', function() {
         main.classList.remove('sidebar-collapsed');
     }
 
+    function syncMobileDrawer() {
+        const open = isMobile() && sidebar.classList.contains('show');
+        if (backdrop) {
+            backdrop.classList.toggle('show', open);
+        }
+        if (toggleIcon) {
+            toggleIcon.classList.toggle('fa-xmark', open);
+            toggleIcon.classList.toggle('fa-table-columns', !open);
+        }
+    }
+
+    if (backdrop) {
+        backdrop.addEventListener('click', function() {
+            sidebar.classList.remove('show');
+            syncMobileDrawer();
+        });
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('show')) {
+            sidebar.classList.remove('show');
+            syncMobileDrawer();
+        }
+    });
+
     if (toggle) {
         toggle.addEventListener('click', function() {
             if (isMobile()) {
                 sidebar.classList.toggle('show');
+                syncMobileDrawer();
             } else {
                 const collapsed = !sidebar.classList.contains('collapsed');
                 applyDesktopState(collapsed);
@@ -205,6 +234,7 @@ document.addEventListener('DOMContentLoaded', function() {
         headerToggle.addEventListener('click', function() {
             if (isMobile()) {
                 sidebar.classList.toggle('show');
+                syncMobileDrawer();
             } else {
                 const collapsed = !sidebar.classList.contains('collapsed');
                 applyDesktopState(collapsed);
@@ -221,6 +251,7 @@ document.addEventListener('DOMContentLoaded', function() {
             sidebar.classList.remove('show');
             applyDesktopState(localStorage.getItem('memberSidebarCollapsed') === 'true');
         }
+        syncMobileDrawer();
     });
 
     function setDropdownHeight(menu, open) {
