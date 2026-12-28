@@ -335,8 +335,12 @@
     justify-content: center;
 }
 
-.member-layout .admin-sidebar.collapsed .member-collapse-btn {
+.member-layout .admin-sidebar.collapsed .member-brand {
     display: none;
+}
+
+.member-layout .admin-sidebar.collapsed .member-collapse-btn {
+    display: inline-flex;
 }
 
 .member-layout .admin-sidebar.collapsed .member-nav,
