@@ -94,11 +94,13 @@
                         <span class="admin-badge admin-badge-success">Active</span>
                     </td>
                     <td>
-                        <a href="{{ url_for('admin.toggle_newsletter_status', subscriber_id=subscriber.id) }}" 
-                           class="btn btn-sm btn-outline-warning"
-                           onclick="return confirm('Are you sure you want to deactivate this subscriber?')">
-                            <i class="fas fa-pause"></i> Deactivate
-                        </a>
+                        <form method="POST" action="{{ url_for('admin.toggle_newsletter_status', subscriber_id=subscriber.id) }}" class="d-inline"
+                              onsubmit="return confirm('Are you sure you want to deactivate this subscriber?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-warning">
+                                <i class="fas fa-pause"></i> Deactivate
+                            </button>
+                        </form>
                     </td>
                 </tr>
                 {% endfor %}
@@ -150,11 +152,13 @@
                         <span class="admin-badge admin-badge-secondary">Inactive</span>
                     </td>
                     <td>
-                        <a href="{{ url_for('admin.toggle_newsletter_status', subscriber_id=subscriber.id) }}" 
-                           class="btn btn-sm btn-outline-success"
-                           onclick="return confirm('Are you sure you want to activate this subscriber?')">
-                            <i class="fas fa-play"></i> Activate
-                        </a>
+                        <form method="POST" action="{{ url_for('admin.toggle_newsletter_status', subscriber_id=subscriber.id) }}" class="d-inline"
+                              onsubmit="return confirm('Are you sure you want to activate this subscriber?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-play"></i> Activate
+                            </button>
+                        </form>
                     </td>
                 </tr>
                 {% endfor %}

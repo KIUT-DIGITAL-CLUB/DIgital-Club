@@ -77,7 +77,10 @@ def enforce_profile_completion():
 @member_bp.route('/members/search')
 @login_required
 def members_search():
-    """Live search endpoint for approved members."""
+    """Live search endpoint for admins managing approved members."""
+    if current_user.role != 'admin':
+        abort(403)
+
     q = (request.args.get('q') or '').strip()
     limit = request.args.get('limit', default=10, type=int) or 10
     limit = max(1, min(limit, 30))
@@ -349,8 +352,11 @@ def add_project():
         return redirect(url_for('member.edit_profile'))
     
     if request.method == 'POST':
-        title = request.form.get('title')
-        description = request.form.get('description')
+        title = (request.form.get('title') or '').strip()
+        description = (request.form.get('description') or '').strip()
+        if not title or not description:
+            flash('Project title and description are required.', 'error')
+            return redirect(url_for('member.add_project'))
         github_link = request.form.get('github_link')
         demo_link = request.form.get('demo_link')
         technologies = request.form.get('technologies')
@@ -386,8 +392,14 @@ def edit_project(project_id):
     project = Project.query.filter_by(id=project_id, member_id=current_user.member.id).first_or_404()
     
     if request.method == 'POST':
-        project.title = request.form.get('title')
-        project.description = request.form.get('description')
+        title = (request.form.get('title') or '').strip()
+        description = (request.form.get('description') or '').strip()
+        if not title or not description:
+            flash('Project title and description are required.', 'error')
+            return redirect(url_for('member.edit_project', project_id=project.id))
+
+        project.title = title
+        project.description = description
         project.image = request.form.get('image')
         project.github_link = request.form.get('github_link')
         project.demo_link = request.form.get('demo_link')
@@ -401,7 +413,7 @@ def edit_project(project_id):
     
     return render_template('member/edit_project.html', project=project)
 
-@member_bp.route('/projects/delete/<int:project_id>')
+@member_bp.route('/projects/delete/<int:project_id>', methods=['POST'])
 @login_required
 def delete_project(project_id):
     if not current_user.member:
@@ -425,17 +437,10 @@ def digital_id():
         return redirect(url_for('member.profile'))
     
     member = current_user.member
-    
-    # Generate ID if it doesn't exist or needs regeneration
+
     if member.needs_id_regeneration():
-        try:
-            generate_digital_id(member)
-            db.session.commit()
-            flash('Digital ID generated successfully!', 'success')
-        except Exception as e:
-            flash(f'Error generating digital ID: {str(e)}', 'error')
-            return redirect(url_for('member.dashboard'))
-    
+        flash('Your digital ID is missing. Use Regenerate ID to create it.', 'warning')
+
     return render_template('member/digital_id.html', member=member)
 
 @member_bp.route('/download-id')
@@ -448,16 +453,11 @@ def download_id(side='front'):
         return redirect(url_for('member.edit_profile'))
     
     member = current_user.member
-    
-    # Generate ID if it doesn't exist
+
     if member.needs_id_regeneration():
-        try:
-            generate_digital_id(member)
-            db.session.commit()
-        except Exception as e:
-            flash(f'Error generating digital ID: {str(e)}', 'error')
-            return redirect(url_for('member.dashboard'))
-    
+        flash('Your digital ID is missing. Please regenerate it first.', 'error')
+        return redirect(url_for('member.digital_id'))
+
     # Determine which side to download
     if side == 'back':
         filename = member.digital_id_path.replace('_front.png', '_back.png')
@@ -483,7 +483,7 @@ def download_id(side='front'):
         mimetype='image/png'
     )
 
-@member_bp.route('/regenerate-id')
+@member_bp.route('/regenerate-id', methods=['POST'])
 @login_required
 def regenerate_id():
     """Manually regenerate member's digital ID card"""
@@ -858,7 +858,7 @@ def notifications():
     )
 
 
-@member_bp.route('/notifications/<int:notification_id>')
+@member_bp.route('/notifications/<int:notification_id>', methods=['POST'])
 @login_required
 def notification_detail(notification_id):
     member = current_user.member

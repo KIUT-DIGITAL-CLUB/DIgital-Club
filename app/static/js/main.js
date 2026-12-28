@@ -1,5 +1,38 @@
 // Digital Club - Main JavaScript
 
+(function () {
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+    if (csrfToken) {
+        document.addEventListener('submit', function (event) {
+            const form = event.target;
+            if (!form || form.tagName !== 'FORM') return;
+            const method = (form.getAttribute('method') || 'get').toUpperCase();
+            if (method !== 'POST') return;
+            if (!form.querySelector('input[name="csrf_token"]')) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'csrf_token';
+                input.value = csrfToken;
+                form.appendChild(input);
+            }
+        }, true);
+
+        const nativeFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+            const options = init ? Object.assign({}, init) : {};
+            const method = (options.method || 'GET').toUpperCase();
+            if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+                const headers = new Headers(options.headers || {});
+                headers.set('X-CSRFToken', csrfToken);
+                options.headers = headers;
+            }
+            return nativeFetch(input, options);
+        };
+    }
+})();
+
 document.addEventListener('DOMContentLoaded', function() {
     // Theme toggle
     const root = document.documentElement;

@@ -44,6 +44,19 @@ def _clean_roles(raw):
     return '\n'.join(lines) if lines else None
 
 
+def _parse_reorder_ids(payload):
+    values = payload.get('order') if isinstance(payload, dict) else None
+    if not isinstance(values, list):
+        return None
+    try:
+        ids = [int(value) for value in values]
+    except (TypeError, ValueError):
+        return None
+    if len(ids) != len(set(ids)):
+        return None
+    return ids
+
+
 @admin_bp.route('/elections/positions/add', methods=['POST'])
 @login_required
 @admin_required
@@ -99,9 +112,11 @@ def election_positions_edit(template_id):
 @admin_required
 def election_positions_reorder():
     order = request.get_json(silent=True) or {}
-    ids = order.get('order') or []
+    ids = _parse_reorder_ids(order)
+    if ids is None:
+        return {'ok': False, 'error': 'order must be a list of unique IDs'}, 400
     for idx, tid in enumerate(ids):
-        tpl = LeadershipPositionTemplate.query.get(int(tid))
+        tpl = LeadershipPositionTemplate.query.get(tid)
         if tpl:
             tpl.display_order = idx + 1
     db.session.commit()
@@ -151,16 +166,27 @@ def elections_add():
         if not title:
             flash('Election title is required.', 'error')
             return redirect(url_for('admin.elections_add'))
+        try:
+            election_dates = {
+                field: _parse_dt(request.form.get(field))
+                for field in (
+                    'application_starts_at', 'application_ends_at', 'screening_ends_at',
+                    'voting_starts_at', 'voting_ends_at'
+                )
+            }
+        except (TypeError, ValueError):
+            flash('Please provide valid election dates and times.', 'error')
+            return redirect(url_for('admin.elections_add'))
         election = Election(
             title=title,
             description=request.form.get('description'),
             term_label=(request.form.get('term_label') or '').strip() or None,
             status=request.form.get('status', 'draft'),
-            application_starts_at=_parse_dt(request.form.get('application_starts_at')),
-            application_ends_at=_parse_dt(request.form.get('application_ends_at')),
-            screening_ends_at=_parse_dt(request.form.get('screening_ends_at')),
-            voting_starts_at=_parse_dt(request.form.get('voting_starts_at')),
-            voting_ends_at=_parse_dt(request.form.get('voting_ends_at')),
+            application_starts_at=election_dates['application_starts_at'],
+            application_ends_at=election_dates['application_ends_at'],
+            screening_ends_at=election_dates['screening_ends_at'],
+            voting_starts_at=election_dates['voting_starts_at'],
+            voting_ends_at=election_dates['voting_ends_at'],
             requires_paid_membership=bool(request.form.get('requires_paid_membership')),
             allow_multiple_positions=bool(request.form.get('allow_multiple_positions')),
             show_live_results=bool(request.form.get('show_live_results')),
@@ -200,15 +226,30 @@ def elections_edit(election_id):
         LeadershipPositionTemplate.display_order.asc()
     ).all()
     if request.method == 'POST':
-        election.title = request.form.get('title')
+        title = (request.form.get('title') or '').strip()
+        if not title:
+            flash('Election title is required.', 'error')
+            return render_template('admin/elections/form.html', election=election, templates=templates)
+        try:
+            election_dates = {
+                field: _parse_dt(request.form.get(field))
+                for field in (
+                    'application_starts_at', 'application_ends_at', 'screening_ends_at',
+                    'voting_starts_at', 'voting_ends_at'
+                )
+            }
+        except (TypeError, ValueError):
+            flash('Please provide valid election dates and times.', 'error')
+            return render_template('admin/elections/form.html', election=election, templates=templates)
+        election.title = title
         election.description = request.form.get('description')
         election.term_label = (request.form.get('term_label') or '').strip() or None
         election.status = request.form.get('status', election.status)
-        election.application_starts_at = _parse_dt(request.form.get('application_starts_at'))
-        election.application_ends_at = _parse_dt(request.form.get('application_ends_at'))
-        election.screening_ends_at = _parse_dt(request.form.get('screening_ends_at'))
-        election.voting_starts_at = _parse_dt(request.form.get('voting_starts_at'))
-        election.voting_ends_at = _parse_dt(request.form.get('voting_ends_at'))
+        election.application_starts_at = election_dates['application_starts_at']
+        election.application_ends_at = election_dates['application_ends_at']
+        election.screening_ends_at = election_dates['screening_ends_at']
+        election.voting_starts_at = election_dates['voting_starts_at']
+        election.voting_ends_at = election_dates['voting_ends_at']
         election.requires_paid_membership = bool(request.form.get('requires_paid_membership'))
         election.allow_multiple_positions = bool(request.form.get('allow_multiple_positions'))
         election.show_live_results = bool(request.form.get('show_live_results'))
@@ -253,14 +294,27 @@ def elections_position_add(election_id):
     if election.status == 'finalized':
         flash('Cannot modify finalized election.', 'error')
         return redirect(url_for('admin.elections_view', election_id=election.id))
-    template_id = request.form.get('template_id')
+    template_id_raw = request.form.get('template_id')
+    template_id = request.form.get('template_id', type=int)
     title = (request.form.get('title') or '').strip()
     subtitle = (request.form.get('subtitle') or '').strip() or None
     description = request.form.get('description')
     roles = _clean_roles(request.form.get('roles'))
-    seats = int(request.form.get('seats_available') or 1)
+    seats_raw = request.form.get('seats_available')
+    seats = request.form.get('seats_available', type=int)
+    if seats_raw and seats is None:
+        flash('Seat count must be a valid number.', 'error')
+        return redirect(url_for('admin.elections_view', election_id=election.id))
+    if seats is None:
+        seats = 1
+    if template_id_raw and not template_id:
+        flash('Invalid position template.', 'error')
+        return redirect(url_for('admin.elections_view', election_id=election.id))
+    if seats < 1:
+        flash('At least one seat is required.', 'error')
+        return redirect(url_for('admin.elections_view', election_id=election.id))
     if template_id:
-        tpl = LeadershipPositionTemplate.query.get(int(template_id))
+        tpl = LeadershipPositionTemplate.query.get(template_id)
         if tpl:
             title = tpl.title
             subtitle = tpl.subtitle
@@ -279,7 +333,7 @@ def elections_position_add(election_id):
     ).scalar() or 0
     db.session.add(ElectionPosition(
         election_id=election.id,
-        template_id=int(template_id) if template_id else None,
+        template_id=template_id if template_id else None,
         title=title,
         subtitle=subtitle,
         description=description,
@@ -313,7 +367,17 @@ def elections_position_edit(election_id, position_id):
     position.subtitle = (request.form.get('subtitle') or '').strip() or None
     position.description = request.form.get('description')
     position.roles = _clean_roles(request.form.get('roles'))
-    position.seats_available = int(request.form.get('seats_available') or 1)
+    seats_raw = request.form.get('seats_available')
+    seats = request.form.get('seats_available', type=int)
+    if seats_raw and seats is None:
+        flash('Seat count must be a valid number.', 'error')
+        return redirect(url_for('admin.elections_view', election_id=election.id))
+    if seats is None:
+        seats = 1
+    if seats < 1:
+        flash('At least one seat is required.', 'error')
+        return redirect(url_for('admin.elections_view', election_id=election.id))
+    position.seats_available = seats
     db.session.commit()
     flash('Position updated.', 'success')
     return redirect(url_for('admin.elections_view', election_id=election.id))
@@ -325,9 +389,11 @@ def elections_position_edit(election_id, position_id):
 def elections_positions_reorder(election_id):
     election = Election.query.get_or_404(election_id)
     order = request.get_json(silent=True) or {}
-    ids = order.get('order') or []
+    ids = _parse_reorder_ids(order)
+    if ids is None:
+        return {'ok': False, 'error': 'order must be a list of unique IDs'}, 400
     for idx, pid in enumerate(ids):
-        pos = ElectionPosition.query.filter_by(id=int(pid), election_id=election.id).first()
+        pos = ElectionPosition.query.filter_by(id=pid, election_id=election.id).first()
         if pos:
             pos.display_order = idx
     db.session.commit()

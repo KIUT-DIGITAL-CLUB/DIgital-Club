@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block title %}Digital Club - KIUT{% endblock %}</title>
     <script>
         (function() {
@@ -168,10 +169,13 @@
                                     </a>
                                 {% endif %}
                                 <div class="dropdown-divider"></div>
-                                <a href="{{ url_for('auth.logout') }}" class="dropdown-item logout">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    <span>Logout</span>
-                                </a>
+                                <form method="POST" action="{{ url_for('auth.logout') }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="dropdown-item logout border-0 bg-transparent w-100 text-start">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        <span>Logout</span>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     {% else %}

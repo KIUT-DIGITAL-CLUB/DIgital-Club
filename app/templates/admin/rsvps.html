@@ -198,23 +198,28 @@
                         <td>
                             <div class="btn-group" role="group">
                                 {% if rsvp.status == 'pending' %}
-                                    <a href="{{ url_for('admin.approve_rsvp', rsvp_id=rsvp.id) }}" 
-                                       class="admin-btn admin-btn-sm admin-btn-success" 
-                                       onclick="return confirm('Approve this RSVP?')">
-                                        <i class="fas fa-check"></i>
-                                    </a>
-                                    <a href="{{ url_for('admin.reject_rsvp', rsvp_id=rsvp.id) }}" 
-                                       class="admin-btn admin-btn-sm admin-btn-danger" 
-                                       onclick="return confirm('Reject this RSVP?')">
-                                        <i class="fas fa-times"></i>
-                                    </a>
+                                    <form method="POST" action="{{ url_for('admin.approve_rsvp', rsvp_id=rsvp.id) }}" class="d-inline"
+                                          onsubmit="return confirm('Approve this RSVP?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-success">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin.reject_rsvp', rsvp_id=rsvp.id) }}" class="d-inline"
+                                          onsubmit="return confirm('Reject this RSVP?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
                                 {% elif rsvp.status in ['approved', 'rejected'] %}
-                                    <a href="{{ url_for('admin.disapprove_rsvp', rsvp_id=rsvp.id) }}" 
-                                       class="admin-btn admin-btn-sm admin-btn-warning" 
-                                       onclick="return confirm('Reset this RSVP to pending status?')"
-                                       title="Reset to Pending">
-                                        <i class="fas fa-undo"></i>
-                                    </a>
+                                    <form method="POST" action="{{ url_for('admin.disapprove_rsvp', rsvp_id=rsvp.id) }}" class="d-inline"
+                                          onsubmit="return confirm('Reset this RSVP to pending status?')" title="Reset to Pending">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-warning">
+                                            <i class="fas fa-undo"></i>
+                                        </button>
+                                    </form>
                                 {% endif %}
                                 <button type="button" class="admin-btn admin-btn-sm admin-btn-outline" 
                                         data-bs-toggle="modal" 
@@ -351,25 +356,28 @@
             </div>
             <div class="modal-footer">
                 {% if rsvp.status == 'pending' %}
-                    <a href="{{ url_for('admin.approve_rsvp', rsvp_id=rsvp.id) }}" 
-                       class="admin-btn admin-btn-success" 
-                       onclick="return confirm('Approve this RSVP?')">
-                        <i class="fas fa-check me-1"></i>
-                        Approve
-                    </a>
-                    <a href="{{ url_for('admin.reject_rsvp', rsvp_id=rsvp.id) }}" 
-                       class="admin-btn admin-btn-danger" 
-                       onclick="return confirm('Reject this RSVP?')">
-                        <i class="fas fa-times me-1"></i>
-                        Reject
-                    </a>
+                    <form method="POST" action="{{ url_for('admin.approve_rsvp', rsvp_id=rsvp.id) }}" class="d-inline"
+                          onsubmit="return confirm('Approve this RSVP?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="admin-btn admin-btn-success">
+                            <i class="fas fa-check me-1"></i> Approve
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.reject_rsvp', rsvp_id=rsvp.id) }}" class="d-inline"
+                          onsubmit="return confirm('Reject this RSVP?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="admin-btn admin-btn-danger">
+                            <i class="fas fa-times me-1"></i> Reject
+                        </button>
+                    </form>
                 {% elif rsvp.status in ['approved', 'rejected'] %}
-                    <a href="{{ url_for('admin.disapprove_rsvp', rsvp_id=rsvp.id) }}" 
-                       class="admin-btn admin-btn-warning" 
-                       onclick="return confirm('Reset this RSVP to pending status?')">
-                        <i class="fas fa-undo me-1"></i>
-                        Disapprove
-                    </a>
+                    <form method="POST" action="{{ url_for('admin.disapprove_rsvp', rsvp_id=rsvp.id) }}" class="d-inline"
+                          onsubmit="return confirm('Reset this RSVP to pending status?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="admin-btn admin-btn-warning">
+                            <i class="fas fa-undo me-1"></i> Disapprove
+                        </button>
+                    </form>
                 {% endif %}
                 <button type="button" class="admin-btn admin-btn-outline" data-bs-dismiss="modal">Close</button>
             </div>

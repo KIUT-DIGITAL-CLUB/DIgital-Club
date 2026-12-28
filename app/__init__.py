@@ -2,6 +2,7 @@ from flask import Flask, flash, redirect, url_for, request, current_app, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, current_user, logout_user
 from flask_migrate import Migrate
+from flask_wtf.csrf import CSRFProtect
 import os
 from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
@@ -16,6 +17,7 @@ load_dotenv()
 db = SQLAlchemy()
 login_manager = LoginManager()
 migrate = Migrate()
+csrf = CSRFProtect()
 
 def create_app():
     app = Flask(__name__)
@@ -56,6 +58,9 @@ def create_app():
     app.config['REMEMBER_COOKIE_SECURE'] = os.environ.get('REMEMBER_COOKIE_SECURE', '1') == '1'
     app.config['REMEMBER_COOKIE_HTTPONLY'] = True
     app.config['SESSION_COOKIE_SAMESITE'] = os.environ.get('SESSION_COOKIE_SAMESITE', 'Lax')
+    # Flask-WTF applies strict Referer validation only to HTTPS requests, so
+    # local HTTP development remains usable while production HTTPS is checked.
+    app.config['WTF_CSRF_SSL_STRICT'] = True
     
     # URL generation (for emails, etc.)
     # Leave SERVER_NAME unset in hosted environments (Railway, etc.): when it is set,
@@ -70,6 +75,7 @@ def create_app():
     db.init_app(app)
     login_manager.init_app(app)
     migrate.init_app(app, db)
+    csrf.init_app(app)
     
     # Schema changes go through Alembic only: `flask db upgrade` on deploy.
     

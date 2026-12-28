@@ -100,6 +100,10 @@ def register():
         if not all([email, password, confirm_password, full_name, phone, course, year]):
             flash('Please fill in all required fields.', 'error')
             return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
+
+        if len(password) < 6:
+            flash('Password must be at least 6 characters long.', 'error')
+            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
         
         if password != confirm_password:
             flash('Passwords do not match.', 'error')
@@ -221,7 +225,7 @@ def login():
     
     return render_template('auth/login.html', turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
 
-@auth_bp.route('/logout')
+@auth_bp.route('/logout', methods=['POST'])
 @login_required
 def logout():
     logout_user()
@@ -240,14 +244,12 @@ def forgot_password():
         return redirect(url_for('main.index'))
 
     if request.method == 'POST':
-        print("this part was excuted 456")
-        email = request.form.get('email')
+        email = (request.form.get('email') or '').strip().lower()
         if not email:
             flash('Please enter your email address.', 'error')
             return render_template('auth/forgot_password.html')
 
         user = User.query.filter_by(email=email).first()
-        member : Member = Member.query.filter_by(user_id=user.id).first()
 
         # For security, always show the same message even if the email is not registered
         if user:
@@ -257,7 +259,6 @@ def forgot_password():
 
                 subject = "Reset your Digital Club password"
                 html_body = render_template('auth/email_reset_password.html', reset_url=reset_url, user=user)
-                print("this part was excuted 123")
                 notification_service = get_notification_service()
                 notification_service.send_email(
                     to_email=user.email,
@@ -265,12 +266,11 @@ def forgot_password():
                     message=html_body,
                     is_html=True
                 )
-                print(member.phone)
-                print(reset_url)
-                print("sending sms")
-                notification_service.send_sms(member.phone, "We received a request to reset your password. Use the link below to set a new one: \n"  + reset_url + " \n \n If you did not request this, please ignore this message")
-            except Exception as e:
-                current_app.logger.error(f"Error sending password reset email: {e}")
+                member = user.member
+                if member and (member.phone or '').strip():
+                    notification_service.send_sms(member.phone, "We received a request to reset your password. Use the link below to set a new one: \n"  + reset_url + " \n \n If you did not request this, please ignore this message")
+            except Exception:
+                current_app.logger.warning("Password reset email or SMS notification failed for a requested account")
                 # Still show generic message below
 
         flash('If an account with that email exists, a password reset link has been sent.', 'info')
@@ -296,6 +296,10 @@ def reset_password(token):
 
         if not password or not confirm_password:
             flash('Please fill in all fields.', 'error')
+            return render_template('auth/reset_password.html', token=token)
+
+        if len(password) < 6:
+            flash('Password must be at least 6 characters long.', 'error')
             return render_template('auth/reset_password.html', token=token)
 
         if password != confirm_password:

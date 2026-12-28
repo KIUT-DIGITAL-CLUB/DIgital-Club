@@ -80,16 +80,20 @@
                     </td>
                     <td>
                         <div class="btn-group">
-                            <a href="{{ url_for('admin.approve_user', user_id=user.id) }}" 
-                               class="admin-btn admin-btn-sm admin-btn-success"
-                               onclick="return confirm('Approve this user registration?')">
-                                <i class="fas fa-check"></i> Approve
-                            </a>
-                            <a href="{{ url_for('admin.reject_user', user_id=user.id) }}" 
-                               class="admin-btn admin-btn-sm admin-btn-danger"
-                               onclick="return confirm('Reject and delete this user registration? This action cannot be undone.')">
-                                <i class="fas fa-times"></i> Reject
-                            </a>
+                            <form method="POST" action="{{ url_for('admin.approve_user', user_id=user.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Approve this user registration?')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="admin-btn admin-btn-sm admin-btn-success">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin.reject_user', user_id=user.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Reject and delete this user registration? This action cannot be undone.')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>
