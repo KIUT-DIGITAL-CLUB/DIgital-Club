@@ -494,7 +494,8 @@
     border: 2px solid var(--md-bg);
 }
 
-.member-avatar-btn {
+.member-avatar-btn,
+.member-avatar-display {
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -506,6 +507,15 @@
     justify-content: center;
     box-shadow: var(--md-shadow-sm);
     cursor: pointer;
+}
+
+.member-avatar-display {
+    cursor: default;
+}
+
+.member-avatar-image {
+    object-fit: cover;
+    display: block;
 }
 
 .member-avatar-btn::after {
@@ -623,7 +633,8 @@
     }
 
     .member-icon-btn,
-    .member-avatar-btn {
+    .member-avatar-btn,
+    .member-avatar-display {
         width: 40px;
         height: 40px;
         font-size: 0.85rem;
