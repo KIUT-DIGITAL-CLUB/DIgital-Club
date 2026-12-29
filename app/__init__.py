@@ -50,6 +50,21 @@ def _ensure_member_notification_nullable(app):
         except Exception:
             pass
 
+def _backfill_content_notifications(app):
+    """Create notifications for existing news, competitions and events."""
+    try:
+        with app.app_context():
+            from app import notifications
+            count = notifications.backfill_missing_notifications()
+            if count:
+                print(f'Database notice: created {count} notification row(s) for existing content.', flush=True)
+    except Exception:
+        try:
+            app.logger.exception('Could not backfill member notifications')
+        except Exception:
+            pass
+
+
 def create_app():
     app = Flask(__name__)
     
@@ -275,5 +290,7 @@ def create_app():
 
     # Fix older local databases that missed the notification migration.
     _ensure_member_notification_nullable(app)
+    # Create notifications for content that existed before the automatic listeners.
+    _backfill_content_notifications(app)
 
     return app
