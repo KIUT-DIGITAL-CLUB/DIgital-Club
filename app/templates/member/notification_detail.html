@@ -59,7 +59,12 @@
   <div class="notification-body">{{ notification.message|urlize(target='_blank')|safe }}</div>
 </div>
 
-<div class="mt-3">
+<div class="mt-3 d-flex gap-2 flex-wrap">
+  {% if notification_action %}
+  <a href="{{ notification_action[1] }}" class="admin-btn admin-btn-primary">
+    <i class="fas fa-arrow-up-right-from-square"></i> {{ notification_action[0] }}
+  </a>
+  {% endif %}
   <a href="{{ url_for('member_activities.notifications') }}" class="admin-btn admin-btn-outline">
     <i class="fas fa-arrow-left"></i> Back to Notifications
   </a>

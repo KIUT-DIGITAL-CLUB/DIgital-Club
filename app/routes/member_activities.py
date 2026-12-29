@@ -10,8 +10,10 @@ from flask_login import current_user, login_required
 
 from app import db
 from app.models import (
+    Competition,
     Event,
     MemberNotification,
+    News,
     Project,
     RSVP,
 )
@@ -24,11 +26,13 @@ def _notification_category(item):
     if getattr(item, 'batch_id', None):
         return 'Club notice'
     title = item.title or ''
+    if title.startswith('New article') or title.startswith('Article updated'):
+        return 'News'
     if title.startswith('Event check-in') or title.startswith('Points '):
         return 'Points'
     if title.startswith('Event '):
         return 'Event'
-    if title.startswith('Competition ') or title.startswith('Submission '):
+    if title.startswith('Competition ') or title.startswith('New competition') or title.startswith('Submission '):
         return 'Competition'
     if title.startswith('Timetable '):
         return 'Timetable'
@@ -37,6 +41,41 @@ def _notification_category(item):
     if title.startswith('Team ') or title.startswith('New team') or title.startswith('Added to team'):
         return 'Team'
     return 'Club notice'
+
+
+def _notification_action(item):
+    """Return (label, url) for the page related to a notification."""
+    if getattr(item, 'batch_id', None):
+        return None
+    title = item.title or ''
+    try:
+        if title.startswith('New article:') or title.startswith('Article updated:'):
+            article_title = title.split(':', 1)[1].strip()
+            news = News.query.filter_by(title=article_title).order_by(News.id.desc()).first()
+            if news:
+                return ('Open article', url_for('main.news_detail', news_id=news.id))
+            return ('Open News', url_for('main.news'))
+        if title.startswith(('New competition:', 'Competition result:',
+                             'Competition results published:', 'Competition update:',
+                             'Competition notice:')):
+            comp_title = title.split(':', 1)[1].strip()
+            competition = Competition.query.filter_by(title=comp_title).order_by(Competition.id.desc()).first()
+            if competition:
+                return ('Open competition', url_for('member.competition_detail', competition_id=competition.id))
+            return ('Open Competitions', url_for('member.competitions_weekly'))
+        if title.startswith(('New event:', 'Event updated:', 'Event RSVP', 'Event check-in')):
+            return ('Open Activities', url_for('member_activities.activities'))
+        if title.startswith('Timetable'):
+            return ('Open Timetable', url_for('member.sessions_timetable'))
+        if title.startswith(('Team ', 'New team', 'Added to team')):
+            return ('Open Teams', url_for('member.teams_hub'))
+        if title.startswith('Membership payment'):
+            return ('Open Membership', url_for('member.membership'))
+        if title.startswith(('Points ', 'Competition result:')):
+            return ('Open Rankings', url_for('member.competitions_rankings'))
+    except Exception:
+        return None
+    return None
 
 
 @member_activities_bp.route('/notifications')
@@ -107,7 +146,12 @@ def notification_detail(notification_id):
         notification.read_at = datetime.utcnow()
         db.session.commit()
     notification.display_category = _notification_category(notification)
-    return render_template('member/notification_detail.html', notification=notification)
+    notification_action = _notification_action(notification)
+    return render_template(
+        'member/notification_detail.html',
+        notification=notification,
+        notification_action=notification_action,
+    )
 
 
 @member_activities_bp.route('/activities')
