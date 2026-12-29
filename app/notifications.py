@@ -11,8 +11,9 @@ the main transaction commits, so a failed action never leaves a notification
 behind. System rows have no batch_id.
 """
 import re
+from datetime import datetime
 
-from sqlalchemy import event, inspect
+from sqlalchemy import and_, event, exists, inspect
 from sqlalchemy.orm import Session, object_session
 
 from app import db
@@ -151,6 +152,26 @@ def _after_rollback(session):
         session.info.pop(QUEUE_KEY, None)
 
 
+@event.listens_for(Event, 'after_insert')
+def _event_after_insert(mapper, connection, target):
+    # Only events that members can see in the member panel.
+    if target.target_audience in ('everyone', 'members', 'paid_members'):
+        _queue(object_session(target), 'new_event', target.id)
+
+
+@event.listens_for(Event, 'after_update')
+def _event_after_update(mapper, connection, target):
+    if target.target_audience not in ('everyone', 'members', 'paid_members'):
+        return
+    changes = False
+    for field in ('title', 'event_date', 'location', 'target_audience'):
+        if inspect(target).attrs[field].history.has_changes():
+            changes = True
+            break
+    if changes:
+        _queue(object_session(target), 'event_updated', target.id)
+
+
 @event.listens_for(RewardTransaction, 'after_insert')
 def _reward_after_insert(mapper, connection, target):
     _queue(object_session(target), 'points', target.id)
@@ -237,6 +258,8 @@ def _team_after_update(mapper, connection, target):
 def _process_queue(session, queue):
     skip_competition_points = any(kind == 'competition_results' for kind, _ in queue)
     handlers = {
+        'new_event': _handle_new_event,
+        'event_updated': _handle_event_updated,
         'points': _handle_points,
         'rsvp': _handle_rsvp,
         'payment': _handle_payment,
@@ -267,6 +290,63 @@ def _process_queue(session, queue):
                 current_app.logger.exception('Notification handler %s failed for id %s', kind, obj_id)
             except Exception:
                 pass
+
+
+def _event_audience_members(session, event):
+    """Approved members who should hear about a club event."""
+    query = session.query(Member).join(User, User.id == Member.user_id).filter(
+        User.is_approved == True,
+        User.is_active_account == True,
+        User.role != 'admin',
+    )
+    if event.target_audience == 'paid_members':
+        today = datetime.utcnow().date()
+        active_payment = exists().where(and_(
+            MembershipPayment.member_id == Member.id,
+            MembershipPayment.start_date <= today,
+            MembershipPayment.end_date >= today,
+        ))
+        query = query.filter(active_payment)
+    return query.all()
+
+
+def _event_details_text(event):
+    when = event.event_date.strftime('%a, %b %d, %Y %H:%M')
+    where = event.location or 'TBA'
+    if event.target_audience == 'paid_members':
+        audience = 'This event is for paid members only.'
+    elif event.target_audience == 'members':
+        audience = 'This event is for club members.'
+    else:
+        audience = 'This event is open to everyone.'
+    description = ' '.join((event.description or '').split())
+    if len(description) > 160:
+        description = description[:157].rstrip() + '...'
+    message = f'{event.title} is on {when} at {where}. {audience}'
+    if description:
+        message += f' {description}'
+    message += ' Open Activities to see the event and RSVP.'
+    return message
+
+
+def _handle_new_event(session, event_id, **_kwargs):
+    event = session.get(Event, event_id)
+    if not event:
+        return
+    title = f'New event: {event.title}'
+    message = _event_details_text(event)
+    for member in _event_audience_members(session, event):
+        _add_row(session, member.id, title, message)
+
+
+def _handle_event_updated(session, event_id, **_kwargs):
+    event = session.get(Event, event_id)
+    if not event:
+        return
+    title = f'Event updated: {event.title}'
+    message = _event_details_text(event)
+    for member in _event_audience_members(session, event):
+        _add_row(session, member.id, title, message)
 
 
 def _handle_points(session, tx_id, skip_competition_points=False):
