@@ -11,7 +11,7 @@ the main transaction commits, so a failed action never leaves a notification
 behind. System rows have no batch_id.
 """
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import and_, event, exists, inspect
 from sqlalchemy.orm import Session, object_session
@@ -21,6 +21,7 @@ from app.models import (
     Member,
     User,
     MemberNotification,
+    News,
     RewardTransaction,
     RSVP,
     Event,
@@ -219,6 +220,22 @@ def _session_week_after_update(mapper, connection, target):
         _queue(object_session(target), 'timetable_published', target.id)
 
 
+@event.listens_for(News, 'after_insert')
+def _news_after_insert(mapper, connection, target):
+    _queue(object_session(target), 'news_created', target.id)
+
+
+@event.listens_for(News, 'after_update')
+def _news_after_update(mapper, connection, target):
+    changes = False
+    for field in ('title', 'content', 'category'):
+        if inspect(target).attrs[field].history.has_changes():
+            changes = True
+            break
+    if changes:
+        _queue(object_session(target), 'news_updated', target.id)
+
+
 @event.listens_for(Competition, 'after_insert')
 def _competition_after_insert(mapper, connection, target):
     if target.status == 'published':
@@ -270,6 +287,8 @@ def _process_queue(session, queue):
     handlers = {
         'new_event': _handle_new_event,
         'event_updated': _handle_event_updated,
+        'news_created': _handle_news_created,
+        'news_updated': _handle_news_updated,
         'competition_published': _handle_competition_published,
         'points': _handle_points,
         'rsvp': _handle_rsvp,
@@ -357,6 +376,46 @@ def _handle_event_updated(session, event_id, **_kwargs):
     title = f'Event updated: {event.title}'
     message = _event_details_text(event)
     for member in _event_audience_members(session, event):
+        _add_row(session, member.id, title, message)
+
+
+def _all_audience_members(session):
+    return session.query(Member).join(User, User.id == Member.user_id).filter(
+        User.is_approved == True,
+        User.is_active_account == True,
+        User.role != 'admin',
+    ).all()
+
+
+def _news_message(news):
+    category = (news.category or 'general').replace('_', ' ').title()
+    content = ' '.join((news.content or '').split())
+    if len(content) > 180:
+        content = content[:177].rstrip() + '...'
+    message = f'New club article ({category}): {news.title}.'
+    if content:
+        message += f' {content}'
+    message += ' Open News to read the full article.'
+    return message
+
+
+def _handle_news_created(session, news_id, **_kwargs):
+    news = session.get(News, news_id)
+    if not news:
+        return
+    title = f'New article: {news.title}'
+    message = _news_message(news)
+    for member in _all_audience_members(session):
+        _add_row(session, member.id, title, message)
+
+
+def _handle_news_updated(session, news_id, **_kwargs):
+    news = session.get(News, news_id)
+    if not news:
+        return
+    title = f'Article updated: {news.title}'
+    message = _news_message(news)
+    for member in _all_audience_members(session):
         _add_row(session, member.id, title, message)
 
 
@@ -517,17 +576,6 @@ def _handle_competition_published(session, competition_id, **_kwargs):
         User.is_active_account == True,
         User.role != 'admin',
     )
-    allowed_years = competition.get_allowed_years()
-    if allowed_years:
-        query = query.filter(Member.year.in_(allowed_years))
-    if competition.requires_paid_membership:
-        today = datetime.utcnow().date()
-        active_payment = exists().where(and_(
-            MembershipPayment.member_id == Member.id,
-            MembershipPayment.start_date <= today,
-            MembershipPayment.end_date >= today,
-        ))
-        query = query.filter(active_payment)
     starts = competition.starts_at.strftime('%a, %b %d, %Y %H:%M') if competition.starts_at else 'TBA'
     ends = competition.ends_at.strftime('%a, %b %d, %Y %H:%M') if competition.ends_at else 'TBA'
     description = ' '.join((competition.description or '').split())
@@ -630,3 +678,103 @@ def _handle_team_notice(session, team_id, **_kwargs):
     members = session.query(TeamMember).filter_by(team_id=team.id, status='approved').all()
     for tm in members:
         _add_row(session, tm.member_id, f'Team update: {team.name}', team.admin_notice)
+
+
+def backfill_missing_notifications():
+    """Create notifications for existing events, competitions and news.
+
+    Existing content created before the automatic listeners existed would
+    otherwise never appear in the member Notifications page. Rows are
+    de-duplicated by member and title, so this is safe to run at every start.
+    Returns the number of created rows.
+    """
+    session = db.session
+    try:
+        now = datetime.utcnow()
+        members = _all_audience_members(session)
+        if not members:
+            return 0
+
+        events = session.query(Event).filter(
+            Event.target_audience.in_(['everyone', 'members', 'paid_members']),
+            Event.event_date >= now,
+        ).all()
+        competitions = session.query(Competition).filter(
+            Competition.status == 'published',
+            Competition.ends_at >= now,
+        ).all()
+        news_items = session.query(News).filter(
+            News.published_date >= now - timedelta(days=30),
+        ).all()
+
+        wanted_titles = set()
+        for event in events:
+            wanted_titles.add(f'New event: {event.title}')
+        for competition in competitions:
+            wanted_titles.add(f'New competition: {competition.title}')
+        for news in news_items:
+            wanted_titles.add(f'New article: {news.title}')
+        if not wanted_titles:
+            return 0
+
+        existing = set(session.query(
+            MemberNotification.member_id, MemberNotification.title
+        ).filter(
+            MemberNotification.title.in_(wanted_titles)
+        ).all())
+
+        added = 0
+
+        def _add_once(member_id, title, message):
+            nonlocal added
+            key = (member_id, title[:180])
+            if key in existing:
+                return
+            _add_row(session, member_id, title, message)
+            existing.add(key)
+            added += 1
+
+        for event in events:
+            title = f'New event: {event.title}'
+            message = _event_details_text(event)
+            for member in _event_audience_members(session, event):
+                _add_once(member.id, title, message)
+
+        for competition in competitions:
+            title = f'New competition: {competition.title}'
+            starts = competition.starts_at.strftime('%a, %b %d, %Y %H:%M') if competition.starts_at else 'TBA'
+            ends = competition.ends_at.strftime('%a, %b %d, %Y %H:%M') if competition.ends_at else 'TBA'
+            description = ' '.join((competition.description or '').split())
+            if len(description) > 140:
+                description = description[:137].rstrip() + '...'
+            message = (
+                f'{competition.title} ({competition.category}, {competition.frequency}) '
+                f'is open from {starts} to {ends}.'
+            )
+            if competition.requires_paid_membership:
+                message += ' Paid membership is required.'
+            if description:
+                message += f' {description}'
+            message += ' Open Competitions to enroll.'
+            for member in members:
+                _add_once(member.id, title, message)
+
+        for news in news_items:
+            title = f'New article: {news.title}'
+            message = _news_message(news)
+            for member in members:
+                _add_once(member.id, title, message)
+
+        if added:
+            session.commit()
+        else:
+            session.rollback()
+        return added
+    except Exception:
+        session.rollback()
+        try:
+            from flask import current_app
+            current_app.logger.exception('Could not backfill member notifications')
+        except Exception:
+            pass
+        return 0
