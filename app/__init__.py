@@ -19,6 +19,37 @@ login_manager = LoginManager()
 migrate = Migrate()
 csrf = CSRFProtect()
 
+
+def _ensure_member_notification_nullable(app):
+    """Apply migration c7f3a9d21b6e when an older local database lacks it.
+
+    Automatic notifications have no admin message batch, so batch_id must
+    allow NULL. Without this, every automatic notification insert fails.
+    """
+    try:
+        from sqlalchemy import Integer, inspect as sa_inspect
+        with app.app_context():
+            inspector = sa_inspect(db.engine)
+            if 'member_notification' not in inspector.get_table_names():
+                return
+            columns = {c['name']: c for c in inspector.get_columns('member_notification')}
+            batch_col = columns.get('batch_id')
+            if not batch_col or batch_col.get('nullable', True):
+                return
+            from alembic.migration import MigrationContext
+            from alembic.operations import Operations
+            with db.engine.begin() as conn:
+                ctx = MigrationContext.configure(conn)
+                ops = Operations(ctx)
+                with ops.batch_alter_table('member_notification') as batch_ops:
+                    batch_ops.alter_column('batch_id', existing_type=Integer(), nullable=True)
+            print('Database fix: member_notification.batch_id now allows NULL. Notifications enabled.', flush=True)
+    except Exception:
+        try:
+            app.logger.exception('Could not make member_notification.batch_id nullable automatically')
+        except Exception:
+            pass
+
 def create_app():
     app = Flask(__name__)
     
@@ -241,5 +272,8 @@ def create_app():
         if request.path.startswith('/api/'):
             return jsonify({'error': 'Not found'}), 404
         return redirect(url_for('main.index'))
+
+    # Fix older local databases that missed the notification migration.
+    _ensure_member_notification_nullable(app)
 
     return app
