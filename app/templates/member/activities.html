@@ -192,6 +192,8 @@
             <span class="admin-badge admin-badge-secondary">Past</span>
             {% elif event.target_audience == 'paid_members' %}
             <span class="admin-badge admin-badge-warning">Paid Members</span>
+            {% elif event.target_audience == 'everyone' %}
+            <span class="admin-badge admin-badge-success">Public</span>
             {% else %}
             <span class="admin-badge admin-badge-primary">Members</span>
             {% endif %}
@@ -213,6 +215,10 @@
                 {% else %}
                 <span class="admin-badge admin-badge-warning">RSVP Pending</span>
                 {% endif %}
+            {% elif events_filter == 'upcoming' and event.target_audience == 'everyone' %}
+            <a href="{{ url_for('main.event_rsvp', event_id=event.id) }}" class="admin-btn admin-btn-primary admin-btn-sm">
+                <i class="fas fa-paper-plane"></i> RSVP
+            </a>
             {% elif events_filter == 'upcoming' %}
             <form method="POST" action="{{ url_for('member.event_rsvp', event_id=event.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
