@@ -219,11 +219,21 @@ def _session_week_after_update(mapper, connection, target):
         _queue(object_session(target), 'timetable_published', target.id)
 
 
+@event.listens_for(Competition, 'after_insert')
+def _competition_after_insert(mapper, connection, target):
+    if target.status == 'published':
+        _queue(object_session(target), 'competition_published', target.id)
+
+
 @event.listens_for(Competition, 'after_update')
 def _competition_after_update(mapper, connection, target):
     hist = inspect(target).attrs.status.history
-    if hist.has_changes() and target.status == 'finalized':
+    if not hist.has_changes():
+        return
+    if target.status == 'finalized':
         _queue(object_session(target), 'competition_results', target.id)
+    elif target.status == 'published':
+        _queue(object_session(target), 'competition_published', target.id)
 
 
 @event.listens_for(CompetitionEnrollment, 'after_update')
@@ -260,6 +270,7 @@ def _process_queue(session, queue):
     handlers = {
         'new_event': _handle_new_event,
         'event_updated': _handle_event_updated,
+        'competition_published': _handle_competition_published,
         'points': _handle_points,
         'rsvp': _handle_rsvp,
         'payment': _handle_payment,
@@ -495,6 +506,45 @@ def _handle_timetable_published(session, week_id, **_kwargs):
             f'A new weekly timetable is available ({start_label} to {end_label}). '
             'Open Learning Hub to see sessions, rooms and instructors.',
         )
+
+
+def _handle_competition_published(session, competition_id, **_kwargs):
+    competition = session.get(Competition, competition_id)
+    if not competition:
+        return
+    query = session.query(Member).join(User, User.id == Member.user_id).filter(
+        User.is_approved == True,
+        User.is_active_account == True,
+        User.role != 'admin',
+    )
+    allowed_years = competition.get_allowed_years()
+    if allowed_years:
+        query = query.filter(Member.year.in_(allowed_years))
+    if competition.requires_paid_membership:
+        today = datetime.utcnow().date()
+        active_payment = exists().where(and_(
+            MembershipPayment.member_id == Member.id,
+            MembershipPayment.start_date <= today,
+            MembershipPayment.end_date >= today,
+        ))
+        query = query.filter(active_payment)
+    starts = competition.starts_at.strftime('%a, %b %d, %Y %H:%M') if competition.starts_at else 'TBA'
+    ends = competition.ends_at.strftime('%a, %b %d, %Y %H:%M') if competition.ends_at else 'TBA'
+    description = ' '.join((competition.description or '').split())
+    if len(description) > 140:
+        description = description[:137].rstrip() + '...'
+    title = f'New competition: {competition.title}'
+    message = (
+        f'{competition.title} ({competition.category}, {competition.frequency}) '
+        f'is open from {starts} to {ends}.'
+    )
+    if competition.requires_paid_membership:
+        message += ' Paid membership is required.'
+    if description:
+        message += f' {description}'
+    message += ' Open Competitions to enroll.'
+    for member in query.all():
+        _add_row(session, member.id, title, message)
 
 
 def _handle_competition_results(session, competition_id, **_kwargs):
