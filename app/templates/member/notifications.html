@@ -162,7 +162,7 @@
   {% for item in notifications %}
   <div class="notice-card {% if not item.is_read %}unread{% endif %}">
     <div class="d-flex justify-content-between align-items-start gap-2">
-      <div class="notice-card-title">{{ item.title }}</div>
+      <div class="notice-card-title"><a href="{{ url_for('member_activities.notification_detail', notification_id=item.id) }}" style="color:inherit;text-decoration:none;">{{ item.title }}</a></div>
       {% if not item.is_read %}
       <span class="admin-badge admin-badge-primary">New</span>
       {% endif %}
