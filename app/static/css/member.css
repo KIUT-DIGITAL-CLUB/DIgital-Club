@@ -718,3 +718,57 @@
         display: none;
     }
 }
+
+/* Dashboard scrollbar colours (green thumb on a light green track) */
+html:has(body .member-layout) {
+    scrollbar-width: thin;
+    scrollbar-color: #06ac6a #d6f3e6;
+}
+
+html:has(body .member-layout)::-webkit-scrollbar,
+body:has(.member-layout)::-webkit-scrollbar,
+body:has(.member-layout) *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+html:has(body .member-layout)::-webkit-scrollbar-track,
+body:has(.member-layout)::-webkit-scrollbar-track,
+body:has(.member-layout) *::-webkit-scrollbar-track {
+    background: #d6f3e6;
+}
+
+html:has(body .member-layout)::-webkit-scrollbar-thumb,
+body:has(.member-layout)::-webkit-scrollbar-thumb,
+body:has(.member-layout) *::-webkit-scrollbar-thumb {
+    min-height: 120px;
+    border: 2px solid #d6f3e6;
+    border-radius: 999px;
+    background: #06ac6a;
+    background-clip: padding-box;
+}
+
+html:has(body .member-layout)::-webkit-scrollbar-thumb:hover,
+body:has(.member-layout)::-webkit-scrollbar-thumb:hover,
+body:has(.member-layout) *::-webkit-scrollbar-thumb:hover {
+    background: #059455;
+    background-clip: padding-box;
+}
+
+[data-theme="dark"] html:has(body .member-layout) {
+    scrollbar-color: #06ac6a #123227;
+}
+
+[data-theme="dark"] html:has(body .member-layout)::-webkit-scrollbar-track,
+[data-theme="dark"] body:has(.member-layout)::-webkit-scrollbar-track,
+[data-theme="dark"] body:has(.member-layout) *::-webkit-scrollbar-track {
+    background: #123227;
+}
+
+[data-theme="dark"] html:has(body .member-layout)::-webkit-scrollbar-thumb,
+[data-theme="dark"] body:has(.member-layout)::-webkit-scrollbar-thumb,
+[data-theme="dark"] body:has(.member-layout) *::-webkit-scrollbar-thumb {
+    border-color: #123227;
+    background: #06ac6a;
+    background-clip: padding-box;
+}

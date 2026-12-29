@@ -604,6 +604,156 @@
         display: none;
     }
 
+    /* Next up spotlight */
+    .md-spotlight {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 16px 16px;
+        padding: 16px 18px;
+        border: 1px solid var(--md-border);
+        border-radius: 16px;
+        background: var(--md-green-soft);
+        flex-wrap: wrap;
+    }
+
+    .md-spotlight-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--md-card);
+        color: var(--md-green-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .md-spotlight-body {
+        flex: 1;
+        min-width: 160px;
+    }
+
+    .md-spotlight-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--md-text);
+        margin-bottom: 2px;
+        overflow-wrap: anywhere;
+    }
+
+    .md-spotlight-btn {
+        margin-left: auto;
+        height: 36px;
+        background: var(--md-card);
+    }
+
+    /* This week */
+    .md-week {
+        padding: 0 8px 10px;
+    }
+
+    .md-week-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 12px;
+        border-top: 1px solid var(--md-border);
+    }
+
+    .md-week-row:first-child {
+        border-top: none;
+    }
+
+    .md-week-day {
+        width: 44px;
+        flex-shrink: 0;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--md-green-dark);
+    }
+
+    /* Active competition */
+    .md-comp {
+        padding: 0 20px 18px;
+    }
+
+    .md-comp-kicker {
+        margin: 0 0 6px;
+        font-size: 0.73rem;
+        font-weight: 600;
+        color: var(--md-green-dark);
+    }
+
+    .md-comp-title {
+        margin: 0 0 8px;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--md-text);
+        line-height: 1.3;
+    }
+
+    .md-comp-desc {
+        margin: 0 0 10px;
+        font-size: 0.82rem;
+        color: var(--md-text-soft);
+        line-height: 1.5;
+    }
+
+    .md-comp-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+    }
+
+    .md-comp-actions .md-btn {
+        height: 36px;
+        font-size: 0.78rem;
+    }
+
+    .md-comp-pct {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--md-green-dark);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Shared padding block for small cards */
+    .md-pad {
+        padding: 0 20px 18px;
+    }
+
+    .md-pad-text {
+        margin: 10px 0 14px;
+        font-size: 0.8rem;
+        color: var(--md-text-soft);
+        line-height: 1.5;
+    }
+
+    .md-btn-block {
+        justify-content: center;
+        width: 100%;
+        height: 36px;
+        font-size: 0.78rem;
+    }
+
+    .md-actions-split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .md-actions-split .md-btn {
+        height: 36px;
+        font-size: 0.78rem;
+    }
+
     .fee-modal-list {
         margin: 0;
         padding-left: 1.15rem;
@@ -781,36 +931,55 @@
             <div class="md-card-head">
                 <div>
                     <h2 class="md-card-title">Next up</h2>
-                    <p class="md-card-sub">Sessions from your timetable.</p>
+                    <p class="md-card-sub">Your next session from the timetable.</p>
                 </div>
                 <span class="md-card-count">{{ upcoming_sessions|length }} scheduled</span>
             </div>
 
-            {% if upcoming_sessions %}
-            <div class="md-list">
-                {% for s in upcoming_sessions %}
-                <div class="md-row md-search-item">
-                    <div class="md-row-icon">
-                        {% if s.mode == 'online' %}
-                        <i class="fas fa-video"></i>
-                        {% else %}
-                        <i class="far fa-calendar"></i>
+            {% if next_session %}
+            <div class="md-spotlight md-search-item">
+                <div class="md-spotlight-icon">
+                    {% if next_session.mode == 'online' %}
+                    <i class="fas fa-video"></i>
+                    {% else %}
+                    <i class="far fa-calendar"></i>
+                    {% endif %}
+                </div>
+                <div class="md-spotlight-body">
+                    <div class="md-spotlight-title">{{ next_session.topic }}</div>
+                    <div class="md-row-meta">
+                        {{ next_session.category }}
+                        {% if next_session.instructor %}
+                        · {{ next_session.instructor.member.full_name if next_session.instructor.member else next_session.instructor.email.split('@')[0] }}
                         {% endif %}
+                        · {{ next_session.teaching_minutes or 60 }} minutes
+                        · {{ next_session.session_date.strftime('%d %b %Y') }}
                     </div>
+                </div>
+                <a href="{{ url_for('member.sessions_timetable') }}" class="md-btn md-btn-outline md-spotlight-btn">
+                    View session <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            {% if upcoming_sessions|length > 1 %}
+            <div class="md-list">
+                {% for s in upcoming_sessions[1:4] %}
+                <div class="md-row md-search-item">
                     <div class="md-row-body">
                         <div class="md-row-title">{{ s.topic }}</div>
                         <div class="md-row-meta">
                             {{ s.session_date.strftime('%a %d %b') }}, {{ s.start_time.strftime('%H:%M') }}
                             {% if s.location %} · {{ s.location }}{% elif s.mode == 'online' %} · Online{% endif %}
-                            {% if s.category %} · {{ s.category }}{% endif %}
                         </div>
                     </div>
                     <a href="{{ url_for('member.sessions_timetable') }}" class="md-row-action">
-                        View session <i class="fas fa-arrow-right"></i>
+                        View <i class="fas fa-arrow-right"></i>
                     </a>
                 </div>
                 {% endfor %}
             </div>
+            {% endif %}
+
             <div class="md-card-footer">
                 <a href="{{ url_for('member.sessions_timetable') }}" class="md-link">
                     Full timetable <i class="fas fa-arrow-right"></i>
@@ -823,6 +992,87 @@
                 <p>Check back soon for scheduled sessions.</p>
                 <a href="{{ url_for('member.sessions_timetable') }}" class="md-btn md-btn-outline">
                     <i class="fas fa-book-open"></i> Open Learning Hub
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        {% if week %}
+        <section class="md-card">
+            <div class="md-card-head">
+                <div>
+                    <h2 class="md-card-title">This week</h2>
+                    <p class="md-card-sub">{{ week.title or 'Your week' }}</p>
+                </div>
+                <a href="{{ url_for('member.sessions_timetable') }}" class="md-link">Full timetable</a>
+            </div>
+
+            {% if week_sessions %}
+            <div class="md-week">
+                {% for s in week_sessions %}
+                <div class="md-week-row md-search-item">
+                    <div class="md-week-day">{{ s.session_date.strftime('%a')[:3]|upper }}</div>
+                    <div class="md-row-body">
+                        <div class="md-row-title">{{ s.topic }}</div>
+                        <div class="md-row-meta">
+                            {{ s.start_time.strftime('%H:%M') }} · {{ s.category }}{% if s.location %} · {{ s.location }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="md-empty">
+                <i class="fas fa-calendar-day"></i>
+                <h6>No sessions this week</h6>
+                <p>The timetable for this week is empty.</p>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <section class="md-card">
+            <div class="md-card-head">
+                <div>
+                    <h2 class="md-card-title">Active competition</h2>
+                    <p class="md-card-sub">The competition you can work on now.</p>
+                </div>
+                {% if active_competition %}
+                <span class="md-badge md-badge-paid"><i class="fas fa-circle-check"></i> Enrolled</span>
+                {% endif %}
+            </div>
+
+            {% if active_competition %}
+            <div class="md-comp">
+                <p class="md-comp-kicker">
+                    {{ active_competition.frequency|capitalize }} · Level {{ active_competition.level }} · {{ active_competition.category }}
+                </p>
+                <h3 class="md-comp-title">{{ active_competition.title }}</h3>
+                <p class="md-comp-desc">{{ active_competition.description }}</p>
+                <p class="md-row-meta">
+                    <i class="far fa-clock"></i>
+                    Closes {{ active_competition.ends_at.strftime('%d %b %Y, %H:%M') }}
+                    · {{ active_competition.submission_type|capitalize }} submission
+                </p>
+                <div class="md-comp-actions">
+                    <a href="{{ url_for('member.competition_detail', competition_id=active_competition.id) }}" class="md-btn md-btn-outline">
+                        View brief
+                    </a>
+                    <a href="{{ url_for('member.competition_leaderboard', competition_id=active_competition.id) }}" class="md-btn md-btn-outline">
+                        Leaderboard
+                    </a>
+                    <a href="{{ url_for('member.competitions_weekly') }}" class="md-link">
+                        All competitions <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="md-empty">
+                <i class="fas fa-trophy"></i>
+                <h6>No active competition</h6>
+                <p>Join a competition to start earning points.</p>
+                <a href="{{ url_for('member.competitions_weekly') }}" class="md-btn md-btn-outline">
+                    <i class="fas fa-arrow-right"></i> Browse competitions
                 </a>
             </div>
             {% endif %}
@@ -911,6 +1161,31 @@
             {% endif %}
         </section>
 
+        <section class="md-card">
+            <div class="md-card-head">
+                <div>
+                    <h2 class="md-card-title">Profile completion</h2>
+                    <p class="md-card-sub">A full profile helps you get picked.</p>
+                </div>
+                <span class="md-comp-pct">{{ profile_completion }}%</span>
+            </div>
+            <div class="md-pad">
+                <div class="md-progress-track">
+                    <div class="md-progress-fill" style="width: {{ profile_completion }}%"></div>
+                </div>
+                <p class="md-pad-text">
+                    {% if profile_missing %}
+                    Add your {{ profile_missing|join(', ') }} to finish your profile.
+                    {% else %}
+                    Every profile field is filled in.
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('member.profile') }}" class="md-btn md-btn-outline md-btn-block">
+                    Edit profile
+                </a>
+            </div>
+        </section>
+
         {% if team_membership %}
         <section class="md-card">
             <div class="md-card-head">
@@ -978,6 +1253,35 @@
             </div>
         </section>
         {% endif %}
+
+        <section class="md-card">
+            <div class="md-card-head">
+                <div>
+                    <h2 class="md-card-title">Membership</h2>
+                    <p class="md-card-sub">{{ 'Premium' if membership_status == 'valid' else 'Standard' }}</p>
+                </div>
+                {% if membership_status == 'valid' %}
+                <span class="md-badge md-badge-paid">Active</span>
+                {% else %}
+                <span class="md-badge md-badge-unpaid">Not paid</span>
+                {% endif %}
+            </div>
+            <div class="md-pad">
+                <p class="md-pad-text">
+                    {% if period_state.has %}
+                    {{ period_state.label }}.
+                    {% else %}
+                    You have no membership payment yet.
+                    {% endif %}
+                </p>
+                <div class="md-actions-split">
+                    <a href="{{ url_for('member.membership') }}" class="md-btn md-btn-outline">
+                        Manage membership
+                    </a>
+                    <a href="{{ url_for('member.digital_id') }}" class="md-link">Digital ID</a>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 

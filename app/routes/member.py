@@ -176,6 +176,44 @@ def dashboard():
     recent_rewards = member.reward_transactions.order_by(RewardTransaction.created_at.desc()).limit(5).all()
     membership_status = member.get_membership_status()
     latest_membership_payment = member.get_latest_payment()
+
+    # Next few sessions of the published week, for the "This week" card.
+    week_sessions = []
+    if week:
+        week_sessions = week.sessions.order_by(
+            SessionSchedule.session_date.asc(),
+            SessionSchedule.start_time.asc()
+        ).limit(4).all()
+
+    # Competition the member joined that is still running.
+    now = datetime.now()
+    active_enrollment = CompetitionEnrollment.query.filter(
+        CompetitionEnrollment.member_id == member.id,
+        CompetitionEnrollment.status == 'enrolled'
+    ).join(Competition).filter(
+        Competition.status.in_(['published', 'judging']),
+        Competition.starts_at <= now,
+        Competition.ends_at >= now
+    ).order_by(Competition.ends_at.asc()).first()
+    active_competition = active_enrollment.competition if active_enrollment else None
+
+    # Profile completion card.
+    profile_fields = [
+        ('name', (member.full_name or '').strip()),
+        ('title', member.title),
+        ('bio', member.bio),
+        ('photo', member.profile_image),
+        ('course', member.course),
+        ('year', member.year),
+        ('phone', member.phone),
+        ('GitHub link', member.github),
+        ('LinkedIn link', member.linkedin),
+        ('interests', member.areas_of_interest),
+    ]
+    profile_filled = [label for label, value in profile_fields if value]
+    profile_completion = round(len(profile_filled) * 100 / len(profile_fields))
+    profile_missing = [label for label, value in profile_fields if not value]
+
     return render_template(
         'member/dashboard.html',
         member=member,
@@ -185,6 +223,13 @@ def dashboard():
         best_rank=best_rank,
         team_membership=team_membership,
         upcoming_sessions=upcoming_sessions,
+        next_session=upcoming_sessions[0] if upcoming_sessions else None,
+        week=week,
+        week_sessions=week_sessions,
+        active_competition=active_competition,
+        active_enrollment=active_enrollment,
+        profile_completion=profile_completion,
+        profile_missing=profile_missing,
         recent_rewards=recent_rewards,
         membership_status=membership_status,
         latest_membership_payment=latest_membership_payment,
