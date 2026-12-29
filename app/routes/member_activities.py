@@ -123,9 +123,10 @@ def activities():
         tab = 'events'
 
     now = datetime.utcnow()
-    query = Event.query.filter(Event.target_audience.in_(['members', 'paid_members']))
+    # Public ("everyone"), member and paid-member events all belong here.
+    query = Event.query.filter(Event.target_audience.in_(['everyone', 'members', 'paid_members']))
     if not (member and member.has_valid_membership()):
-        query = query.filter(Event.target_audience == 'members')
+        query = query.filter(Event.target_audience.in_(['everyone', 'members']))
     events_all = query.order_by(Event.event_date.asc()).all()
     upcoming_events = [e for e in events_all if e.event_date >= now]
     past_events = [e for e in events_all if e.event_date < now]
