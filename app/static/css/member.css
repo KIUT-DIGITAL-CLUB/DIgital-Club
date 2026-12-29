@@ -123,10 +123,7 @@
 
 .member-layout.admin-layout {
     background-color: var(--md-bg);
-    background-image:
-        linear-gradient(var(--md-grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--md-grid-line) 1px, transparent 1px);
-    background-size: 56px 56px;
+    background-image: none;
     color: var(--md-text);
     font-family: 'Inter', sans-serif;
     font-size: 0.88rem;

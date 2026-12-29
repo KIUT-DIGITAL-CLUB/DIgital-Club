@@ -71,9 +71,9 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        height: 42px;
-        padding: 0 18px;
-        border-radius: 12px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
         font-size: 0.84rem;
         font-weight: 600;
         text-decoration: none;
@@ -133,15 +133,15 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: var(--md-text-soft);
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--primary-color);
         text-transform: none;
         letter-spacing: 0;
     }
 
     .md-stat-label i {
-        color: var(--md-green);
+        color: var(--primary-color);
         font-size: 0.8rem;
     }
 
@@ -312,10 +312,16 @@
     }
 
     .md-card-title {
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--md-text);
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--primary-color);
         margin: 0;
+    }
+
+    .md-card-sub {
+        font-size: 0.75rem;
+        color: var(--md-text-soft);
+        margin: 0.15rem 0 0;
     }
 
     .md-card-count {
@@ -446,23 +452,27 @@
     }
 
     .md-empty {
+        margin: 0 16px 16px;
         padding: 28px 16px;
         text-align: center;
         color: var(--md-text-soft);
+        border: 1px dashed var(--md-border);
+        border-radius: 12px;
+        background: var(--md-bg-soft);
     }
 
     .md-empty i {
         display: block;
         font-size: 1.7rem;
-        color: var(--md-green);
-        opacity: 0.6;
+        color: var(--primary-color);
+        opacity: 0.7;
         margin-bottom: 10px;
     }
 
     .md-empty h6 {
         font-size: 0.9rem;
         font-weight: 600;
-        color: var(--md-text);
+        color: var(--primary-color);
         margin: 0 0 4px;
     }
 
@@ -769,7 +779,10 @@
     <div class="md-col">
         <section class="md-card">
             <div class="md-card-head">
-                <h2 class="md-card-title">Next up</h2>
+                <div>
+                    <h2 class="md-card-title">Next up</h2>
+                    <p class="md-card-sub">Sessions from your timetable.</p>
+                </div>
                 <span class="md-card-count">{{ upcoming_sessions|length }} scheduled</span>
             </div>
 
@@ -862,7 +875,10 @@
     <div class="md-col">
         <section class="md-card">
             <div class="md-card-head">
-                <h2 class="md-card-title">Recent rewards</h2>
+                <div>
+                    <h2 class="md-card-title">Recent rewards</h2>
+                    <p class="md-card-sub">Latest points you earned.</p>
+                </div>
                 <a href="{{ url_for('member.rewards') }}" class="md-link">History</a>
             </div>
 
@@ -898,7 +914,10 @@
         {% if team_membership %}
         <section class="md-card">
             <div class="md-card-head">
-                <h2 class="md-card-title">Your team</h2>
+                <div>
+                    <h2 class="md-card-title">Your team</h2>
+                    <p class="md-card-sub">Your approved team and members.</p>
+                </div>
                 <span class="md-card-count">{{ team_membership.team.members.count() }} members</span>
             </div>
 
@@ -944,7 +963,10 @@
         {% else %}
         <section class="md-card">
             <div class="md-card-head">
-                <h2 class="md-card-title">Team membership</h2>
+                <div>
+                    <h2 class="md-card-title">Team membership</h2>
+                    <p class="md-card-sub">Teams you can join.</p>
+                </div>
             </div>
             <div class="md-empty">
                 <i class="fas fa-user-plus"></i>
