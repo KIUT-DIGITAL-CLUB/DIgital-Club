@@ -282,6 +282,19 @@
         border-radius: 50%;
     }
 
+    .avatar-fallback {
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .avatar-fallback:not([hidden]) {
+        display: flex;
+    }
+
     .member-details { line-height: 1.3; }
 
     .member-name {
@@ -427,8 +440,9 @@
 <div class="guard-of-the-club">
     <div class="guard-crown"><i class="fas fa-crown"></i></div>
     <div class="guard-avatar">
-        {% if top_member[0].profile_image %}
-            <img src="{{ url_for('static', filename='uploads/profiles/' + top_member[0].profile_image) }}" alt="{{ top_member[0].full_name }}">
+        {% if top_member_avatar_url %}
+            <img src="{{ top_member_avatar_url }}" alt="{{ top_member[0].full_name }}">
+            <span class="avatar-fallback" hidden><i class="fas fa-user-shield"></i></span>
         {% else %}
             <i class="fas fa-user-shield"></i>
         {% endif %}
@@ -449,8 +463,9 @@
 {% if my_entry %}
 <div class="guard-of-the-club">
     <div class="guard-avatar">
-        {% if my_entry.member.profile_image %}
-            <img src="{{ url_for('static', filename='uploads/profiles/' + my_entry.member.profile_image) }}" alt="{{ my_entry.member.full_name }}">
+        {% if my_entry.avatar_url %}
+            <img src="{{ my_entry.avatar_url }}" alt="{{ my_entry.member.full_name }}">
+            <span class="avatar-fallback" hidden>{{ my_entry.member.full_name[0]|upper }}</span>
         {% else %}
             <i class="fas fa-user"></i>
         {% endif %}
@@ -505,8 +520,9 @@
                                     <td class="member-cell">
                                         <div class="member-info">
                                             <div class="member-avatar">
-                                                {% if row.member.profile_image %}
-                                                    <img src="{{ url_for('static', filename='uploads/profiles/' + row.member.profile_image) }}" alt="{{ row.member.full_name }}">
+                                                {% if row.avatar_url %}
+                                                    <img src="{{ row.avatar_url }}" alt="{{ row.member.full_name }}">
+                                                    <span class="avatar-fallback" hidden>{{ row.member.full_name[0]|upper }}</span>
                                                 {% else %}
                                                     {{ row.member.full_name[0]|upper }}
                                                 {% endif %}
@@ -646,6 +662,14 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.guard-avatar img, .member-avatar img').forEach(function (img) {
+        img.addEventListener('error', function () {
+            const fallback = this.parentElement.querySelector('.avatar-fallback');
+            this.remove();
+            if (fallback) fallback.hidden = false;
+        }, { once: true });
+    });
+
     const tabIndividualBtn = document.getElementById('tab-individual-btn');
     const tabTeamsBtn = document.getElementById('tab-teams-btn');
     const tabIndividual = document.getElementById('tab-individual');

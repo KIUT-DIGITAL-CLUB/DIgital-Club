@@ -759,6 +759,18 @@ def competitions_rankings():
     ).group_by(Member.id).order_by(db.desc('points')).all()
 
     top_member = points_rows[0] if points_rows else None
+
+    def member_avatar_url(member):
+        if not member or not member.profile_image:
+            return None
+        image = str(member.profile_image).strip()
+        if not image:
+            return None
+        if image.startswith(('http://', 'https://', '/static/', '/')):
+            return image
+        return url_for('static', filename='uploads/profiles/' + image.lstrip('/'))
+
+    top_member_avatar_url = member_avatar_url(top_member[0]) if top_member else None
     warmup_counts = {}
 
     leaderboard = []
@@ -771,6 +783,7 @@ def competitions_rankings():
         entry = {
             'rank': idx,
             'member': member,
+            'avatar_url': member_avatar_url(member),
             'points': int(points or 0),
             'competitions': competitions_count,
             'warmups_done': int(warmup_counts.get(member.id, 0) or 0),
@@ -804,6 +817,7 @@ def competitions_rankings():
         'member/competitions_rankings.html',
         leaderboard=leaderboard,
         top_member=top_member,
+        top_member_avatar_url=top_member_avatar_url,
         teams=team_rows,
         team_members=team_members,
         my_entry=my_entry,

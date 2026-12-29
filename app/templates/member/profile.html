@@ -520,6 +520,7 @@
     <!-- Left Column: Profile Forms -->
     <div class="col-lg-8">
         <form method="POST" action="{{ url_for('member.edit_profile') }}" enctype="multipart/form-data" class="profile-form-grid">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <!-- Hidden file input for avatar -->
             <input type="file" id="profile_image" name="profile_image" accept="image/*" class="d-none" onchange="this.form.submit()">
             

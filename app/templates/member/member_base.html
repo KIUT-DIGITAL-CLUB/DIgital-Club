@@ -124,34 +124,17 @@
                         {% endif %}
                     </a>
 
-                    <div class="dropdown">
-                        <button class="member-avatar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
-                            <span class="member-avatar"><i class="fas fa-user"></i></span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            {% set display_name = current_user.email %}
-                            {% if current_user.member and current_user.member.full_name %}
-                                {% set first_name = current_user.member.full_name.split(' ')[0] %}
-                                {% if first_name %}
-                                    {% set display_name = first_name|lower|capitalize %}
-                                {% endif %}
-                            {% endif %}
-                            <li><span class="dropdown-item-text small text-muted">{{ display_name }}</span></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ url_for('member.profile') }}"><i class="fas fa-user"></i> My Profile</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('member.dashboard') }}"><i class="fas fa-house"></i> Dashboard</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('member.teams_hub') }}"><i class="fas fa-people-group"></i> Teams</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('member.elections_browse') }}"><i class="fas fa-vote-yea"></i> Elections</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('member.notifications') }}"><i class="fas fa-bell"></i> Notifications</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('main.index') }}"><i class="fas fa-globe"></i> View Site</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form method="POST" action="{{ url_for('auth.logout') }}">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit" class="dropdown-item border-0 bg-transparent w-100 text-start"><i class="fas fa-sign-out-alt"></i> Logout</button>
-                                </form>
-                            </li>
-                        </ul>
+                    <div class="member-avatar-display" aria-label="Member profile picture">
+                        {% if current_user.member and current_user.member.profile_image %}
+                        <img
+                            class="member-avatar member-avatar-image"
+                            src="{{ url_for('static', filename='uploads/profiles/' + current_user.member.profile_image) }}"
+                            alt="{{ current_user.member.full_name or 'Member profile picture' }}"
+                            loading="lazy"
+                            decoding="async">
+                        {% else %}
+                        <span class="member-avatar" aria-hidden="true"><i class="fas fa-user"></i></span>
+                        {% endif %}
                     </div>
                 </div>
             </div>
