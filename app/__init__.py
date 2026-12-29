@@ -211,6 +211,11 @@ def create_app():
     app.register_blueprint(member_bp, url_prefix='/member')
     app.register_blueprint(verification_bp)
 
+    @app.route('/favicon.ico')
+    def favicon():
+        # Browsers and web search crawlers ask for /favicon.ico at the site root.
+        return app.send_static_file('favicon.ico')
+
     @app.errorhandler(404)
     def handle_not_found(error):
         if request.path.startswith('/api/'):
