@@ -164,6 +164,10 @@ def dashboard():
     member = current_user.member
     total_points = member.get_total_points()
     competitions_count = CompetitionSubmission.query.filter_by(member_id=member.id).count()
+    competitions_joined = CompetitionEnrollment.query.filter(
+        CompetitionEnrollment.member_id == member.id,
+        CompetitionEnrollment.status != 'disqualified'
+    ).count()
     best_rank = db.session.query(db.func.min(CompetitionSubmission.rank)).filter(
         CompetitionSubmission.member_id == member.id,
         CompetitionSubmission.rank.isnot(None)
@@ -220,6 +224,7 @@ def dashboard():
         competition_notices=notices,
         total_points=total_points,
         competitions_count=competitions_count,
+        competitions_joined=competitions_joined,
         best_rank=best_rank,
         team_membership=team_membership,
         upcoming_sessions=upcoming_sessions,

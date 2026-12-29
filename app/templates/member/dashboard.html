@@ -8,37 +8,59 @@
 {{ super() }}
 <style>
     /* Member dashboard content */
+    .md-page {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .md-page h1.md-title {
+        color: var(--md-text) !important;
+    }
+
+    .md-page :where(.md-card-title, .md-sec-title, .md-comp-title) {
+        color: var(--md-green-dark) !important;
+    }
+
     .md-head {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
         gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 12px;
-    }
-
-    .md-rule {
-        height: 1px;
-        background: var(--md-border);
-        position: relative;
+        flex-wrap: nowrap;
         margin-bottom: 20px;
     }
 
-    .md-rule::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: -1px;
+    .md-head-main {
+        min-width: 0;
+    }
+
+    .md-date {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 2px;
+        font-size: 0.92rem;
+        font-weight: 500;
+        color: var(--md-text);
+    }
+
+    .md-date i {
+        color: var(--md-text-soft);
+        font-size: 0.85rem;
+    }
+
+    .md-underline {
+        display: block;
         width: 72px;
-        height: 2px;
+        height: 3px;
+        margin-top: 14px;
+        border-radius: 999px;
         background: var(--md-green);
-        border-radius: 2px;
     }
 
     .md-title {
-        font-size: 2rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
+        font-size: 1.9rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
         line-height: 1.15;
         color: var(--md-text);
         margin: 0;
@@ -50,21 +72,14 @@
         -webkit-background-clip: border-box !important;
         -webkit-text-fill-color: currentColor !important;
         color: var(--md-text) !important;
-    }
-
-    .md-date {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin: 6px 0 0;
-        font-size: 0.8rem;
-        color: var(--md-text-soft);
+        font-family: 'Inter', sans-serif !important;
     }
 
     .md-head-actions {
         display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
+        gap: 8px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
     }
 
     .md-btn {
@@ -72,14 +87,20 @@
         align-items: center;
         gap: 8px;
         height: 40px;
-        padding: 0 16px;
+        padding: 0 18px;
         border-radius: 999px;
-        font-size: 0.84rem;
+        font-family: inherit;
+        font-size: 0.88rem;
         font-weight: 600;
+        line-height: 1;
         text-decoration: none;
         border: 1px solid transparent;
-        transition: all 0.2s ease;
+        transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
         white-space: nowrap;
+    }
+
+    .md-btn i {
+        font-size: 0.82rem;
     }
 
     .md-btn-outline {
@@ -96,7 +117,7 @@
     .md-btn-solid {
         background: var(--md-green);
         color: #fff;
-        box-shadow: 0 8px 18px rgba(31, 157, 99, 0.25);
+        box-shadow: 0 6px 16px rgba(31, 157, 99, 0.28);
     }
 
     .md-btn-solid:hover {
@@ -107,64 +128,61 @@
     .md-card {
         background: var(--md-card);
         border: 1px solid var(--md-border);
-        border-radius: 20px;
-        box-shadow: 0 8px 26px rgba(16, 38, 29, 0.05);
+        border-radius: 14px;
         min-width: 0;
     }
 
     /* Hero card */
     .md-hero {
-        padding: 22px 24px;
-        margin-bottom: 20px;
+        padding: 22px 24px 14px;
+        margin-bottom: 16px;
     }
 
     .md-hero-top {
         display: flex;
         align-items: flex-start;
-        gap: 28px;
+        gap: 26px;
         flex-wrap: wrap;
     }
 
     .md-hero-stat {
-        min-width: 120px;
+        min-width: 90px;
+        padding-right: 26px;
+    }
+
+    .md-hero-stat + .md-hero-stat {
+        border-left: 1px solid var(--md-border);
+        padding-left: 26px;
     }
 
     .md-stat-label {
         display: flex;
         align-items: center;
-        gap: 6px;
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: var(--primary-color);
-        text-transform: none;
+        gap: 7px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--md-green-dark);
         letter-spacing: 0;
     }
 
     .md-stat-label i {
-        color: var(--primary-color);
-        font-size: 0.8rem;
+        color: var(--md-green);
+        font-size: 0.82rem;
     }
 
     .md-stat-value {
-        font-size: 2.05rem;
+        font-size: 2.1rem;
         font-weight: 700;
-        line-height: 1.1;
+        line-height: 1.15;
         color: var(--md-text);
         margin-top: 4px;
         font-variant-numeric: tabular-nums;
     }
 
     .md-tier {
-        font-size: 0.76rem;
+        font-size: 0.82rem;
         color: var(--md-text-soft);
-        margin-top: 2px;
-    }
-
-    .md-hero-divider {
-        width: 1px;
-        align-self: stretch;
-        min-height: 58px;
-        background: var(--md-border);
+        margin-top: 4px;
     }
 
     .md-hero-link {
@@ -178,9 +196,86 @@
         gap: 6px;
         color: var(--md-green-dark);
         text-decoration: none;
-        font-size: 0.8rem;
+        font-size: 0.88rem;
         font-weight: 600;
         white-space: nowrap;
+    }
+
+    /* Hero footer strip */
+    .md-hero-foot {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+        padding: 14px 0 6px;
+        border-top: 1px solid var(--md-border);
+        font-size: 0.84rem;
+        color: var(--md-text);
+    }
+
+    .md-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1;
+        background: var(--md-green-soft);
+        color: var(--md-green-dark);
+    }
+
+    .md-status-pill.is-bad {
+        background: #fdeceb;
+        color: #b42318;
+    }
+
+    .md-status-pill i {
+        font-size: 0.8rem;
+    }
+
+    .md-foot-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--md-text);
+    }
+
+    .md-foot-item i {
+        font-size: 0.8rem;
+        color: var(--md-green);
+    }
+
+    .md-foot-fee {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-left: auto;
+        padding: 0;
+        border: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--md-green-dark);
+        cursor: pointer;
+    }
+
+    .md-foot-fee:hover {
+        color: var(--md-green);
+        text-decoration: underline;
+    }
+
+    .md-foot-fee i {
+        font-size: 0.82rem;
+        color: var(--md-green);
+    }
+
+    [data-theme="dark"] .md-status-pill.is-bad {
+        background: rgba(255, 138, 122, 0.16);
+        color: #ffb4a6;
     }
 
     .md-link:hover {
@@ -189,8 +284,7 @@
     }
 
     .md-progress {
-        margin-top: 18px;
-        max-width: 460px;
+        margin-top: 16px;
     }
 
     .md-progress-row {
@@ -198,18 +292,18 @@
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        font-size: 0.78rem;
-        color: var(--md-text-soft);
+        font-size: 0.72rem;
+        color: var(--md-green-dark);
         margin-bottom: 8px;
     }
 
     .md-progress-row strong {
-        color: var(--md-text);
+        color: var(--md-green-dark);
         font-weight: 600;
     }
 
     .md-progress-track {
-        height: 8px;
+        height: 7px;
         border-radius: 999px;
         background: var(--md-green-soft);
         overflow: hidden;
@@ -222,84 +316,18 @@
         transition: width 0.4s ease;
     }
 
-    .md-hero-footer {
-        display: flex;
-        align-items: center;
-        gap: 10px 18px;
-        flex-wrap: wrap;
-        margin-top: 16px;
-        padding-top: 14px;
-        border-top: 1px solid var(--md-border);
-        font-size: 0.78rem;
-        color: var(--md-text-soft);
-    }
-
-    .md-meta-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .md-meta-item i {
-        color: var(--md-green);
-    }
-
-    .md-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        font-size: 0.74rem;
-        font-weight: 600;
-        line-height: 1;
-    }
-
-    .md-badge-paid {
-        background: var(--md-green-soft);
-        color: var(--md-green-dark);
-    }
-
-    .md-badge-unpaid {
-        background: #fff0ed;
-        color: #8a2d1e;
-    }
-
-    [data-theme="dark"] .md-badge-unpaid {
-        background: rgba(255, 99, 71, 0.16);
-        color: #ffb4a6;
-    }
-
-    .md-fee-btn {
-        margin-left: auto;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border: none;
-        background: transparent;
-        color: var(--md-green-dark);
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        padding: 4px 0;
-    }
-
-    .md-fee-btn:hover {
-        text-decoration: underline;
-    }
-
     /* Grid */
     .md-grid {
         display: grid;
         grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-        gap: 18px;
+        gap: 16px;
         align-items: start;
     }
 
     .md-col {
         display: flex;
         flex-direction: column;
-        gap: 18px;
+        gap: 14px;
         min-width: 0;
     }
 
@@ -308,24 +336,26 @@
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        padding: 18px 20px 12px;
+        padding: 14px 18px 10px;
     }
 
     .md-card-title {
-        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--md-green-dark);
         margin: 0;
     }
 
-    .md-card-sub {
-        font-size: 0.75rem;
-        color: var(--md-text-soft);
-        margin: 0.15rem 0 0;
+    .md-card-title i {
+        color: var(--md-green);
+        font-size: 0.78rem;
     }
 
     .md-card-count {
-        font-size: 0.76rem;
+        font-size: 0.72rem;
         color: var(--md-text-soft);
         white-space: nowrap;
     }
@@ -338,45 +368,12 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 14px 12px;
+        padding: 12px 10px;
         border-top: 1px solid var(--md-border);
     }
 
     .md-row:first-child {
         border-top: none;
-    }
-
-    .md-row-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        background: var(--md-green-soft);
-        color: var(--md-green-dark);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.9rem;
-        flex-shrink: 0;
-    }
-
-    .md-row-icon.is-warning {
-        background: #fff4e5;
-        color: #b45309;
-    }
-
-    .md-row-icon.is-danger {
-        background: #fff0ed;
-        color: #b42318;
-    }
-
-    [data-theme="dark"] .md-row-icon.is-warning {
-        background: rgba(245, 158, 11, 0.16);
-        color: #fbbf24;
-    }
-
-    [data-theme="dark"] .md-row-icon.is-danger {
-        background: rgba(255, 99, 71, 0.16);
-        color: #ffb4a6;
     }
 
     .md-row-body {
@@ -385,17 +382,17 @@
     }
 
     .md-row-title {
-        font-size: 0.88rem;
+        font-size: 0.8rem;
         font-weight: 600;
-        color: var(--md-text);
-        line-height: 1.35;
+        color: var(--md-green-dark);
+        line-height: 1.4;
         overflow-wrap: anywhere;
     }
 
     .md-row-meta {
-        font-size: 0.75rem;
+        font-size: 0.71rem;
         color: var(--md-text-soft);
-        margin-top: 2px;
+        margin-top: 3px;
         overflow-wrap: anywhere;
     }
 
@@ -404,32 +401,25 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 8px 12px;
-        border-radius: 999px;
-        border: 1px solid var(--md-border);
-        background: var(--md-bg-soft);
-        color: var(--md-text);
-        font-size: 0.73rem;
+        padding: 2px 0;
+        border: none;
+        background: transparent;
+        color: var(--md-green-dark);
+        font-family: inherit;
+        font-size: 0.72rem;
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
-        transition: border-color 0.2s ease, color 0.2s ease;
     }
 
     .md-row-action:hover {
-        border-color: var(--md-green);
-        color: var(--md-green-dark);
-    }
-
-    .md-row-action.is-plain {
-        border-color: transparent;
-        background: transparent;
-        padding: 8px 4px;
+        color: var(--md-green);
+        text-decoration: underline;
     }
 
     .md-reward-points {
         flex-shrink: 0;
-        font-size: 0.88rem;
+        font-size: 0.78rem;
         font-weight: 700;
         color: var(--md-green-dark);
         font-variant-numeric: tabular-nums;
@@ -444,189 +434,57 @@
         color: #ffb4a6;
     }
 
-    .md-card-footer {
-        display: flex;
-        justify-content: flex-end;
-        padding: 10px 20px 16px;
-        border-top: 1px solid var(--md-border);
-    }
-
     .md-empty {
         margin: 0 16px 16px;
-        padding: 28px 16px;
+        padding: 24px 14px;
         text-align: center;
         color: var(--md-text-soft);
         border: 1px dashed var(--md-border);
-        border-radius: 12px;
+        border-radius: 10px;
         background: var(--md-bg-soft);
     }
 
     .md-empty i {
         display: block;
-        font-size: 1.7rem;
-        color: var(--primary-color);
+        font-size: 1.5rem;
+        color: var(--md-green);
         opacity: 0.7;
         margin-bottom: 10px;
     }
 
     .md-empty h6 {
-        font-size: 0.9rem;
+        font-size: 0.82rem;
         font-weight: 600;
-        color: var(--primary-color);
+        color: var(--md-green-dark);
         margin: 0 0 4px;
     }
 
     .md-empty p {
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         margin: 0;
     }
 
     .md-empty .md-btn {
         margin-top: 12px;
-        height: 36px;
-        padding: 0 14px;
-        font-size: 0.76rem;
-    }
-
-    /* Team card */
-    .md-team-top {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 4px 20px 14px;
-    }
-
-    .md-team-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 14px;
-        background: var(--md-green-soft);
-        color: var(--md-green-dark);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1rem;
-        flex-shrink: 0;
-    }
-
-    .md-team-name {
-        font-size: 0.95rem;
-        font-weight: 700;
-        color: var(--md-text);
-        margin-bottom: 2px;
-    }
-
-    .md-team-rating {
-        display: flex;
-        align-items: center;
-        gap: 3px;
-        font-size: 0.74rem;
-        color: var(--md-text-soft);
-    }
-
-    .md-team-rating .fa-star {
+        height: 34px;
         font-size: 0.72rem;
-        color: var(--md-border);
     }
 
-    .md-team-rating .fa-star.is-on {
-        color: #f5b301;
-    }
-
-    .md-team-members {
-        padding: 0 20px 16px;
-    }
-
-    .md-team-members-label {
-        font-size: 0.74rem;
-        color: var(--md-text-soft);
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .md-team-member {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 7px 0;
-    }
-
-    .md-member-avatar {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: var(--md-green-soft);
-        color: var(--md-green-dark);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.72rem;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
-
-    .md-member-name {
-        font-size: 0.82rem;
-        font-weight: 500;
-        color: var(--md-text);
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .md-member-role {
-        margin-left: auto;
-        font-size: 0.66rem;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: var(--md-bg-soft);
-        color: var(--md-text-soft);
-        white-space: nowrap;
-    }
-
-    .md-member-role.is-leader {
-        background: var(--md-green-soft);
-        color: var(--md-green-dark);
-        font-weight: 600;
-    }
-
-    .md-team-actions {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        padding: 0 20px 18px;
-    }
-
-    .md-search-item.is-hidden {
-        display: none;
-    }
-
-    /* Next up spotlight */
+    /* Next up */
     .md-spotlight {
         display: flex;
         align-items: center;
-        gap: 14px;
-        margin: 0 16px 16px;
-        padding: 16px 18px;
-        border: 1px solid var(--md-border);
-        border-radius: 16px;
-        background: var(--md-green-soft);
+        gap: 12px;
+        margin: 0 18px;
+        padding: 12px 0 14px;
         flex-wrap: wrap;
     }
 
     .md-spotlight-icon {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
-        background: var(--md-card);
-        color: var(--md-green-dark);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1rem;
+        width: 22px;
+        text-align: center;
+        color: var(--md-green);
+        font-size: 0.85rem;
         flex-shrink: 0;
     }
 
@@ -636,29 +494,30 @@
     }
 
     .md-spotlight-title {
-        font-size: 0.92rem;
-        font-weight: 700;
-        color: var(--md-text);
-        margin-bottom: 2px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--md-green-dark);
+        margin-bottom: 3px;
         overflow-wrap: anywhere;
     }
 
     .md-spotlight-btn {
         margin-left: auto;
-        height: 36px;
-        background: var(--md-card);
+        border-radius: 999px;
+        height: 32px;
+        font-size: 0.72rem;
     }
 
     /* This week */
     .md-week {
-        padding: 0 8px 10px;
+        padding: 0 18px 4px;
     }
 
     .md-week-row {
         display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 12px 12px;
+        align-items: flex-start;
+        gap: 22px;
+        padding: 12px 0;
         border-top: 1px solid var(--md-border);
     }
 
@@ -667,78 +526,235 @@
     }
 
     .md-week-day {
-        width: 44px;
+        width: 38px;
         flex-shrink: 0;
-        font-size: 0.68rem;
+        padding-top: 2px;
+        font-size: 0.72rem;
         font-weight: 700;
         letter-spacing: 0.04em;
         color: var(--md-green-dark);
+        text-transform: uppercase;
+    }
+
+    .md-week-tag {
+        flex-shrink: 0;
+        padding-top: 2px;
+        font-size: 0.68rem;
+        color: var(--md-text-soft);
+        white-space: nowrap;
+    }
+
+    .md-week-more {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 18px 14px;
+        border-top: 1px solid var(--md-border);
+        color: var(--md-green-dark);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .md-week-more:hover {
+        text-decoration: underline;
     }
 
     /* Active competition */
     .md-comp {
-        padding: 0 20px 18px;
+        padding: 0 18px 16px;
     }
 
     .md-comp-kicker {
-        margin: 0 0 6px;
-        font-size: 0.73rem;
-        font-weight: 600;
-        color: var(--md-green-dark);
+        margin: 0 0 8px;
+        font-size: 0.71rem;
+        color: var(--md-text-soft);
     }
 
     .md-comp-title {
-        margin: 0 0 8px;
-        font-size: 1.02rem;
+        margin: 0 0 14px;
+        font-size: 0.92rem;
         font-weight: 700;
-        color: var(--md-text);
-        line-height: 1.3;
+        color: var(--md-green-dark);
+        line-height: 1.4;
     }
 
-    .md-comp-desc {
-        margin: 0 0 10px;
-        font-size: 0.82rem;
+    .md-comp-meta {
+        margin: 0 0 4px;
+        font-size: 0.71rem;
         color: var(--md-text-soft);
-        line-height: 1.5;
     }
 
     .md-comp-actions {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 16px;
         flex-wrap: wrap;
         margin-top: 14px;
     }
 
     .md-comp-actions .md-btn {
-        height: 36px;
+        height: 32px;
+        font-size: 0.72rem;
+    }
+
+    .md-comp-actions .md-link {
+        font-size: 0.72rem;
+    }
+
+    .md-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        line-height: 1;
+        border: 1px solid var(--md-border);
+        background: var(--md-green-soft);
+        color: var(--md-green-dark);
+    }
+
+    .md-badge::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    /* Right column sections inside one card */
+    .md-stack {
+        overflow: hidden;
+    }
+
+    .md-sec {
+        padding: 14px 18px 16px;
+        border-top: 1px solid var(--md-border);
+    }
+
+    .md-sec:first-child {
+        border-top: none;
+    }
+
+    .md-sec-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .md-sec-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--md-green-dark);
+        margin: 0;
+    }
+
+    .md-sec-title i {
+        color: var(--md-green);
         font-size: 0.78rem;
     }
 
+    .md-rewards {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .md-reward-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 9px 0;
+        border-top: 1px solid var(--md-border);
+    }
+
+    .md-reward-row:first-child {
+        border-top: none;
+        padding-top: 0;
+    }
+
+    .md-reward-row:last-child {
+        padding-bottom: 0;
+    }
+
+    .md-reward-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .md-reward-title {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--md-green-dark);
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .md-reward-meta {
+        font-size: 0.68rem;
+        color: var(--md-text-soft);
+        margin-top: 2px;
+        overflow-wrap: anywhere;
+    }
+
+    .md-pad-text {
+        margin: 10px 0 14px;
+        font-size: 0.72rem;
+        color: var(--md-text-soft);
+        line-height: 1.5;
+    }
+
     .md-comp-pct {
-        font-size: 0.95rem;
+        font-size: 0.82rem;
         font-weight: 700;
         color: var(--md-green-dark);
         font-variant-numeric: tabular-nums;
     }
 
-    /* Shared padding block for small cards */
-    .md-pad {
-        padding: 0 20px 18px;
-    }
-
-    .md-pad-text {
-        margin: 10px 0 14px;
-        font-size: 0.8rem;
-        color: var(--md-text-soft);
-        line-height: 1.5;
-    }
-
     .md-btn-block {
         justify-content: center;
         width: 100%;
-        height: 36px;
-        font-size: 0.78rem;
+        height: 34px;
+        font-size: 0.74rem;
+    }
+
+    .md-team-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+    }
+
+    .md-team-name {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--md-green-dark);
+    }
+
+    .md-team-count {
+        font-size: 0.7rem;
+        color: var(--md-text-soft);
+    }
+
+    .md-team-open {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--md-green-dark);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .md-team-open:hover {
+        text-decoration: underline;
     }
 
     .md-actions-split {
@@ -747,11 +763,31 @@
         justify-content: space-between;
         gap: 10px;
         flex-wrap: wrap;
+        margin-top: 2px;
     }
 
     .md-actions-split .md-btn {
-        height: 36px;
-        font-size: 0.78rem;
+        height: 32px;
+        font-size: 0.72rem;
+    }
+
+    .md-fee-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+        border: none;
+        background: transparent;
+        color: var(--md-text-soft);
+        font-family: inherit;
+        font-size: 0.68rem;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .md-fee-btn:hover {
+        color: var(--md-green-dark);
+        text-decoration: underline;
     }
 
     .fee-modal-list {
@@ -776,40 +812,55 @@
     }
 
     @media (max-width: 640px) {
+        .md-head {
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .md-head-actions {
+            margin-left: auto;
+        }
+
         .md-title {
-            font-size: 1.5rem;
+            font-size: 1.35rem;
+        }
+
+        .md-date {
+            font-size: 0.82rem;
+        }
+
+        .md-btn {
+            height: 34px;
+            padding: 0 14px;
+            font-size: 0.78rem;
+        }
+
+        .md-foot-fee {
+            margin-left: 0;
+        }
+
+        .md-hero-stat + .md-hero-stat {
+            padding-left: 18px;
+        }
+
+        .md-hero-stat {
+            padding-right: 18px;
         }
 
         .md-hero {
-            padding: 18px;
+            padding: 16px;
         }
 
         .md-hero-top {
-            gap: 16px;
+            gap: 20px;
         }
 
-        .md-hero-divider {
+        .md-week-row {
+            gap: 12px;
+        }
+
+        .md-week-tag {
             display: none;
-        }
-
-        .md-row {
-            flex-wrap: wrap;
-        }
-
-        .md-row-body {
-            flex: 1 1 160px;
-        }
-
-        .md-row-action {
-            margin-left: 50px;
-        }
-
-        .md-row-action.is-plain {
-            margin-left: 50px;
-        }
-
-        .md-fee-btn {
-            margin-left: 0;
         }
     }
 </style>
@@ -838,450 +889,367 @@
     {% endif %}
 {% endif %}
 
-<div class="md-head">
-    <div>
-        <h1 class="md-title">Welcome back, {{ member.full_name.split(' ')[0] }}</h1>
-        <p class="md-date">
-            <i class="far fa-calendar"></i>
-            {{ current_date.strftime('%A, %b %d, %Y') }}
-        </p>
-    </div>
-    <div class="md-head-actions">
-        <a href="{{ url_for('member.competitions_weekly') }}" class="md-btn md-btn-outline">
-            <i class="fas fa-trophy"></i> Competitions
-        </a>
-        <a href="{{ url_for('member.sessions_timetable') }}" class="md-btn md-btn-solid">
-            <i class="fas fa-book-open"></i> Learning Hub
-        </a>
-    </div>
-</div>
-<div class="md-rule"></div>
-
-<section class="md-card md-hero">
-    <div class="md-hero-top">
-        <div class="md-hero-stat">
-            <div class="md-stat-label"><i class="fas fa-bolt"></i> Club points</div>
-            <div class="md-stat-value">{{ total_points }}</div>
+<div class="md-page">
+    <div class="md-head">
+        <div class="md-head-main">
+            <h1 class="md-title">Welcome back, {{ member.full_name.split(' ')[0] }}</h1>
+            <div class="md-date">
+                <i class="fas fa-calendar"></i>
+                {{ current_date.strftime('%A, %b %d, %Y') }}
+            </div>
+            <span class="md-underline"></span>
         </div>
-
-        <div class="md-hero-divider"></div>
-
-        <div class="md-hero-stat">
-            <div class="md-stat-label"><i class="fas fa-medal"></i> Club rank</div>
-            <div class="md-stat-value">#{{ best_rank if best_rank else '—' }}</div>
-            <div class="md-tier">Highest achievement</div>
-        </div>
-
-        <a href="{{ url_for('member.competitions_rankings') }}" class="md-link md-hero-link">
-            View club rankings <i class="fas fa-arrow-up-right-from-square"></i>
-        </a>
-    </div>
-
-    {% if period_state.has %}
-    <div class="md-progress">
-        <div class="md-progress-row">
-            <span>{{ period_state.label }}</span>
-            <span>{{ period_state.pct }}% period left</span>
-        </div>
-        <div class="md-progress-track">
-            <div class="md-progress-fill" style="width: {{ period_state.pct }}%"></div>
+        <div class="md-head-actions">
+            <a href="{{ url_for('member.competitions_weekly') }}" class="md-btn md-btn-outline">
+                <i class="fas fa-trophy"></i> Competitions
+            </a>
+            <a href="{{ url_for('member.sessions_timetable') }}" class="md-btn md-btn-solid">
+                <i class="fas fa-book-open"></i> Learning Hub
+            </a>
         </div>
     </div>
-    {% endif %}
 
-    <div class="md-hero-footer">
-        {% if membership_status == 'valid' %}
-        <span class="md-badge md-badge-paid"><i class="fas fa-check-circle"></i> Membership Paid</span>
-        {% else %}
-        <span class="md-badge md-badge-unpaid"><i class="fas fa-times-circle"></i> Membership Not Paid</span>
-        {% endif %}
+    <section class="md-card md-hero">
+        <div class="md-hero-top">
+            <div class="md-hero-stat">
+                <div class="md-stat-label"><i class="fas fa-shield-halved"></i> Club points</div>
+                <div class="md-stat-value">{{ total_points }}</div>
+            </div>
 
-        <span class="md-meta-item">
-            {% if latest_membership_payment %}
-            <i class="far fa-calendar-check"></i>
-            Last paid: {{ latest_membership_payment.payment_date.strftime('%b %d, %Y') }}
+            <div class="md-hero-stat">
+                <div class="md-stat-label"><i class="fas fa-location-dot"></i> Club rank</div>
+                <div class="md-stat-value">#{{ best_rank if best_rank else '—' }}</div>
+                <div class="md-tier">Highest achievement</div>
+            </div>
+
+            <a href="{{ url_for('member.competitions_rankings') }}" class="md-link md-hero-link">
+                View club rankings <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+        </div>
+
+        <div class="md-hero-foot">
+            {% if membership_status == 'valid' %}
+            <span class="md-status-pill">
+                <i class="fas fa-circle-check"></i> Membership Active
+            </span>
             {% else %}
-            <i class="far fa-info-circle"></i>
-            No payment record yet
-            {% endif %}
-        </span>
-
-        <span class="md-meta-item">
-            <i class="fas fa-trophy"></i>
-            {{ competitions_count }} competition{{ '' if competitions_count == 1 else 's' }} joined
-        </span>
-
-        {% if team_membership %}
-        <span class="md-meta-item">
-            <i class="fas fa-users"></i>
-            Team: {{ team_membership.team.name }}
-        </span>
-        {% endif %}
-
-        <button type="button" class="md-fee-btn" data-bs-toggle="modal" data-bs-target="#membershipFeeInfoModal">
-            <i class="fas fa-circle-info"></i> Why membership fee?
-        </button>
-    </div>
-</section>
-
-<div class="md-grid">
-    <!-- Left column -->
-    <div class="md-col">
-        <section class="md-card">
-            <div class="md-card-head">
-                <div>
-                    <h2 class="md-card-title">Next up</h2>
-                    <p class="md-card-sub">Your next session from the timetable.</p>
-                </div>
-                <span class="md-card-count">{{ upcoming_sessions|length }} scheduled</span>
-            </div>
-
-            {% if next_session %}
-            <div class="md-spotlight md-search-item">
-                <div class="md-spotlight-icon">
-                    {% if next_session.mode == 'online' %}
-                    <i class="fas fa-video"></i>
-                    {% else %}
-                    <i class="far fa-calendar"></i>
-                    {% endif %}
-                </div>
-                <div class="md-spotlight-body">
-                    <div class="md-spotlight-title">{{ next_session.topic }}</div>
-                    <div class="md-row-meta">
-                        {{ next_session.category }}
-                        {% if next_session.instructor %}
-                        · {{ next_session.instructor.member.full_name if next_session.instructor.member else next_session.instructor.email.split('@')[0] }}
-                        {% endif %}
-                        · {{ next_session.teaching_minutes or 60 }} minutes
-                        · {{ next_session.session_date.strftime('%d %b %Y') }}
-                    </div>
-                </div>
-                <a href="{{ url_for('member.sessions_timetable') }}" class="md-btn md-btn-outline md-spotlight-btn">
-                    View session <i class="fas fa-arrow-right"></i>
-                </a>
-            </div>
-
-            {% if upcoming_sessions|length > 1 %}
-            <div class="md-list">
-                {% for s in upcoming_sessions[1:4] %}
-                <div class="md-row md-search-item">
-                    <div class="md-row-body">
-                        <div class="md-row-title">{{ s.topic }}</div>
-                        <div class="md-row-meta">
-                            {{ s.session_date.strftime('%a %d %b') }}, {{ s.start_time.strftime('%H:%M') }}
-                            {% if s.location %} · {{ s.location }}{% elif s.mode == 'online' %} · Online{% endif %}
-                        </div>
-                    </div>
-                    <a href="{{ url_for('member.sessions_timetable') }}" class="md-row-action">
-                        View <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
-                {% endfor %}
-            </div>
+            <span class="md-status-pill is-bad">
+                <i class="fas fa-circle-exclamation"></i> Membership Not Paid
+            </span>
             {% endif %}
 
-            <div class="md-card-footer">
-                <a href="{{ url_for('member.sessions_timetable') }}" class="md-link">
-                    Full timetable <i class="fas fa-arrow-right"></i>
-                </a>
-            </div>
+            {% if period_state.has %}
+            <span class="md-foot-item">
+                <i class="fas fa-circle-check"></i>
+                Paid until {{ latest_membership_payment.end_date.strftime('%d %b %Y') }}
+            </span>
             {% else %}
-            <div class="md-empty">
-                <i class="fas fa-calendar-times"></i>
-                <h6>No upcoming sessions</h6>
-                <p>Check back soon for scheduled sessions.</p>
-                <a href="{{ url_for('member.sessions_timetable') }}" class="md-btn md-btn-outline">
-                    <i class="fas fa-book-open"></i> Open Learning Hub
-                </a>
-            </div>
+            <span class="md-foot-item">
+                <i class="fas fa-square-xmark"></i>
+                No payment record yet
+            </span>
             {% endif %}
-        </section>
 
-        {% if week %}
-        <section class="md-card">
-            <div class="md-card-head">
-                <div>
-                    <h2 class="md-card-title">This week</h2>
-                    <p class="md-card-sub">{{ week.title or 'Your week' }}</p>
-                </div>
-                <a href="{{ url_for('member.sessions_timetable') }}" class="md-link">Full timetable</a>
-            </div>
-
-            {% if week_sessions %}
-            <div class="md-week">
-                {% for s in week_sessions %}
-                <div class="md-week-row md-search-item">
-                    <div class="md-week-day">{{ s.session_date.strftime('%a')[:3]|upper }}</div>
-                    <div class="md-row-body">
-                        <div class="md-row-title">{{ s.topic }}</div>
-                        <div class="md-row-meta">
-                            {{ s.start_time.strftime('%H:%M') }} · {{ s.category }}{% if s.location %} · {{ s.location }}{% endif %}
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="md-empty">
-                <i class="fas fa-calendar-day"></i>
-                <h6>No sessions this week</h6>
-                <p>The timetable for this week is empty.</p>
-            </div>
-            {% endif %}
-        </section>
-        {% endif %}
-
-        <section class="md-card">
-            <div class="md-card-head">
-                <div>
-                    <h2 class="md-card-title">Active competition</h2>
-                    <p class="md-card-sub">The competition you can work on now.</p>
-                </div>
-                {% if active_competition %}
-                <span class="md-badge md-badge-paid"><i class="fas fa-circle-check"></i> Enrolled</span>
-                {% endif %}
-            </div>
-
-            {% if active_competition %}
-            <div class="md-comp">
-                <p class="md-comp-kicker">
-                    {{ active_competition.frequency|capitalize }} · Level {{ active_competition.level }} · {{ active_competition.category }}
-                </p>
-                <h3 class="md-comp-title">{{ active_competition.title }}</h3>
-                <p class="md-comp-desc">{{ active_competition.description }}</p>
-                <p class="md-row-meta">
-                    <i class="far fa-clock"></i>
-                    Closes {{ active_competition.ends_at.strftime('%d %b %Y, %H:%M') }}
-                    · {{ active_competition.submission_type|capitalize }} submission
-                </p>
-                <div class="md-comp-actions">
-                    <a href="{{ url_for('member.competition_detail', competition_id=active_competition.id) }}" class="md-btn md-btn-outline">
-                        View brief
-                    </a>
-                    <a href="{{ url_for('member.competition_leaderboard', competition_id=active_competition.id) }}" class="md-btn md-btn-outline">
-                        Leaderboard
-                    </a>
-                    <a href="{{ url_for('member.competitions_weekly') }}" class="md-link">
-                        All competitions <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-            {% else %}
-            <div class="md-empty">
+            <span class="md-foot-item">
                 <i class="fas fa-trophy"></i>
-                <h6>No active competition</h6>
-                <p>Join a competition to start earning points.</p>
-                <a href="{{ url_for('member.competitions_weekly') }}" class="md-btn md-btn-outline">
-                    <i class="fas fa-arrow-right"></i> Browse competitions
-                </a>
-            </div>
-            {% endif %}
-        </section>
+                {{ competitions_joined }} competitions joined
+            </span>
 
-        {% if competition_notices %}
-        <section class="md-card">
-            <div class="md-card-head">
-                <h2 class="md-card-title">Competition notices</h2>
-                <span class="md-card-count">{{ competition_notices|length }} notice{{ '' if competition_notices|length == 1 else 's' }}</span>
-            </div>
-            <div class="md-list">
-                {% for e in competition_notices %}
-                <div class="md-row md-search-item">
-                    <div class="md-row-icon {% if e.status == 'disqualified' %}is-danger{% else %}is-warning{% endif %}">
-                        {% if e.status == 'disqualified' %}
-                        <i class="fas fa-ban"></i>
+            <button type="button" class="md-foot-fee" data-bs-toggle="modal" data-bs-target="#membershipFeeInfoModal">
+                <i class="fas fa-circle-info"></i> Why membership fee?
+            </button>
+        </div>
+    </section>
+
+    <div class="md-grid">
+        <!-- Left column -->
+        <div class="md-col">
+            <section class="md-card">
+                <div class="md-card-head">
+                    <h2 class="md-card-title">Next up</h2>
+                    <span class="md-card-count">{{ upcoming_sessions|length }} scheduled</span>
+                </div>
+
+                {% if next_session %}
+                <div class="md-spotlight md-search-item">
+                    <div class="md-spotlight-icon">
+                        {% if next_session.mode == 'online' %}
+                        <i class="fas fa-video"></i>
                         {% else %}
-                        <i class="fas fa-bell"></i>
+                        <i class="fas fa-book-open"></i>
                         {% endif %}
                     </div>
-                    <div class="md-row-body">
-                        <div class="md-row-title">{{ e.competition.title }}</div>
+                    <div class="md-spotlight-body">
+                        <div class="md-spotlight-title">{{ next_session.topic }}</div>
                         <div class="md-row-meta">
-                            {% if e.status == 'disqualified' %}
-                            {{ e.disqualified_reason or 'Contact admin for details.' }}
-                            {% else %}
-                            {{ e.admin_notice }}
+                            {{ next_session.category }}
+                            {% if next_session.instructor %}
+                            · {{ next_session.instructor.member.full_name if next_session.instructor.member else next_session.instructor.email.split('@')[0] }}
                             {% endif %}
-                        </div>
-                        <div class="md-row-meta">
-                            <i class="far fa-clock"></i>
-                            {% if e.status == 'disqualified' and e.disqualified_at %}
-                            {{ e.disqualified_at.strftime('%b %d, %Y') }}
-                            {% elif e.admin_notice_at %}
-                            {{ e.admin_notice_at.strftime('%b %d, %Y') }}
-                            {% else %}
-                            {{ e.enrolled_at.strftime('%b %d, %Y') }}
-                            {% endif %}
+                            · {{ next_session.teaching_minutes or 60 }} minutes
+                            · {{ next_session.session_date.strftime('%d %b %Y') }}
                         </div>
                     </div>
-                </div>
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
-    </div>
-
-    <!-- Right column -->
-    <div class="md-col">
-        <section class="md-card">
-            <div class="md-card-head">
-                <div>
-                    <h2 class="md-card-title">Recent rewards</h2>
-                    <p class="md-card-sub">Latest points you earned.</p>
-                </div>
-                <a href="{{ url_for('member.rewards') }}" class="md-link">History</a>
-            </div>
-
-            {% if recent_rewards %}
-            <div class="md-list">
-                {% for r in recent_rewards %}
-                <div class="md-row md-search-item">
-                    <div class="md-row-body">
-                        <div class="md-row-title">{{ r.reason }}</div>
-                        <div class="md-row-meta">
-                            {{ r.created_at.strftime('%d %b %Y') }}
-                            {% if r.competition %} · {{ r.competition.title }}{% endif %}
-                        </div>
-                    </div>
-                    <div class="md-reward-points {% if r.points < 0 %}is-negative{% endif %}">
-                        {% if r.points > 0 %}+{% endif %}{{ r.points }}
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="md-empty">
-                <i class="fas fa-gift"></i>
-                <h6>No rewards yet</h6>
-                <p>Participate in competitions to earn points!</p>
-                <a href="{{ url_for('member.competitions_weekly') }}" class="md-btn md-btn-outline">
-                    <i class="fas fa-arrow-right"></i> Join competitions
-                </a>
-            </div>
-            {% endif %}
-        </section>
-
-        <section class="md-card">
-            <div class="md-card-head">
-                <div>
-                    <h2 class="md-card-title">Profile completion</h2>
-                    <p class="md-card-sub">A full profile helps you get picked.</p>
-                </div>
-                <span class="md-comp-pct">{{ profile_completion }}%</span>
-            </div>
-            <div class="md-pad">
-                <div class="md-progress-track">
-                    <div class="md-progress-fill" style="width: {{ profile_completion }}%"></div>
-                </div>
-                <p class="md-pad-text">
-                    {% if profile_missing %}
-                    Add your {{ profile_missing|join(', ') }} to finish your profile.
-                    {% else %}
-                    Every profile field is filled in.
-                    {% endif %}
-                </p>
-                <a href="{{ url_for('member.profile') }}" class="md-btn md-btn-outline md-btn-block">
-                    Edit profile
-                </a>
-            </div>
-        </section>
-
-        {% if team_membership %}
-        <section class="md-card">
-            <div class="md-card-head">
-                <div>
-                    <h2 class="md-card-title">Your team</h2>
-                    <p class="md-card-sub">Your approved team and members.</p>
-                </div>
-                <span class="md-card-count">{{ team_membership.team.members.count() }} members</span>
-            </div>
-
-            <div class="md-team-top">
-                <div class="md-team-icon">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="md-row-body">
-                    <div class="md-team-name">{{ team_membership.team.name }}</div>
-                    <div class="md-team-rating">
-                        {% for i in range(1, 6) %}
-                        <i class="fas fa-star {% if i <= team_membership.team.rating %}is-on{% endif %}"></i>
-                        {% endfor %}
-                        <span class="ms-2">{{ team_membership.team.rating }}/5</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="md-team-members">
-                <div class="md-team-members-label">
-                    <i class="fas fa-users"></i> Team members
-                </div>
-                {% for tm in team_membership.team.members %}
-                <div class="md-team-member">
-                    <div class="md-member-avatar">{{ tm.member.full_name[0]|upper }}</div>
-                    <div class="md-member-name">{{ tm.member.full_name }}</div>
-                    <span class="md-member-role {% if tm.is_leader %}is-leader{% endif %}">
-                        {{ 'Leader' if tm.is_leader else 'Member' }}
-                    </span>
-                </div>
-                {% endfor %}
-            </div>
-
-            <div class="md-team-actions">
-                <a href="{{ url_for('member.competitions_rankings') }}" class="md-btn md-btn-outline">
-                    <i class="fas fa-chart-line"></i> Team rankings
-                </a>
-                <a href="{{ url_for('member.teams_hub') }}" class="md-btn md-btn-outline">
-                    <i class="fas fa-people-group"></i> My team
-                </a>
-            </div>
-        </section>
-        {% else %}
-        <section class="md-card">
-            <div class="md-card-head">
-                <div>
-                    <h2 class="md-card-title">Team membership</h2>
-                    <p class="md-card-sub">Teams you can join.</p>
-                </div>
-            </div>
-            <div class="md-empty">
-                <i class="fas fa-user-plus"></i>
-                <h6>Not in a team</h6>
-                <p>Join a team to collaborate and compete together.</p>
-                <a href="{{ url_for('member.teams_hub') }}" class="md-btn md-btn-solid">
-                    <i class="fas fa-people-group"></i> Browse teams
-                </a>
-            </div>
-        </section>
-        {% endif %}
-
-        <section class="md-card">
-            <div class="md-card-head">
-                <div>
-                    <h2 class="md-card-title">Membership</h2>
-                    <p class="md-card-sub">{{ 'Premium' if membership_status == 'valid' else 'Standard' }}</p>
-                </div>
-                {% if membership_status == 'valid' %}
-                <span class="md-badge md-badge-paid">Active</span>
-                {% else %}
-                <span class="md-badge md-badge-unpaid">Not paid</span>
-                {% endif %}
-            </div>
-            <div class="md-pad">
-                <p class="md-pad-text">
-                    {% if period_state.has %}
-                    {{ period_state.label }}.
-                    {% else %}
-                    You have no membership payment yet.
-                    {% endif %}
-                </p>
-                <div class="md-actions-split">
-                    <a href="{{ url_for('member.membership') }}" class="md-btn md-btn-outline">
-                        Manage membership
+                    <a href="{{ url_for('member.sessions_timetable') }}" class="md-btn md-btn-outline md-spotlight-btn">
+                        View session <i class="fas fa-arrow-right"></i>
                     </a>
-                    <a href="{{ url_for('member.digital_id') }}" class="md-link">Digital ID</a>
                 </div>
-            </div>
-        </section>
+
+                {% if upcoming_sessions|length > 1 %}
+                <div class="md-list">
+                    {% for s in upcoming_sessions[1:3] %}
+                    <div class="md-row md-search-item">
+                        <div class="md-row-body">
+                            <div class="md-row-title">{{ s.topic }}</div>
+                            <div class="md-row-meta">
+                                {{ s.session_date.strftime('%a %d %b') }}, {{ s.start_time.strftime('%H:%M') }}
+                                {% if s.location %} · {{ s.location }}{% elif s.mode == 'online' %} · Online{% endif %}
+                            </div>
+                        </div>
+                        <a href="{{ url_for('member.sessions_timetable') }}" class="md-row-action">
+                            View event <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="md-empty">
+                    <i class="fas fa-calendar-times"></i>
+                    <h6>No upcoming sessions</h6>
+                    <p>Check back soon for scheduled sessions.</p>
+                    <a href="{{ url_for('member.sessions_timetable') }}" class="md-btn md-btn-outline">
+                        <i class="fas fa-book-open"></i> Open Learning Hub
+                    </a>
+                </div>
+                {% endif %}
+            </section>
+
+            {% if week %}
+            <section class="md-card">
+                <div class="md-card-head">
+                    <h2 class="md-card-title">
+                        This week
+                        {% if week.title %} · {{ week.title }}{% endif %}
+                    </h2>
+                    <a href="{{ url_for('member.sessions_timetable') }}" class="md-link">Full timetable</a>
+                </div>
+                <p class="md-comp-kicker" style="padding: 0 18px; margin-bottom: 6px;">
+                    {{ week.week_start.strftime('%d %b') }}–{{ week.week_end.strftime('%d %b') }}
+                </p>
+
+                {% if week_sessions %}
+                <div class="md-week">
+                    {% for s in week_sessions %}
+                    <div class="md-week-row md-search-item">
+                        <div class="md-week-day">{{ s.session_date.strftime('%a')[:3] }}</div>
+                        <div class="md-row-body">
+                            <div class="md-row-title">{{ s.topic }}</div>
+                            <div class="md-row-meta">
+                                {{ s.start_time.strftime('%H:%M') }}–{{ s.get_end_datetime().strftime('%H:%M') }}
+                                {% if s.location %} · {{ s.location }}{% endif %}
+                                {% if s.instructor %}
+                                · {{ s.instructor.member.full_name if s.instructor.member else s.instructor.email.split('@')[0] }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="md-week-tag">{{ s.category }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{{ url_for('member.sessions_instructors') }}" class="md-week-more">
+                    <i class="fas fa-user-tie"></i> See session instructors
+                </a>
+                {% else %}
+                <div class="md-empty">
+                    <i class="fas fa-calendar-day"></i>
+                    <h6>No sessions this week</h6>
+                    <p>The timetable for this week is empty.</p>
+                </div>
+                {% endif %}
+            </section>
+            {% endif %}
+
+            <section class="md-card">
+                <div class="md-card-head">
+                    <h2 class="md-card-title">Active competition</h2>
+                    {% if active_competition %}
+                    <span class="md-badge">{{ active_competition.status|capitalize }}</span>
+                    {% endif %}
+                </div>
+
+                {% if active_competition %}
+                <div class="md-comp">
+                    <p class="md-comp-kicker">
+                        {{ active_competition.frequency|capitalize }} · Level {{ active_competition.level }} · {{ active_competition.category }}
+                    </p>
+                    <h3 class="md-comp-title">{{ active_competition.title }}</h3>
+                    <p class="md-comp-meta">
+                        Closes {{ active_competition.ends_at.strftime('%d %b %Y') }}
+                        · {{ active_competition.submission_type|capitalize }} submission · enrolled
+                    </p>
+                    <div class="md-comp-actions">
+                        <a href="{{ url_for('member.competition_detail', competition_id=active_competition.id) }}" class="md-btn md-btn-outline">
+                            View brief
+                        </a>
+                        <a href="{{ url_for('member.competition_leaderboard', competition_id=active_competition.id) }}" class="md-link">
+                            Leaderboard
+                        </a>
+                        <a href="{{ url_for('member.competitions_weekly') }}" class="md-link">
+                            All competitions <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="md-empty">
+                    <i class="fas fa-trophy"></i>
+                    <h6>No active competition</h6>
+                    <p>Join a competition to start earning points.</p>
+                    <a href="{{ url_for('member.competitions_weekly') }}" class="md-btn md-btn-outline">
+                        <i class="fas fa-arrow-right"></i> Browse competitions
+                    </a>
+                </div>
+                {% endif %}
+            </section>
+
+            {% if competition_notices %}
+            <section class="md-card">
+                <div class="md-card-head">
+                    <h2 class="md-card-title">Competition notices</h2>
+                    <span class="md-card-count">{{ competition_notices|length }} notice{{ '' if competition_notices|length == 1 else 's' }}</span>
+                </div>
+                <div class="md-list">
+                    {% for e in competition_notices %}
+                    <div class="md-row md-search-item">
+                        <div class="md-row-body">
+                            <div class="md-row-title">{{ e.competition.title }}</div>
+                            <div class="md-row-meta">
+                                {% if e.status == 'disqualified' %}
+                                <i class="fas fa-ban"></i> {{ e.disqualified_reason or 'Contact admin for details.' }}
+                                {% else %}
+                                <i class="fas fa-bell"></i> {{ e.admin_notice }}
+                                {% endif %}
+                            </div>
+                            <div class="md-row-meta">
+                                {% if e.status == 'disqualified' and e.disqualified_at %}
+                                {{ e.disqualified_at.strftime('%d %b %Y') }}
+                                {% elif e.admin_notice_at %}
+                                {{ e.admin_notice_at.strftime('%d %b %Y') }}
+                                {% else %}
+                                {{ e.enrolled_at.strftime('%d %b %Y') }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </div>
+
+        <!-- Right column -->
+        <div class="md-col">
+            <section class="md-card md-stack">
+                <div class="md-sec">
+                    <div class="md-sec-head">
+                        <h2 class="md-sec-title">Recent rewards</h2>
+                        <a href="{{ url_for('member.rewards') }}" class="md-link">History</a>
+                    </div>
+
+                    {% if recent_rewards %}
+                    <div class="md-rewards">
+                        {% for r in recent_rewards %}
+                        <div class="md-reward-row md-search-item">
+                            <div class="md-reward-body">
+                                <div class="md-reward-title">{{ r.reason }}</div>
+                                <div class="md-reward-meta">
+                                    {{ r.created_at.strftime('%d %b %Y') }}
+                                    {% if r.competition %} · {{ r.competition.title }}{% endif %}
+                                </div>
+                            </div>
+                            <div class="md-reward-points {% if r.points < 0 %}is-negative{% endif %}">
+                                {% if r.points > 0 %}+{% endif %}{{ r.points }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="md-pad-text" style="margin: 0;">
+                        No rewards yet. Join a competition to earn points.
+                    </p>
+                    {% endif %}
+                </div>
+
+                <div class="md-sec">
+                    <div class="md-sec-head">
+                        <h2 class="md-sec-title">Profile completion</h2>
+                        <span class="md-comp-pct">{{ profile_completion }}%</span>
+                    </div>
+                    <div class="md-progress-track">
+                        <div class="md-progress-fill" style="width: {{ profile_completion }}%"></div>
+                    </div>
+                    <p class="md-pad-text">
+                        {% if profile_missing %}
+                        Add your {{ profile_missing|join(', ') }} to finish your profile.
+                        {% else %}
+                        Every required profile field is filled in.
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('member.profile') }}" class="md-btn md-btn-outline md-btn-block">
+                        Edit profile
+                    </a>
+                </div>
+
+                <div class="md-sec">
+                    {% if team_membership %}
+                    <div class="md-team-line">
+                        <i class="fas fa-users" style="color: var(--md-green); font-size: 0.78rem;"></i>
+                        <span class="md-team-name">{{ team_membership.team.name }}</span>
+                        <span class="md-team-count">{{ team_membership.team.members.count() }} members</span>
+                    </div>
+                    <p class="md-pad-text" style="margin: 0 0 8px;">
+                        You are a member of this team.
+                    </p>
+                    <a href="{{ url_for('member.teams_hub') }}" class="md-team-open">
+                        Open team hub <i class="fas fa-arrow-right"></i>
+                    </a>
+                    {% else %}
+                    <div class="md-team-line">
+                        <i class="fas fa-users" style="color: var(--md-green); font-size: 0.78rem;"></i>
+                        <span class="md-team-name">No team yet</span>
+                    </div>
+                    <p class="md-pad-text" style="margin: 0 0 8px;">
+                        Join a team to collaborate and compete together.
+                    </p>
+                    <a href="{{ url_for('member.teams_hub') }}" class="md-team-open">
+                        Browse teams <i class="fas fa-arrow-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="md-sec">
+                    <div class="md-sec-head">
+                        <h2 class="md-sec-title"><i class="fas fa-star"></i> Membership</h2>
+                        <a href="{{ url_for('member.membership') }}" class="md-link">
+                            {{ 'Premium' if membership_status == 'valid' else 'Standard' }}
+                        </a>
+                    </div>
+                    <p class="md-pad-text" style="margin: 0 0 12px;">
+                        {% if period_state.has %}
+                        Digital Club {{ 'Premium' if membership_status == 'valid' else 'Standard' }} is {{ 'active' if membership_status == 'valid' else 'not active' }} through {{ latest_membership_payment.end_date.strftime('%d %b %Y') }}.
+                        {% else %}
+                        You have no membership payment yet.
+                        {% endif %}
+                    </p>
+                    <div class="md-actions-split">
+                        <a href="{{ url_for('member.membership') }}" class="md-btn md-btn-outline">
+                            Manage membership
+                        </a>
+                        <a href="{{ url_for('member.digital_id') }}" class="md-link">Digital ID</a>
+                    </div>
+                </div>
+            </section>
+        </div>
     </div>
 </div>
 
@@ -1313,22 +1281,4 @@
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-{{ super() }}
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('memberDashboardSearch');
-    if (!searchInput) return;
-    const items = document.querySelectorAll('.md-search-item');
-    searchInput.addEventListener('input', function() {
-        const query = this.value.trim().toLowerCase();
-        items.forEach(function(item) {
-            const text = item.textContent.toLowerCase();
-            item.classList.toggle('is-hidden', query !== '' && !text.includes(query));
-        });
-    });
-});
-</script>
 {% endblock %}
