@@ -843,6 +843,9 @@ def points_transactions():
 @login_required
 def notifications():
     member = current_user.member
+    if not member:
+        flash('Please complete your profile first.', 'warning')
+        return redirect(url_for('member.profile'))
     page = request.args.get('page', 1, type=int)
     query = MemberNotification.query.filter_by(member_id=member.id).order_by(
         MemberNotification.created_at.desc(),
@@ -862,6 +865,9 @@ def notifications():
 @login_required
 def notification_detail(notification_id):
     member = current_user.member
+    if not member:
+        flash('Please complete your profile first.', 'warning')
+        return redirect(url_for('member.profile'))
     notification = MemberNotification.query.filter_by(id=notification_id, member_id=member.id).first_or_404()
     if not notification.is_read:
         notification.is_read = True

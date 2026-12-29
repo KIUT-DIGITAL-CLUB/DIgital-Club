@@ -116,13 +116,6 @@
                                 <i class="fas fa-gauge"></i>
                                 <span>Dashboard</span>
                             </a>
-                            <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="nav-link user-action logout border-0 bg-transparent" role="menuitem">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    <span>Logout</span>
-                                </button>
-                            </form>
                         </div>
                         <div class="nav-item nav-dropdown user-dropdown">
                             <button class="dropdown-toggle user-action" type="button" aria-haspopup="true" aria-expanded="false">
@@ -137,13 +130,6 @@
                                 {% else %}
                                     <li><a href="{{ url_for('member.dashboard') }}" class="dropdown-item profile" role="menuitem"><i class="fas fa-gauge"></i><span>Dashboard</span></a></li>
                                 {% endif %}
-                                <li><div class="dropdown-divider"></div></li>
-                                <li>
-                                    <form method="POST" action="{{ url_for('auth.logout') }}">
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                        <button type="submit" class="dropdown-item logout border-0 bg-transparent w-100 text-start"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
-                                    </form>
-                                </li>
                             </ul>
                         </div>
                         <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">

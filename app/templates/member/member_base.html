@@ -53,9 +53,7 @@
                 <i class="fas fa-ranking-star"></i>
                 <span class="member-nav-label">Rankings</span>
             </a>
-        </nav>
 
-        <div class="member-side-card member-side-bottom">
             {% set profile_endpoints = [
                 'member.profile',
                 'member.edit_profile',
@@ -74,8 +72,19 @@
                 <i class="fas fa-gear"></i>
                 <span class="member-nav-label">Settings</span>
             </a>
+        </nav>
+
+        <div class="member-side-card member-side-bottom">
+            <form method="POST" action="{{ url_for('auth.logout') }}" class="member-logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="member-nav-item member-logout-btn" title="Logout" aria-label="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="member-nav-label">Logout</span>
+                </button>
+            </form>
         </div>
     </aside>
+    <div class="member-sidebar-backdrop" id="memberSidebarBackdrop"></div>
 
     <!-- Member Main Content -->
     <div class="admin-main member-main" id="memberMain">
@@ -162,6 +171,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const main = document.getElementById('memberMain');
     const toggle = document.getElementById('memberSidebarToggle');
     const headerToggle = document.getElementById('memberSidebarToggleHeader');
+    const backdrop = document.getElementById('memberSidebarBackdrop');
+    const toggleIcon = toggle ? toggle.querySelector('i') : null;
     const dropdownToggles = document.querySelectorAll('.admin-nav-dropdown-toggle');
 
     function isMobile() {
@@ -181,10 +192,36 @@ document.addEventListener('DOMContentLoaded', function() {
         main.classList.remove('sidebar-collapsed');
     }
 
+    function syncMobileDrawer() {
+        const open = isMobile() && sidebar.classList.contains('show');
+        if (backdrop) {
+            backdrop.classList.toggle('show', open);
+        }
+        if (toggleIcon) {
+            toggleIcon.classList.toggle('fa-xmark', open);
+            toggleIcon.classList.toggle('fa-table-columns', !open);
+        }
+    }
+
+    if (backdrop) {
+        backdrop.addEventListener('click', function() {
+            sidebar.classList.remove('show');
+            syncMobileDrawer();
+        });
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('show')) {
+            sidebar.classList.remove('show');
+            syncMobileDrawer();
+        }
+    });
+
     if (toggle) {
         toggle.addEventListener('click', function() {
             if (isMobile()) {
                 sidebar.classList.toggle('show');
+                syncMobileDrawer();
             } else {
                 const collapsed = !sidebar.classList.contains('collapsed');
                 applyDesktopState(collapsed);
@@ -197,6 +234,7 @@ document.addEventListener('DOMContentLoaded', function() {
         headerToggle.addEventListener('click', function() {
             if (isMobile()) {
                 sidebar.classList.toggle('show');
+                syncMobileDrawer();
             } else {
                 const collapsed = !sidebar.classList.contains('collapsed');
                 applyDesktopState(collapsed);
@@ -213,6 +251,7 @@ document.addEventListener('DOMContentLoaded', function() {
             sidebar.classList.remove('show');
             applyDesktopState(localStorage.getItem('memberSidebarCollapsed') === 'true');
         }
+        syncMobileDrawer();
     });
 
     function setDropdownHeight(menu, open) {
