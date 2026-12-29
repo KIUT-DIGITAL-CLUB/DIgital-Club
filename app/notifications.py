@@ -135,7 +135,10 @@ def _after_commit(session):
         notif_session.rollback()
         try:
             from flask import current_app
-            current_app.logger.exception('Failed to process member notifications')
+            current_app.logger.exception(
+                'Failed to process member notifications. '
+                'If the error mentions member_notification.batch_id, run: flask db upgrade'
+            )
         except Exception:
             pass
     finally:
