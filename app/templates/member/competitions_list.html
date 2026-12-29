@@ -8,28 +8,272 @@
 {{ super() }}
 <style>
     /* Competition List Specific Styles */
+    .comp-page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+    }
+
+    .comp-page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        color: var(--primary-color);
+        letter-spacing: -0.02em;
+    }
+
+    .comp-rankings-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background: var(--card-bg);
+        color: var(--primary-color);
+        font-size: 0.8rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .comp-rankings-link:hover {
+        border-color: var(--primary-color);
+        background: var(--surface-1);
+    }
+
+    .comp-tabs {
+        display: flex;
+        gap: 1.75rem;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .comp-tab {
+        position: relative;
+        padding: 0.65rem 0.1rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .comp-tab:hover {
+        color: var(--primary-color);
+    }
+
+    .comp-tab.active {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    .comp-tab.active::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        background: var(--primary-color);
+        border-radius: 2px;
+    }
+
+    .comp-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .comp-stat {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 1rem 1.25rem;
+    }
+
+    .comp-stat-label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--primary-color);
+        margin-bottom: 0.2rem;
+    }
+
+    .comp-stat-value {
+        display: block;
+        font-size: 1.6rem;
+        font-weight: 600;
+        line-height: 1.1;
+        color: var(--primary-color);
+    }
+
+    .comp-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 3rem 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px dashed var(--border-color);
+        border-radius: var(--border-radius-md);
+        background: var(--surface-1);
+    }
+
+    .comp-empty i {
+        font-size: 1.9rem;
+        color: var(--primary-color);
+        margin-bottom: 0.9rem;
+    }
+
+    .comp-empty h5 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.4rem;
+    }
+
+    .comp-empty p {
+        max-width: 420px;
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+    }
+
+    .comp-duo {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+        align-items: start;
+        margin-bottom: 1.5rem;
+    }
+
+    .comp-panel {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .comp-panel-head {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .comp-panel-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin: 0;
+    }
+
+    .comp-panel-sub {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin: 0.15rem 0 0;
+    }
+
+    .comp-panel-body {
+        padding: 1.25rem;
+        flex-grow: 1;
+    }
+
+    .comp-panel-empty {
+        font-size: 0.82rem;
+        color: var(--primary-color);
+        margin: 0;
+    }
+
+    .comp-upcoming-item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.7rem 0;
+        border-bottom: 1px solid var(--border-color);
+        text-decoration: none;
+    }
+
+    .comp-upcoming-item:last-child {
+        border-bottom: none;
+    }
+
+    .comp-upcoming-title {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .comp-upcoming-date {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+
+    .comp-entry-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        margin-bottom: 0.9rem;
+    }
+
+    .comp-entry-title i {
+        color: var(--primary-color);
+    }
+
+    .comp-entry-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        margin-bottom: 1rem;
+    }
+
+    .comp-entry-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.82rem;
+    }
+
+    .comp-entry-row span:first-child {
+        color: var(--primary-color);
+    }
+
+    .comp-entry-row span:last-child {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .comp-entry-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.82rem;
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+
+    .comp-entry-link:hover {
+        text-decoration: underline;
+    }
+
     .competition-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
         gap: 1.25rem;
+        margin-bottom: 1.5rem;
     }
-    
-    @media (max-width: 992px) {
-        .competition-grid {
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        }
-    }
-    
-    @media (max-width: 768px) {
-        .competition-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-    
+
     .competition-card {
-        transform: translateY(-3px);
-        border-color: var(--primary-color);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border-color: var(--border-color);
         background: var(--card-bg);
         border: 1px solid var(--border-color);
         border-radius: var(--border-radius-md);
@@ -40,9 +284,8 @@
         height: 100%;
         display: flex;
         flex-direction: column;
-        backdrop-filter: blur(10px);
     }
-    
+
     .competition-card::before {
         content: '';
         position: absolute;
@@ -55,31 +298,24 @@
         transform-origin: left;
         transition: transform 0.4s ease;
     }
-    
+
     .competition-card:hover {
-        transform: translateY(-5px);
+        transform: translateY(-3px);
         border-color: var(--primary-color);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
     }
-    
+
     .competition-card:hover::before {
         transform: scaleX(1);
     }
-    
-    .competition-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 1rem;
-    }
-    
+
     .competition-badges {
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem;
         margin-bottom: 1rem;
     }
-    
+
     .competition-badge {
         font-size: 0.75rem;
         padding: 0.35rem 0.75rem;
@@ -90,31 +326,25 @@
         align-items: center;
         gap: 0.25rem;
     }
-    
+
     .badge-category {
         background: rgba(var(--particle-color), 0.1);
         color: var(--primary-color);
         border: 1px solid rgba(var(--particle-color), 0.3);
     }
-    
+
     .badge-status-ongoing {
-        background: rgba(0, 255, 0, 0.1);
+        background: rgba(0, 200, 100, 0.1);
         color: var(--success-color);
-        border: 1px solid rgba(0, 255, 0, 0.3);
+        border: 1px solid rgba(0, 200, 100, 0.3);
     }
-    
-    .badge-status-past {
-        background: rgba(255, 170, 0, 0.1);
-        color: var(--warning-color);
-        border: 1px solid rgba(255, 170, 0, 0.3);
-    }
-    
+
     .badge-level {
-        background: rgba(255, 0, 255, 0.1);
+        background: rgba(120, 120, 255, 0.1);
         color: var(--secondary-color);
-        border: 1px solid rgba(255, 0, 255, 0.3);
+        border: 1px solid rgba(120, 120, 255, 0.3);
     }
-    
+
     .competition-title {
         font-size: 1.1rem;
         font-weight: 600;
@@ -123,7 +353,7 @@
         line-height: 1.4;
         font-family: 'Fira Code', monospace;
     }
-    
+
     .competition-meta {
         display: flex;
         flex-direction: column;
@@ -131,7 +361,7 @@
         margin-bottom: 1.25rem;
         flex-grow: 1;
     }
-    
+
     .meta-item {
         display: flex;
         align-items: center;
@@ -139,13 +369,13 @@
         font-size: 0.85rem;
         color: var(--text-secondary);
     }
-    
+
     .meta-item i {
         width: 16px;
         color: var(--primary-color);
         opacity: 0.8;
     }
-    
+
     .meta-date-range {
         background: var(--surface-1);
         padding: 0.5rem 0.75rem;
@@ -153,7 +383,7 @@
         border-left: 3px solid var(--primary-color);
         font-size: 0.8rem;
     }
-    
+
     .competition-actions {
         display: flex;
         gap: 0.75rem;
@@ -161,47 +391,7 @@
         padding-top: 1rem;
         border-top: 1px solid var(--border-color);
     }
-    
-    .competition-stats {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-size: 0.8rem;
-        color: var(--text-muted);
-    }
-    
-    .participant-count {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-        padding: 0.25rem 0.5rem;
-        background: var(--surface-1);
-        border-radius: 20px;
-    }
-    
-    .empty-state {
-        grid-column: 1 / -1;
-        text-align: center;
-        padding: 3rem 2rem;
-        color: var(--text-muted);
-        background: var(--surface-1);
-        border-radius: var(--border-radius-md);
-        border: 1px dashed var(--border-color);
-    }
-    
-    .empty-state i {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        opacity: 0.5;
-        color: var(--primary-color);
-    }
-    
-    .empty-state h5 {
-        color: var(--text-primary);
-        margin-bottom: 0.5rem;
-        font-family: 'Fira Code', monospace;
-    }
-    
+
     .pagination-wrapper {
         display: flex;
         justify-content: center;
@@ -266,13 +456,13 @@
         gap: 0.5rem;
         flex-wrap: wrap;
     }
-    
+
     .pagination {
         display: flex;
         gap: 0.5rem;
         align-items: center;
     }
-    
+
     .page-link {
         display: flex;
         align-items: center;
@@ -288,26 +478,26 @@
         transition: all 0.2s ease;
         background: var(--surface-1);
     }
-    
+
     .page-link:hover {
         background: var(--surface-2);
         color: var(--primary-color);
         border-color: var(--primary-color);
     }
-    
+
     .page-item.active .page-link {
         background: var(--gradient-primary);
         color: var(--bg-primary);
         border-color: transparent;
         font-weight: 600;
     }
-    
+
     .page-item.disabled .page-link {
         opacity: 0.5;
         cursor: not-allowed;
         background: var(--surface-5);
     }
-    
+
     .section-header {
         display: flex;
         justify-content: space-between;
@@ -316,129 +506,188 @@
         padding: 1rem;
         border-bottom: 1px solid var(--border-color);
     }
-    
+
     .section-title {
         font-size: 1.25rem;
         font-weight: 600;
         color: var(--text-primary);
         font-family: 'Fira Code', monospace;
     }
-    
+
     .section-subtitle {
         font-size: 0.9rem;
         color: var(--text-muted);
     }
 
-    .view-tabs {
-        display: inline-flex;
-        gap: 0.5rem;
-        align-items: center;
-        flex-wrap: wrap;
+    @media (max-width: 992px) {
+        .competition-grid {
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        }
     }
 
-    .view-tab {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        padding: 0.5rem 0.85rem;
-        border: 1px solid var(--border-color);
-        border-radius: 999px;
-        color: var(--text-secondary);
-        text-decoration: none;
-        font-size: 0.8rem;
-        transition: all 0.2s ease;
-        background: var(--surface-1);
+    @media (max-width: 900px) {
+        .comp-duo {
+            grid-template-columns: 1fr;
+        }
     }
 
-    .view-tab:hover {
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-        background: var(--surface-2);
-    }
+    @media (max-width: 768px) {
+        .competition-grid {
+            grid-template-columns: 1fr;
+        }
 
-    .view-tab.active {
-        background: var(--gradient-primary);
-        color: var(--bg-primary);
-        border-color: transparent;
-        font-weight: 600;
+        .comp-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .comp-page-title {
+            font-size: 1.6rem;
+        }
     }
 </style>
 {% endblock %}
 
 {% block member_content %}
-<div class="admin-card">
-    <div class="section-header">
-        <div>
-            <h5 class="section-title">Ongoing {{ view_label }} Competitions</h5>
-            <div class="section-subtitle">Active competitions you can join right now</div>
-        </div>
-        <div class="view-tabs">
-            <a href="{{ url_for('member.competitions_weekly') }}" class="view-tab {% if view_type == 'weekly' %}active{% endif %}">
-                <i class="fas fa-calendar-week"></i> Weekly
-            </a>
-            <a href="{{ url_for('member.competitions_monthly') }}" class="view-tab {% if view_type == 'monthly' %}active{% endif %}">
-                <i class="fas fa-calendar"></i> Monthly
-            </a>
-        </div>
+<div class="comp-page-head">
+    <h1 class="comp-page-title">Competitions</h1>
+    <a href="{{ url_for('member.competitions_rankings') }}" class="comp-rankings-link">
+        Rankings <i class="fas fa-arrow-right"></i>
+    </a>
+</div>
+
+<nav class="comp-tabs" aria-label="Competition frequency">
+    <a href="{{ url_for('member.competitions_weekly') }}" class="comp-tab {% if view_type == 'weekly' %}active{% endif %}">
+        Weekly Challenges
+    </a>
+    <a href="{{ url_for('member.competitions_monthly') }}" class="comp-tab {% if view_type == 'monthly' %}active{% endif %}">
+        Monthly Challenges
+    </a>
+</nav>
+
+<div class="comp-stats">
+    <div class="comp-stat">
+        <span class="comp-stat-label">Open now</span>
+        <span class="comp-stat-value">{{ ongoing|length }}</span>
     </div>
-    <div class="admin-card-body">
-        {% if ongoing %}
-        <div class="competition-grid">
-            {% for comp in ongoing %}
-            <div class="competition-card">
-                <div class="competition-badges">
-                    <span class="competition-badge badge-category">{{ comp.category }}</span>
-                    <span class="competition-badge badge-status-ongoing">Ongoing</span>
-                    <span class="competition-badge badge-level">Level {{ comp.level }}</span>
-                </div>
-                
-                <h5 class="competition-title">{{ comp.title }}</h5>
-                
-                <div class="competition-meta">
-                    <div class="meta-date-range">
-                        <i class="fas fa-calendar-alt me-2"></i>
-                        {{ comp.starts_at.strftime('%b %d, %Y %H:%M') }} → {{ comp.ends_at.strftime('%b %d, %Y %H:%M') }}
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-user-check"></i>
-                        <span>{{ enrollment_counts.get(comp.id, 0) }} enrolled</span>
-                    </div>
-                    <div class="meta-item">
-                        <i class="fas fa-trophy"></i>
-                        <span>{{ comp.rewards.count() }} reward categories</span>
-                    </div>
-                </div>
-                
-                <div class="competition-actions">
-                    <a href="{{ url_for('member.competition_detail', competition_id=comp.id) }}" class="admin-btn admin-btn-outline admin-btn-sm">
-                        <i class="fas fa-eye"></i> View Details
-                    </a>
-                    {% if comp.status == 'published' %}
-                    <a href="{{ url_for('member.competition_detail', competition_id=comp.id) }}" class="admin-btn admin-btn-primary admin-btn-sm">
-                        <i class="fas fa-arrow-right"></i> Join Now
-                    </a>
-                    {% endif %}
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state">
-            <i class="fas fa-calendar-times"></i>
-            <h5>No Ongoing Competitions</h5>
-            <p>There are no {{ view_label|lower }} competitions running at the moment.<br>Check back soon for new challenges!</p>
-        </div>
-        {% endif %}
+    <div class="comp-stat">
+        <span class="comp-stat-label">Upcoming</span>
+        <span class="comp-stat-value">{{ upcoming|length }}</span>
+    </div>
+    <div class="comp-stat">
+        <span class="comp-stat-label">Completed</span>
+        <span class="comp-stat-value">{{ completed_count }}</span>
     </div>
 </div>
 
-<div class="admin-card mt-4">
+{% if ongoing %}
+<div class="competition-grid">
+    {% for comp in ongoing %}
+    <div class="competition-card">
+        <div class="competition-badges">
+            <span class="competition-badge badge-category">{{ comp.category }}</span>
+            <span class="competition-badge badge-status-ongoing">Ongoing</span>
+            <span class="competition-badge badge-level">Level {{ comp.level }}</span>
+        </div>
+
+        <h5 class="competition-title">{{ comp.title }}</h5>
+
+        <div class="competition-meta">
+            <div class="meta-date-range">
+                <i class="fas fa-calendar-alt me-2"></i>
+                {{ comp.starts_at.strftime('%b %d, %Y %H:%M') }} → {{ comp.ends_at.strftime('%b %d, %Y %H:%M') }}
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-user-check"></i>
+                <span>{{ enrollment_counts.get(comp.id, 0) }} enrolled</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-trophy"></i>
+                <span>{{ comp.rewards.count() }} reward categories</span>
+            </div>
+        </div>
+
+        <div class="competition-actions">
+            <a href="{{ url_for('member.competition_detail', competition_id=comp.id) }}" class="admin-btn admin-btn-outline admin-btn-sm">
+                <i class="fas fa-eye"></i> View Details
+            </a>
+            {% if comp.status == 'published' %}
+            <a href="{{ url_for('member.competition_detail', competition_id=comp.id) }}" class="admin-btn admin-btn-primary admin-btn-sm">
+                <i class="fas fa-arrow-right"></i> Join Now
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="comp-empty">
+    <i class="fas fa-magnifying-glass"></i>
+    <h5>No open competitions</h5>
+    <p>Published competitions appear here while they accept entries.</p>
+</div>
+{% endif %}
+
+<div class="comp-duo">
+    <div class="comp-panel">
+        <div class="comp-panel-head">
+            <h5 class="comp-panel-title">Upcoming</h5>
+            <p class="comp-panel-sub">Scheduled but not yet open.</p>
+        </div>
+        <div class="comp-panel-body">
+            {% if upcoming %}
+            {% for comp in upcoming %}
+            <a href="{{ url_for('member.competition_detail', competition_id=comp.id) }}" class="comp-upcoming-item">
+                <span class="comp-upcoming-title">{{ comp.title }}</span>
+                <span class="comp-upcoming-date">{{ comp.starts_at.strftime('%b %d, %Y') }}</span>
+            </a>
+            {% endfor %}
+            {% else %}
+            <p class="comp-panel-empty">Nothing is scheduled yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="comp-panel">
+        <div class="comp-panel-head">
+            <h5 class="comp-panel-title">Your participation</h5>
+            <p class="comp-panel-sub">From submitted and judged records.</p>
+        </div>
+        <div class="comp-panel-body">
+            {% if latest_entry %}
+            <div class="comp-entry-title">
+                <i class="fas fa-circle-check"></i>
+                <span>Latest entry - {{ latest_entry.competition.title }}</span>
+            </div>
+            <div class="comp-entry-rows">
+                <div class="comp-entry-row">
+                    <span>Rank</span>
+                    <span>{% if latest_entry.rank %}#{{ latest_entry.rank }}{% else %}Not ranked yet{% endif %}</span>
+                </div>
+                <div class="comp-entry-row">
+                    <span>Score</span>
+                    <span>{{ '%g' % (latest_entry.final_score or 0) }}</span>
+                </div>
+                <div class="comp-entry-row">
+                    <span>Points awarded</span>
+                    <span>+{{ latest_entry.points_awarded or 0 }}</span>
+                </div>
+            </div>
+            <a href="{{ url_for('member.competition_detail', competition_id=latest_entry.competition_id) }}" class="comp-entry-link">
+                Open competition <i class="fas fa-arrow-right"></i>
+            </a>
+            {% else %}
+            <p class="comp-panel-empty">You have no {{ view_label|lower }} entries yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
     <div class="section-header">
         <div>
             <h5 class="section-title">Past {{ view_label }} Competitions</h5>
             <div class="section-subtitle">Previous competitions and their results</div>
         </div>
-        
     </div>
     <div class="admin-card-body">
         {% if past.items %}
@@ -474,7 +723,7 @@
                 </tbody>
             </table>
         </div>
-        
+
         {% if past.pages > 1 %}
         <div class="pagination-wrapper">
             <nav aria-label="Past competitions pagination">
@@ -486,7 +735,7 @@
                         </a>
                     </li>
                     {% endif %}
-                    
+
                     {% for p in past.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
                         {% if p %}
                             <li class="page-item {% if p == past.page %}active{% endif %}">
@@ -498,7 +747,7 @@
                             </li>
                         {% endif %}
                     {% endfor %}
-                    
+
                     {% if past.has_next %}
                     <li class="page-item">
                         <a class="page-link" href="{{ url_for(request.endpoint, page=past.next_num) }}">
@@ -510,12 +759,12 @@
             </nav>
         </div>
         {% endif %}
-        
+
         {% else %}
-        <div class="empty-state">
+        <div class="comp-empty">
             <i class="fas fa-history"></i>
-            <h5>No Past Competitions</h5>
-            <p>No {{ view_label|lower }} competitions have been completed yet.<br>Be the first to participate when new ones launch!</p>
+            <h5>No past competitions</h5>
+            <p>No {{ view_label|lower }} competitions have been completed yet.</p>
         </div>
         {% endif %}
     </div>

@@ -1109,6 +1109,34 @@ def _member_ongoing_competitions_for_frequency(frequency, user_id):
     return active_for_members.union(judge_extra).order_by(Competition.ends_at.asc()).all()
 
 
+def _competition_list_extras(frequency):
+    now = app_now_naive()
+    base = _member_visible_competitions().filter(Competition.frequency == frequency)
+    upcoming = base.filter(
+        Competition.status == 'published',
+        Competition.starts_at > now
+    ).order_by(Competition.starts_at.asc()).all()
+    completed_count = base.filter(Competition.status == 'finalized').count()
+    member = getattr(current_user, 'member', None)
+    latest_entry = None
+    if member:
+        latest_entry = (
+            CompetitionSubmission.query
+            .join(Competition, Competition.id == CompetitionSubmission.competition_id)
+            .filter(
+                CompetitionSubmission.member_id == member.id,
+                Competition.frequency == frequency
+            )
+            .order_by(CompetitionSubmission.submitted_at.desc())
+            .first()
+        )
+    return {
+        'upcoming': upcoming,
+        'completed_count': completed_count,
+        'latest_entry': latest_entry,
+    }
+
+
 def _member_can_submit(competition, member, user_id):
     if not member:
         return False, 'Profile required before submitting.'
@@ -1284,7 +1312,8 @@ def competitions_weekly():
         view_type='weekly',
         ongoing=ongoing,
         past=past,
-        enrollment_counts=enrollment_counts
+        enrollment_counts=enrollment_counts,
+        **_competition_list_extras('weekly')
     )
 
 
@@ -1303,7 +1332,8 @@ def competitions_monthly():
         view_type='monthly',
         ongoing=ongoing,
         past=past,
-        enrollment_counts=enrollment_counts
+        enrollment_counts=enrollment_counts,
+        **_competition_list_extras('monthly')
     )
 
 
