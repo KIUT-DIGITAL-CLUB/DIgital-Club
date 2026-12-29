@@ -1,4 +1,4 @@
-﻿{% extends "member/member_base.html" %}
+\ufeff{% extends "member/member_base.html" %}
 
 {% block title %}Settings - Digital Club{% endblock %}
 {% block page_title %}Settings{% endblock %}
@@ -285,6 +285,50 @@
         padding: 1.5rem 1.25rem;
         color: var(--text-muted);
         font-size: .85rem;
+    }
+
+    .st-notice-list {
+        display: flex;
+        flex-direction: column;
+        gap: .6rem;
+        padding: .5rem 0 .25rem;
+    }
+
+    .st-notice-item {
+        display: block;
+        padding: .75rem .9rem;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--surface-2);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color .18s ease, background .18s ease;
+    }
+
+    .st-notice-item.unread {
+        border-left: 3px solid var(--primary-color);
+    }
+
+    .st-notice-item:hover {
+        border-color: var(--primary-color);
+        background: var(--surface-3);
+        color: inherit;
+    }
+
+    .st-notice-title {
+        font-size: .86rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: .25rem;
+    }
+
+    .st-notice-meta {
+        display: flex;
+        align-items: center;
+        gap: .45rem;
+        flex-wrap: wrap;
+        font-size: .74rem;
+        color: var(--text-muted);
     }
 
     @media (max-width: 991px) {
@@ -680,14 +724,37 @@
                     <div class="st-field">
                         <span class="st-label">All notifications</span>
                         <span class="st-value">
-                            <a href="{{ url_for('member.notifications') }}" class="st-btn">
-                                <i class="fas fa-arrow-right"></i> Open notifications
-                            </a>
+                            <span class="st-pill">
+                                <i class="fas fa-list"></i>
+                                {{ member_notification_total if member_notification_total is defined else 0 }}
+                            </span>
                         </span>
                     </div>
                 </div>
+                {% if recent_member_notifications %}
+                <div class="st-card-body">
+                    <div class="st-notice-list">
+                        {% for item in recent_member_notifications %}
+                        <a href="{{ url_for('member_activities.notification_detail', notification_id=item.id) }}" class="st-notice-item {% if not item.is_read %}unread{% endif %}">
+                            <div class="st-notice-title">{{ item.title }}</div>
+                            <div class="st-notice-meta">
+                                <span class="st-pill">{{ item.display_category or 'Club notice' }}</span>
+                                <span>{{ item.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                                {% if not item.is_read %}<span>New</span>{% endif %}
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
                 <div class="st-empty">
-                    Club notices arrive in your notifications list.
+                    No notifications yet. Club notices arrive in your notifications list.
+                </div>
+                {% endif %}
+                <div class="st-actions" style="padding: 0 1.25rem 1.1rem;">
+                    <a href="{{ url_for('member_activities.notifications') }}" class="st-btn solid">
+                        <i class="fas fa-arrow-right"></i> Open notifications
+                    </a>
                 </div>
             </div>
         </section>
