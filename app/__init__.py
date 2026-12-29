@@ -196,11 +196,15 @@ def create_app():
     def load_user(user_id):
         return User.query.get(int(user_id))
     
+    # Register automatic member notification listeners before handling requests.
+    from app import notifications as _member_notifications  # noqa: F401
+
     # Register blueprints (election route modules must import before register_blueprint)
     from app.routes.main import main_bp
     from app.routes.auth import auth_bp
     from app.routes.admin import admin_bp
     from app.routes.member import member_bp
+    from app.routes.member_activities import member_activities_bp
     from app.routes.verification import verification_bp
     from app.routes import election_admin  # noqa: F401
     from app.routes import election_member  # noqa: F401
@@ -208,6 +212,8 @@ def create_app():
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(admin_bp, url_prefix='/admin')
+    # Register before member_bp so the enhanced /member/notifications GET route wins.
+    app.register_blueprint(member_activities_bp, url_prefix='/member')
     app.register_blueprint(member_bp, url_prefix='/member')
     app.register_blueprint(verification_bp)
 

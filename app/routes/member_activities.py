@@ -1,0 +1,176 @@
+"""Member Activities page and enhanced notification routes.
+
+Kept in a separate blueprint so the main member module stays unchanged.
+Registered before member_bp so its /notifications GET route is used.
+"""
+from datetime import datetime
+
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+
+from app import db
+from app.models import (
+    Event,
+    MemberNotification,
+    Project,
+    RSVP,
+)
+
+member_activities_bp = Blueprint('member_activities', __name__)
+
+
+def _notification_category(item):
+    """Derive a clear category label for a notification."""
+    if getattr(item, 'batch_id', None):
+        return 'Club notice'
+    title = item.title or ''
+    if title.startswith('Event check-in') or title.startswith('Points '):
+        return 'Points'
+    if title.startswith('Event '):
+        return 'Event'
+    if title.startswith('Competition ') or title.startswith('Submission '):
+        return 'Competition'
+    if title.startswith('Timetable '):
+        return 'Timetable'
+    if title.startswith('Membership '):
+        return 'Membership'
+    if title.startswith('Team ') or title.startswith('New team') or title.startswith('Added to team'):
+        return 'Team'
+    return 'Club notice'
+
+
+@member_activities_bp.route('/notifications')
+@login_required
+def notifications():
+    member = current_user.member
+    if not member:
+        flash('Please complete your profile first.', 'warning')
+        return redirect(url_for('member.profile'))
+    page = request.args.get('page', 1, type=int)
+    status_filter = request.args.get('status', 'all')
+    if status_filter not in ('all', 'unread'):
+        status_filter = 'all'
+    base_query = MemberNotification.query.filter_by(member_id=member.id)
+    total_count = base_query.count()
+    unread_count = base_query.filter_by(is_read=False).count()
+    query = base_query
+    if status_filter == 'unread':
+        query = query.filter_by(is_read=False)
+    query = query.order_by(
+        MemberNotification.created_at.desc(),
+        MemberNotification.id.desc()
+    )
+    pagination = query.paginate(page=page, per_page=12, error_out=False)
+    for item in pagination.items:
+        item.display_category = _notification_category(item)
+    return render_template(
+        'member/notifications.html',
+        notifications=pagination.items,
+        pagination=pagination,
+        unread_count=unread_count,
+        total_count=total_count,
+        status_filter=status_filter,
+    )
+
+
+@member_activities_bp.route('/notifications/read-all', methods=['POST'])
+@login_required
+def notifications_read_all():
+    member = current_user.member
+    if not member:
+        flash('Please complete your profile first.', 'warning')
+        return redirect(url_for('member.profile'))
+    updated = MemberNotification.query.filter_by(member_id=member.id, is_read=False).update(
+        {'is_read': True, 'read_at': datetime.utcnow()},
+        synchronize_session=False,
+    )
+    db.session.commit()
+    if updated:
+        flash('All notifications marked as read.', 'success')
+    else:
+        flash('You have no unread notifications.', 'info')
+    return redirect(url_for('member_activities.notifications'))
+
+
+@member_activities_bp.route('/notifications/<int:notification_id>', methods=['GET'])
+@login_required
+def notification_detail(notification_id):
+    member = current_user.member
+    if not member:
+        flash('Please complete your profile first.', 'warning')
+        return redirect(url_for('member.profile'))
+    notification = MemberNotification.query.filter_by(
+        id=notification_id, member_id=member.id
+    ).first_or_404()
+    if not notification.is_read:
+        notification.is_read = True
+        notification.read_at = datetime.utcnow()
+        db.session.commit()
+    notification.display_category = _notification_category(notification)
+    return render_template('member/notification_detail.html', notification=notification)
+
+
+@member_activities_bp.route('/activities')
+@login_required
+def activities():
+    member = current_user.member
+    if not member:
+        flash('Please complete your profile first.', 'warning')
+        return redirect(url_for('member.profile'))
+
+    tab = request.args.get('tab', 'events')
+    if tab not in ('events', 'projects'):
+        tab = 'events'
+
+    now = datetime.utcnow()
+    query = Event.query.filter(Event.target_audience.in_(['members', 'paid_members']))
+    if not (member and member.has_valid_membership()):
+        query = query.filter(Event.target_audience == 'members')
+    events_all = query.order_by(Event.event_date.asc()).all()
+    upcoming_events = [e for e in events_all if e.event_date >= now]
+    past_events = [e for e in events_all if e.event_date < now]
+
+    my_rsvps = {}
+    if events_all:
+        rsvps = RSVP.query.filter(
+            RSVP.member_id == member.id,
+            RSVP.event_id.in_([e.id for e in events_all]),
+        ).all()
+        my_rsvps = {r.event_id: r for r in rsvps}
+
+    events_filter = request.args.get('events', 'upcoming')
+    if events_filter not in ('upcoming', 'past'):
+        events_filter = 'upcoming'
+
+    project_q = (request.args.get('q') or '').strip()
+    project_visibility = request.args.get('visibility', 'all')
+    if project_visibility not in ('all', 'public', 'private'):
+        project_visibility = 'all'
+    projects_query = Project.query.filter_by(member_id=member.id)
+    if project_q:
+        like = f'%{project_q}%'
+        projects_query = projects_query.filter(db.or_(
+            Project.title.ilike(like),
+            Project.description.ilike(like),
+            Project.technologies.ilike(like),
+        ))
+    if project_visibility == 'public':
+        projects_query = projects_query.filter(Project.is_public.is_(True))
+    elif project_visibility == 'private':
+        projects_query = projects_query.filter(Project.is_public.is_(False))
+    projects = projects_query.order_by(Project.created_at.desc()).all()
+    total_projects = Project.query.filter_by(member_id=member.id).count()
+
+    return render_template(
+        'member/activities.html',
+        tab=tab,
+        events_filter=events_filter,
+        upcoming_events=upcoming_events,
+        past_events=past_events,
+        my_rsvps=my_rsvps,
+        projects=projects,
+        total_projects=total_projects,
+        project_q=project_q,
+        project_visibility=project_visibility,
+        now=now,
+    )
