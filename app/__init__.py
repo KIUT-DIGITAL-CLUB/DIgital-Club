@@ -108,17 +108,31 @@ def create_app():
     @app.context_processor
     def inject_member_notification_counts():
         unread_member_notifications = 0
+        member_notification_total = 0
+        recent_member_notifications = []
         try:
             from app.models import MemberNotification
             if current_user.is_authenticated and current_user.role != 'admin' and getattr(current_user, 'member', None):
-                unread_member_notifications = MemberNotification.query.filter_by(
-                    member_id=current_user.member.id,
-                    is_read=False
-                ).count()
+                member_id = current_user.member.id
+                base = MemberNotification.query.filter_by(member_id=member_id)
+                unread_member_notifications = base.filter_by(is_read=False).count()
+                member_notification_total = base.count()
+                recent_member_notifications = base.order_by(
+                    MemberNotification.created_at.desc(),
+                    MemberNotification.id.desc(),
+                ).limit(4).all()
+                from app.routes.member_activities import _notification_category
+                for item in recent_member_notifications:
+                    item.display_category = _notification_category(item)
         except Exception:
+            db.session.rollback()
             unread_member_notifications = 0
+            member_notification_total = 0
+            recent_member_notifications = []
         return {
-            'unread_member_notifications': unread_member_notifications
+            'unread_member_notifications': unread_member_notifications,
+            'member_notification_total': member_notification_total,
+            'recent_member_notifications': recent_member_notifications,
         }
 
     @app.context_processor
