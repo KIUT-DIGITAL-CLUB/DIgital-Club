@@ -1,974 +1,858 @@
 ﻿{% extends "member/member_base.html" %}
 
-{% block title %}Profile - Digital Club{% endblock %}
-{% block page_title %}Profile{% endblock %}
-{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Profile</span>{% endblock %}
+{% block title %}Settings - Digital Club{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Settings</span>{% endblock %}
 
 {% block extra_head %}
 {{ super() }}
 <style>
-    /* Profile Page Specific Styles */
-    .profile-header {
-        background: var(--gradient-secondary);
-        border-radius: var(--border-radius-md);
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid var(--border-color);
-        position: relative;
-        overflow: hidden;
+    /* Settings page */
+    .st-head {
+        margin-bottom: 1.25rem;
     }
-    
-    .profile-header::before {
+
+    .st-title {
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin: 0 0 .85rem;
+        letter-spacing: -.01em;
+    }
+
+    .st-head-line {
+        position: relative;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--border-color);
+        max-width: 100%;
+    }
+
+    .st-head-line::before {
         content: '';
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: var(--gradient-primary);
+        inset: 0;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--primary-color), transparent);
+        opacity: .55;
     }
-    
-    .profile-avatar-section {
-        display: flex;
-        align-items: center;
+
+    .st-shell {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
         gap: 1.5rem;
-        margin-bottom: 1.5rem;
-        flex-wrap: wrap;
+        align-items: start;
     }
-    
-    .avatar-container {
-        position: relative;
-    }
-    
-    .member-profile-avatar {
-        width: 120px;
-        height: 120px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 3px solid var(--border-color);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-        transition: all 0.3s ease;
-    }
-    
-    .member-profile-avatar.fallback {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, var(--surface-2), var(--surface-1));
-        color: var(--primary-color);
-        font-size: 3rem;
-        border: 3px solid var(--border-color);
-    }
-    
-    .avatar-upload-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        background: rgba(0, 0, 0, 0.6);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-        cursor: pointer;
-    }
-    
-    .avatar-container:hover .avatar-upload-overlay {
-        opacity: 1;
-    }
-    
-    .avatar-upload-overlay i {
-        color: white;
-        font-size: 1.5rem;
-    }
-    
-    .avatar-info {
-        flex: 1;
-        min-width: 200px;
-    }
-    
-    .profile-name {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin-bottom: 0.25rem;
-    }
-    
-    .profile-title {
-        font-size: 0.95rem;
-        color: var(--text-secondary);
-        margin-bottom: 0.5rem;
-    }
-    
-    .profile-stats {
-        display: flex;
-        gap: 1rem;
-        flex-wrap: wrap;
-        margin-top: 0.75rem;
-    }
-    
-    .profile-stat {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.85rem;
-        color: var(--text-muted);
-    }
-    
-    .profile-stat i {
-        color: var(--primary-color);
-        width: 16px;
-    }
-    
-    .profile-form-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 1.5rem;
-    }
-    
-    .form-section {
-        background: var(--surface-1);
-        border-radius: var(--border-radius-md);
-        padding: 1.5rem;
-        border: 1px solid var(--border-color);
-        margin-bottom: 1.5rem;
-        transition: all 0.3s ease;
-    }
-    
-    .form-section:hover {
-        border-color: var(--primary-color);
-        background: var(--surface-2);
-    }
-    
-    .section-header {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 1.25rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid var(--border-color);
-    }
-    
-    .section-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: var(--surface-2);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--primary-color);
-        font-size: 1rem;
-        border: 1px solid var(--border-color);
-    }
-    
-    .section-title {
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--text-primary);
-        margin: 0;
-    }
-    
-    .section-subtitle {
-        font-size: 0.8rem;
-        color: var(--text-muted);
-        margin-top: 0.25rem;
-    }
-    
-    .form-group {
-        margin-bottom: 1rem;
-    }
-    
-    .form-label {
-        display: block;
-        margin-bottom: 0.5rem;
-        font-weight: 500;
-        color: var(--text-primary);
-        font-size: 0.85rem;
-        font-family: 'Fira Code', monospace;
-    }
-    
-    .form-control-icon {
-        position: relative;
-    }
-    
-    .form-control-icon i {
-        position: absolute;
-        left: 1rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--text-muted);
-        font-size: 0.9rem;
-    }
-    
-    .form-control-icon input,
-    .form-control-icon select,
-    .form-control-icon textarea {
-        padding-left: 2.5rem;
-    }
-    
-    .social-links-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1rem;
-    }
-    
-    .social-link-input {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.75rem;
-        background: var(--surface-2);
-        border-radius: var(--border-radius-sm);
-        border: 1px solid var(--border-color);
-        transition: all 0.2s ease;
-    }
-    
-    .social-link-input:hover {
-        border-color: var(--primary-color);
-        background: var(--surface-3);
-    }
-    
-    .social-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: var(--surface-1);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-primary);
-        font-size: 1.1rem;
-        flex-shrink: 0;
-    }
-    
-    .social-icon.github { color: #333; }
-    .social-icon.linkedin { color: #0077b5; }
-    .social-icon.twitter { color: #1da1f2; }
-    
-    .social-input {
-        flex: 1;
-        background: transparent;
-        border: none;
-        color: var(--text-primary);
-        font-size: 0.9rem;
-        outline: none;
-    }
-    
-    .social-input::placeholder {
-        color: var(--text-muted);
-    }
-    
-    .password-form {
-        background: var(--surface-1);
-        border-radius: var(--border-radius-md);
-        padding: 1.5rem;
-        border: 1px solid var(--border-color);
-        margin-top: 1.5rem;
-    }
-    
-    .password-strength {
-        height: 4px;
-        background: var(--surface-2);
-        border-radius: 2px;
-        margin-top: 0.25rem;
-        overflow: hidden;
-    }
-    
-    .password-strength-bar {
-        height: 100%;
-        width: 0%;
-        background: var(--error-color);
-        transition: width 0.3s ease, background-color 0.3s ease;
-    }
-    
-    .password-strength-bar.weak { width: 33%; background: var(--error-color); }
-    .password-strength-bar.fair { width: 66%; background: var(--warning-color); }
-    .password-strength-bar.strong { width: 100%; background: var(--success-color); }
-    
-    .digital-id-card {
-        background: var(--surface-1);
-        border-radius: var(--border-radius-md);
-        padding: 1.5rem;
-        border: 1px solid var(--border-color);
-        text-align: center;
-        margin-bottom: 1.5rem;
-        transition: all 0.3s ease;
-    }
-    
-    .digital-id-card:hover {
-        border-color: var(--primary-color);
-        transform: translateY(-2px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    }
-    
-    .digital-id-preview {
-        width: 100%;
-        max-width: 300px;
-        border-radius: var(--border-radius-sm);
-        border: 1px solid var(--border-color);
-        margin: 0 auto 1.5rem;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
-    }
-    
-    .digital-id-preview:hover {
-        transform: scale(1.02);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    }
-    
-    .id-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        background: var(--gradient-primary);
-        border-radius: 50px;
-        color: var(--bg-primary);
-        font-weight: 600;
-        font-family: 'Fira Code', monospace;
-        font-size: 0.9rem;
-        margin-bottom: 1rem;
-    }
-    
-    .id-actions {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-        gap: 0.75rem;
-        margin-top: 1.5rem;
-    }
-    
-    .id-action-btn {
+
+    .st-nav {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 1rem;
-        background: var(--surface-2);
-        border: 1px solid var(--border-color);
-        border-radius: var(--border-radius-sm);
-        color: var(--text-secondary);
-        text-decoration: none;
-        transition: all 0.2s ease;
+        gap: .3rem;
+        position: sticky;
+        top: 1rem;
     }
-    
-    .id-action-btn:hover {
-        background: var(--surface-3);
+
+    .st-tab {
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        width: 100%;
+        padding: .68rem .95rem;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
         color: var(--primary-color);
-        border-color: var(--primary-color);
-        transform: translateY(-2px);
+        font-size: .9rem;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        transition: background .18s ease, color .18s ease;
     }
-    
-    .id-action-btn i {
-        font-size: 1.25rem;
-        margin-bottom: 0.25rem;
+
+    .st-tab i {
+        width: 18px;
+        font-size: .9rem;
+        text-align: center;
     }
-    
-    .id-action-btn span {
-        font-size: 0.8rem;
-        font-weight: 500;
-    }
-    
-    .profile-actions {
-        display: flex;
-        gap: 1rem;
-        margin-top: 1.5rem;
-        flex-wrap: wrap;
-    }
-    
-    .progress-indicator {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-top: 1rem;
-        padding: 0.75rem;
+
+    .st-tab:hover {
         background: var(--surface-2);
-        border-radius: var(--border-radius-sm);
-        border: 1px solid var(--border-color);
     }
-    
-    .progress-bar {
-        flex: 1;
-        height: 6px;
-        background: var(--surface-3);
-        border-radius: 3px;
+
+    .st-tab.active {
+        background: var(--primary-color);
+        color: var(--bg-primary, #fff);
+    }
+
+    .st-panel {
+        display: none;
+    }
+
+    .st-panel.active {
+        display: block;
+    }
+
+    .st-card {
+        background: var(--card-bg, var(--surface-1));
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        margin-bottom: 1.25rem;
         overflow: hidden;
     }
-    
-    .progress-fill {
+
+    .st-card-head {
+        padding: .95rem 1.25rem;
+        border-bottom: 1px solid var(--border-color);
+        font-size: .95rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .st-card-body {
+        padding: .35rem 1.25rem .75rem;
+    }
+
+    .st-field {
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr);
+        gap: .35rem 1rem;
+        align-items: center;
+        padding: .8rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .st-field:last-child {
+        border-bottom: none;
+    }
+
+    .st-label {
+        font-size: .85rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .st-label .required-marker {
+        color: var(--error-color, #e5484d);
+    }
+
+    .st-field .admin-form-control {
+        width: 100%;
+    }
+
+    .st-hint {
+        grid-column: 2;
+        font-size: .75rem;
+        color: var(--text-muted);
+    }
+
+    .st-value {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .st-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .3rem .75rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--surface-2);
+        color: var(--primary-color);
+        font-size: .8rem;
+        font-weight: 500;
+    }
+
+    .st-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .85rem 1.25rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .st-row:last-child {
+        border-bottom: none;
+    }
+
+    .st-row h6 {
+        margin: 0;
+        font-size: .85rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .st-row p {
+        margin: .15rem 0 0;
+        font-size: .78rem;
+        color: var(--text-muted);
+    }
+
+    .st-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .5rem .95rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--surface-2);
+        color: var(--primary-color);
+        font-size: .82rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color .18s ease, background .18s ease;
+    }
+
+    .st-btn:hover {
+        border-color: var(--primary-color);
+        background: var(--surface-3);
+        color: var(--primary-color);
+    }
+
+    .st-btn.solid {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--bg-primary, #fff);
+    }
+
+    .st-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+        padding: .25rem 0 1.25rem;
+    }
+
+    .st-avatar-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: .85rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .st-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--border-color);
+        background: var(--surface-2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-color);
+        font-size: 1.35rem;
+        flex-shrink: 0;
+    }
+
+    .st-id-preview {
+        width: 100%;
+        max-width: 260px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 1rem;
+    }
+
+    .st-id-empty {
+        background: var(--surface-2);
+        padding: 2rem 1rem;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: .85rem;
+    }
+
+    .st-password-strength {
+        height: 4px;
+        background: var(--surface-3);
+        border-radius: 2px;
+        margin-top: .3rem;
+        overflow: hidden;
+    }
+
+    .st-password-strength .password-strength-bar {
         height: 100%;
-        background: var(--gradient-primary);
-        border-radius: 3px;
-        width: var(--progress-width, 0%);
-        transition: width 0.3s ease;
+        width: 0;
+        border-radius: 2px;
+        transition: width .3s ease, background-color .3s ease;
     }
-    
-    .progress-text {
-        font-size: 0.8rem;
+
+    .st-password-strength .weak { width: 33%; background: var(--error-color, #e5484d); }
+    .st-password-strength .fair { width: 66%; background: var(--warning-color, #f5a524); }
+    .st-password-strength .strong { width: 100%; background: var(--success-color, #17c964); }
+
+    .st-empty {
+        padding: 1.5rem 1.25rem;
         color: var(--text-muted);
-        min-width: 60px;
-        text-align: right;
+        font-size: .85rem;
     }
-    
-    .input-hint {
-        display: block;
-        margin-top: 0.25rem;
-        font-size: 0.75rem;
-        color: var(--text-muted);
-    }
-    
-    .required-marker {
-        color: var(--error-color);
-        margin-left: 2px;
-    }
-    
-    @media (max-width: 768px) {
-        .profile-avatar-section {
-            flex-direction: column;
-            text-align: center;
-        }
-        
-        .avatar-info {
-            text-align: center;
-        }
-        
-        .profile-stats {
-            justify-content: center;
-        }
-        
-        .profile-form-grid {
+
+    @media (max-width: 991px) {
+        .st-shell {
             grid-template-columns: 1fr;
         }
-        
-        .id-actions {
-            grid-template-columns: 1fr 1fr;
+
+        .st-nav {
+            position: static;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: .4rem;
         }
-        
-        .profile-actions {
+
+        .st-tab {
+            width: auto;
+            padding: .5rem .85rem;
+            font-size: .82rem;
+            border: 1px solid var(--border-color);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .st-field {
+            grid-template-columns: 1fr;
+        }
+
+        .st-hint {
+            grid-column: 1;
+        }
+
+        .st-row {
             flex-direction: column;
-        }
-        
-        .profile-actions .admin-btn {
-            width: 100%;
+            align-items: flex-start;
         }
     }
 </style>
 {% endblock %}
 
 {% block member_content %}
-<div class="profile-header">
-    <div class="profile-avatar-section">
-        <div class="avatar-container">
-            {% if member and member.profile_image %}
-                <img src="{{ url_for('static', filename='uploads/profiles/' + member.profile_image) }}" 
-                     alt="{{ member.full_name }}" 
-                     class="member-profile-avatar" 
-                     loading="lazy" 
-                     decoding="async">
-            {% else %}
-                <div class="member-profile-avatar fallback">
-                    <i class="fas fa-user"></i>
-                </div>
-            {% endif %}
-            <label for="profile_image" class="avatar-upload-overlay">
-                <i class="fas fa-camera"></i>
-            </label>
-        </div>
-        
-        <div class="avatar-info">
-            <h1 class="profile-name">{{ member.full_name if member else 'New Member' }}</h1>
-            {% if member and member.title %}
-                <div class="profile-title">{{ member.title }}</div>
-            {% endif %}
-            
-            {% if member and member.member_id_number %}
-                <div class="id-badge">
-                    <i class="fas fa-id-card"></i>
-                    ID: {{ member.member_id_number }}
-                </div>
-            {% endif %}
-            
-            <div class="profile-stats">
-                <div class="profile-stat">
-                    <i class="fas fa-graduation-cap"></i>
-                    <span>{{ member.course or 'No course set' }}</span>
-                </div>
-                <div class="profile-stat">
-                    <i class="fas fa-calendar-alt"></i>
-                    <span>{{ member.year or 'No year set' }}</span>
-                </div>
-                <div class="profile-stat">
-                    <i class="fas fa-user-tag"></i>
-                    <span>{{ member.status|title if member else 'Unknown' }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="progress-indicator">
-        <div class="progress-bar">
-            <div class="progress-fill" style="--progress-width: 75%;"></div>
-        </div>
-        <div class="progress-text">Profile 75% complete</div>
-    </div>
+<div class="st-head">
+    <h1 class="st-title">Settings</h1>
+    <div class="st-head-line"></div>
 </div>
 
-<div class="row g-4">
-    <!-- Left Column: Profile Forms -->
-    <div class="col-lg-8">
-        <form method="POST" action="{{ url_for('member.edit_profile') }}" enctype="multipart/form-data" class="profile-form-grid">
+<div class="st-shell">
+    <!-- Settings navigation -->
+    <nav class="st-nav" aria-label="Settings sections">
+        <button type="button" class="st-tab active" data-st-tab="general">
+            <i class="fas fa-gear"></i> General
+        </button>
+        <button type="button" class="st-tab" data-st-tab="account">
+            <i class="fas fa-user"></i> Account
+        </button>
+        <button type="button" class="st-tab" data-st-tab="security">
+            <i class="fas fa-lock"></i> Security
+        </button>
+        <button type="button" class="st-tab" data-st-tab="digital-id">
+            <i class="fas fa-id-card"></i> Digital ID
+        </button>
+        <button type="button" class="st-tab" data-st-tab="notifications">
+            <i class="fas fa-bell"></i> Notifications
+        </button>
+        <button type="button" class="st-tab" data-st-tab="membership">
+            <i class="fas fa-crown"></i> Membership
+        </button>
+        <button type="button" class="st-tab" data-st-tab="appearance">
+            <i class="fas fa-palette"></i> Appearance
+        </button>
+    </nav>
+
+    <div class="st-panels">
+        <!-- GENERAL -->
+        <form method="POST" action="{{ url_for('member.edit_profile') }}" enctype="multipart/form-data" id="settingsForm">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <!-- Hidden file input for avatar -->
             <input type="file" id="profile_image" name="profile_image" accept="image/*" class="d-none" onchange="this.form.submit()">
-            
-            <!-- Personal Information Section -->
-            <div class="form-section">
-                <div class="section-header">
-                    <div class="section-icon">
-                        <i class="fas fa-user-circle"></i>
-                    </div>
-                    <div>
-                        <h5 class="section-title">Personal Information</h5>
-                        <div class="section-subtitle">Your basic profile details</div>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="full_name">
-                        Full Name <span class="required-marker">*</span>
-                    </label>
-                    <div class="form-control-icon">
-                        <i class="fas fa-user"></i>
-                        <input type="text" 
-                               class="admin-form-control" 
-                               id="full_name" 
-                               name="full_name" 
-                               autocomplete="name"
-                               value="{{ member.full_name if member else '' }}" 
-                               required
-                               placeholder="Enter your full name">
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="title">Professional Title</label>
-                    <div class="form-control-icon">
-                        <i class="fas fa-briefcase"></i>
-                        <input type="text" 
-                               class="admin-form-control" 
-                               id="title" 
-                               name="title" 
-                               autocomplete="organization-title"
-                               value="{{ member.title if member else '' }}" 
-                               placeholder="e.g., Software Developer">
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="bio">Bio</label>
-                    <div class="form-control-icon">
-                        <i class="fas fa-file-alt"></i>
-                        <textarea class="admin-form-control" 
-                                  id="bio" 
-                                  name="bio" 
-                                  rows="3" 
-                                  placeholder="Tell us about your skills, interests, and goals...">{{ member.bio if member else '' }}</textarea>
-                    </div>
-                    <div class="input-hint">Share a brief introduction about yourself</div>
-                </div>
-            </div>
-            
-            <!-- Academic Information Section -->
-            <div class="form-section">
-                <div class="section-header">
-                    <div class="section-icon">
-                        <i class="fas fa-graduation-cap"></i>
-                    </div>
-                    <div>
-                        <h5 class="section-title">Academic Information</h5>
-                        <div class="section-subtitle">Your educational background</div>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="course">Course</label>
-                    <div class="form-control-icon">
-                        <i class="fas fa-book"></i>
-                        <select name="course" id="course" class="admin-form-control" required>
-                            <option value="">Select your program</option>
-                            <option value="Bachelor of Computer Science" {% if member and member.course == 'Bachelor of Computer Science' %}selected{% endif %}>Bachelor of Computer Science</option>
-                            <option value="Bachelor of Information Technology" {% if member and member.course == 'Bachelor of Information Technology' %}selected{% endif %}>Bachelor of Information Technology</option>
-                            <option value="Bachelor of Software Engineering" {% if member and member.course == 'Bachelor of Software Engineering' %}selected{% endif %}>Bachelor of Software Engineering</option>
-                            <option value="Bachelor of Data Science" {% if member and member.course == 'Bachelor of Data Science' %}selected{% endif %}>Bachelor of Data Science</option>
-                            <option value="Bachelor of Cybersecurity" {% if member and member.course == 'Bachelor of Cybersecurity' %}selected{% endif %}>Bachelor of Cybersecurity</option>
-                            <option value="Diploma in Computer Science" {% if member and member.course == 'Diploma in Computer Science' %}selected{% endif %}>Diploma in Computer Science</option>
-                            <option value="Diploma in Information Technology" {% if member and member.course == 'Diploma in Information Technology' %}selected{% endif %}>Diploma in Information Technology</option>
-                            <option value="Diploma in Software Engineering" {% if member and member.course == 'Diploma in Software Engineering' %}selected{% endif %}>Diploma in Software Engineering</option>
-                            <option value="Diploma in Cybersecurity" {% if member and member.course == 'Diploma in Cybersecurity' %}selected{% endif %}>Diploma in Cybersecurity</option>
-                            <option value="Certificate of Information Technology" {% if member and member.course == 'Certificate of Information Technology' %}selected{% endif %}>Certificate of Information Technology</option>
-                            <option value="Non-Computing Program" {% if member and member.course == 'Non-Computing Program' %}selected{% endif %}>Non-Computing Program</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="year">Year</label>
-                    <div class="form-control-icon">
-                        <i class="fas fa-calendar"></i>
-                        <select name="year" id="year" class="admin-form-control">
-                            <option value="">Select your year</option>
-                            <option value="Year 1" {% if member and member.year == 'Year 1' %}selected{% endif %}>Year 1</option>
-                            <option value="Year 2" {% if member and member.year == 'Year 2' %}selected{% endif %}>Year 2</option>
-                            <option value="Year 3" {% if member and member.year == 'Year 3' %}selected{% endif %}>Year 3</option>
-                            <option value="Year 4" {% if member and member.year == 'Year 4' %}selected{% endif %}>Year 4</option>
-                            <option value="Graduate" {% if member and member.year == 'Graduate' %}selected{% endif %}>Graduate</option>
-                            <option value="Alumni" {% if member and member.year == 'Alumni' %}selected{% endif %}>Alumni</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="status">Status</label>
-                    <div class="form-control-icon">
-                        <i class="fas fa-user-tag"></i>
-                        <select class="admin-form-control" id="status" name="status">
-                            <option value="student" {% if member and member.status == 'student' %}selected{% endif %}>Student</option>
-                            <option value="alumni" {% if member and member.status == 'alumni' %}selected{% endif %}>Alumni</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Contact Information Section -->
-            <div class="form-section">
-                <div class="section-header">
-                    <div class="section-icon">
-                        <i class="fas fa-address-book"></i>
-                    </div>
-                    <div>
-                        <h5 class="section-title">Contact Information</h5>
-                        <div class="section-subtitle">How to reach you</div>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="phone">Phone Number</label>
-                    <div class="form-control-icon">
-                        <i class="fas fa-phone"></i>
-                        <input type="tel" 
-                               class="admin-form-control" 
-                               id="phone" 
-                               name="phone" 
-                               autocomplete="tel" 
-                               inputmode="tel"
-                               value="{{ member.phone if member else '' }}" 
-                               placeholder="+255 XXX XXX XXX"
-                               required>
-                    </div>
-                    <div class="input-hint">Include country code for international contact</div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label" for="areas_of_interest">Areas of Interest</label>
-                    <div class="form-control-icon">
-                        <i class="fas fa-lightbulb"></i>
-                        <input type="text" 
-                               class="admin-form-control" 
-                               id="areas_of_interest" 
-                               name="areas_of_interest" 
-                               value="{{ member.areas_of_interest if member else '' }}" 
-                               placeholder="Web Development, AI, Data Science, Cybersecurity">
-                    </div>
-                    <div class="input-hint">Separate with commas</div>
-                </div>
-            </div>
-            
-            <!-- Social Links Section -->
-            <div class="form-section">
-                <div class="section-header">
-                    <div class="section-icon">
-                        <i class="fas fa-share-alt"></i>
-                    </div>
-                    <div>
-                        <h5 class="section-title">Social Profiles</h5>
-                        <div class="section-subtitle">Connect your professional profiles</div>
-                    </div>
-                </div>
-                
-                <div class="social-links-grid">
-                    <div class="social-link-input">
-                        <div class="social-icon github">
-                            <i class="fab fa-github"></i>
+
+            <section class="st-panel active" data-st-panel="general">
+                <div class="st-card">
+                    <div class="st-card-head">Profile</div>
+                    <div class="st-card-body">
+                        <div class="st-avatar-row">
+                            {% if member and member.profile_image %}
+                                <img src="{{ url_for('static', filename='uploads/profiles/' + member.profile_image) }}"
+                                     alt="{{ member.full_name }}"
+                                     class="st-avatar"
+                                     loading="lazy"
+                                     decoding="async">
+                            {% else %}
+                                <span class="st-avatar"><i class="fas fa-user"></i></span>
+                            {% endif %}
+                            <div>
+                                <label for="profile_image" class="st-btn">
+                                    <i class="fas fa-camera"></i> Change photo
+                                </label>
+                            </div>
                         </div>
-                        <input type="text" 
-                               class="social-input" 
-                               id="github" 
-                               name="github" 
-                               autocomplete="url"
-                               value="{{ member.github if member else '' }}" 
-                               placeholder="https://github.com/username">
-                    </div>
-                    
-                    <div class="social-link-input">
-                        <div class="social-icon linkedin">
-                            <i class="fab fa-linkedin"></i>
+
+                        <div class="st-field">
+                            <label class="st-label" for="full_name">Full name <span class="required-marker">*</span></label>
+                            <input type="text"
+                                   class="admin-form-control"
+                                   id="full_name"
+                                   name="full_name"
+                                   autocomplete="name"
+                                   value="{{ member.full_name if member else '' }}"
+                                   required
+                                   placeholder="Enter your full name">
                         </div>
-                        <input type="text" 
-                               class="social-input" 
-                               id="linkedin" 
-                               name="linkedin" 
-                               autocomplete="url"
-                               value="{{ member.linkedin if member else '' }}" 
-                               placeholder="https://linkedin.com/in/username">
+
+                        <div class="st-field">
+                            <label class="st-label" for="title">Professional title</label>
+                            <input type="text"
+                                   class="admin-form-control"
+                                   id="title"
+                                   name="title"
+                                   autocomplete="organization-title"
+                                   value="{{ member.title if member else '' }}"
+                                   placeholder="e.g. Software Developer">
+                        </div>
+
+                        <div class="st-field">
+                            <label class="st-label" for="bio">Bio</label>
+                            <textarea class="admin-form-control"
+                                      id="bio"
+                                      name="bio"
+                                      rows="3"
+                                      placeholder="Tell us about your skills, interests and goals">{{ member.bio if member else '' }}</textarea>
+                            <span class="st-hint">A short introduction about yourself.</span>
+                        </div>
+
+                        <div class="st-field">
+                            <span class="st-label">Member ID</span>
+                            <span class="st-value">
+                                <span class="st-pill">
+                                    <i class="fas fa-fingerprint"></i>
+                                    {{ member.member_id_number if member and member.member_id_number else 'Not issued' }}
+                                </span>
+                            </span>
+                        </div>
                     </div>
                 </div>
-                
-                <div class="input-hint">Add your professional profiles to connect with others</div>
-            </div>
-            
-            <!-- Form Actions -->
-            <div class="form-section" style="grid-column: 1 / -1;">
-                <div class="profile-actions">
-                    <button type="submit" class="admin-btn admin-btn-primary">
-                        <i class="fas fa-save"></i> Save All Changes
+                <div class="st-actions">
+                    <button type="submit" class="st-btn solid">
+                        <i class="fas fa-save"></i> Save changes
                     </button>
-                    <a href="{{ url_for('member.dashboard') }}" class="admin-btn admin-btn-outline">
-                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    <a href="{{ url_for('member.dashboard') }}" class="st-btn">
+                        <i class="fas fa-arrow-left"></i> Back to dashboard
+                    </a>
+                </div>
+            </section>
+
+            <!-- ACCOUNT -->
+            <section class="st-panel" data-st-panel="account">
+                <div class="st-card">
+                    <div class="st-card-head">Academic and contact</div>
+                    <div class="st-card-body">
+                        <div class="st-field">
+                            <label class="st-label" for="course">Course <span class="required-marker">*</span></label>
+                            <select name="course" id="course" class="admin-form-control" required>
+                                <option value="">Select your program</option>
+                                {% set courses = [
+                                    'Bachelor of Computer Science',
+                                    'Bachelor of Information Technology',
+                                    'Bachelor of Software Engineering',
+                                    'Bachelor of Data Science',
+                                    'Bachelor of Cybersecurity',
+                                    'Diploma in Computer Science',
+                                    'Diploma in Information Technology',
+                                    'Diploma in Software Engineering',
+                                    'Diploma in Cybersecurity',
+                                    'Certificate of Information Technology',
+                                    'Non-Computing Program'
+                                ] %}
+                                {% for c in courses %}
+                                <option value="{{ c }}" {% if member and member.course == c %}selected{% endif %}>{{ c }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="st-field">
+                            <label class="st-label" for="year">Year</label>
+                            <select name="year" id="year" class="admin-form-control">
+                                <option value="">Select your year</option>
+                                {% for y in ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Graduate', 'Alumni'] %}
+                                <option value="{{ y }}" {% if member and member.year == y %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="st-field">
+                            <label class="st-label" for="status">Status</label>
+                            <select name="status" id="status" class="admin-form-control">
+                                <option value="student" {% if member and member.status == 'student' %}selected{% endif %}>Student</option>
+                                <option value="alumni" {% if member and member.status == 'alumni' %}selected{% endif %}>Alumni</option>
+                            </select>
+                        </div>
+
+                        <div class="st-field">
+                            <label class="st-label" for="phone">Phone number <span class="required-marker">*</span></label>
+                            <input type="tel"
+                                   class="admin-form-control"
+                                   id="phone"
+                                   name="phone"
+                                   autocomplete="tel"
+                                   inputmode="tel"
+                                   value="{{ member.phone if member else '' }}"
+                                   placeholder="+255 XXX XXX XXX"
+                                   required>
+                            <span class="st-hint">Include the country code.</span>
+                        </div>
+
+                        <div class="st-field">
+                            <label class="st-label" for="areas_of_interest">Areas of interest</label>
+                            <input type="text"
+                                   class="admin-form-control"
+                                   id="areas_of_interest"
+                                   name="areas_of_interest"
+                                   value="{{ member.areas_of_interest if member else '' }}"
+                                   placeholder="Web Development, AI, Data Science">
+                            <span class="st-hint">Separate with commas.</span>
+                        </div>
+
+                        <div class="st-field">
+                            <label class="st-label" for="github">GitHub</label>
+                            <input type="text"
+                                   class="admin-form-control"
+                                   id="github"
+                                   name="github"
+                                   autocomplete="url"
+                                   value="{{ member.github if member else '' }}"
+                                   placeholder="https://github.com/username">
+                        </div>
+
+                        <div class="st-field">
+                            <label class="st-label" for="linkedin">LinkedIn</label>
+                            <input type="text"
+                                   class="admin-form-control"
+                                   id="linkedin"
+                                   name="linkedin"
+                                   autocomplete="url"
+                                   value="{{ member.linkedin if member else '' }}"
+                                   placeholder="https://linkedin.com/in/username">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="st-actions">
+                    <button type="submit" class="st-btn solid">
+                        <i class="fas fa-save"></i> Save changes
+                    </button>
+                    <a href="{{ url_for('member.dashboard') }}" class="st-btn">
+                        <i class="fas fa-arrow-left"></i> Back to dashboard
+                    </a>
+                </div>
+            </section>
+        </form>
+
+        <!-- SECURITY -->
+        <section class="st-panel" data-st-panel="security">
+            <div class="st-card">
+                <div class="st-card-head">Password</div>
+                <div class="st-card-body">
+                    <form method="POST" action="{{ url_for('member.change_password') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="st-field">
+                            <label class="st-label" for="current_password">Current password</label>
+                            <input type="password"
+                                   class="admin-form-control"
+                                   id="current_password"
+                                   name="current_password"
+                                   autocomplete="current-password"
+                                   required>
+                        </div>
+                        <div class="st-field">
+                            <label class="st-label" for="new_password">New password</label>
+                            <div>
+                                <input type="password"
+                                       class="admin-form-control"
+                                       id="new_password"
+                                       name="new_password"
+                                       autocomplete="new-password"
+                                       minlength="6"
+                                       required
+                                       oninput="checkPasswordStrength(this.value)">
+                                <div class="st-password-strength">
+                                    <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="st-field">
+                            <label class="st-label" for="confirm_password">Confirm password</label>
+                            <input type="password"
+                                   class="admin-form-control"
+                                   id="confirm_password"
+                                   name="confirm_password"
+                                   autocomplete="new-password"
+                                   minlength="6"
+                                   required>
+                        </div>
+                        <div class="st-actions">
+                            <button type="submit" class="st-btn solid">
+                                <i class="fas fa-key"></i> Update password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="st-card">
+                <div class="st-card-head">Account access</div>
+                <div class="st-card-body">
+                    <div class="st-field">
+                        <span class="st-label">Login email</span>
+                        <span class="st-value">{{ current_user.email }}</span>
+                    </div>
+                    <div class="st-field">
+                        <span class="st-label">Password</span>
+                        <span class="st-value"><span class="st-pill">Hidden</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIGITAL ID -->
+        <section class="st-panel" data-st-panel="digital-id">
+            <div class="st-card">
+                <div class="st-card-head">Digital ID card</div>
+                <div class="st-card-body">
+                    {% if member and member.digital_id_path %}
+                        <img src="{{ url_for('static', filename='uploads/digital_ids/' + member.digital_id_path) }}"
+                             alt="Digital ID"
+                             class="st-id-preview"
+                             loading="lazy"
+                             decoding="async">
+                    {% else %}
+                        <div class="st-id-preview st-id-empty">
+                            <i class="fas fa-id-card" style="font-size: 2rem; display: block; margin-bottom: .5rem;"></i>
+                            Your digital ID is made after you complete your profile.
+                        </div>
+                    {% endif %}
+
+                    <div class="st-field">
+                        <span class="st-label">Member ID</span>
+                        <span class="st-value">
+                            <span class="st-pill">
+                                <i class="fas fa-fingerprint"></i>
+                                {{ member.member_id_number if member and member.member_id_number else 'Not issued' }}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+                <div class="st-row">
+                    <div>
+                        <h6>ID card actions</h6>
+                        <p>View or download your card, or make a new one.</p>
+                    </div>
+                    <div class="st-actions" style="padding: 0;">
+                        <a href="{{ url_for('member.digital_id') }}" class="st-btn">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{{ url_for('member.download_id') }}" class="st-btn">
+                            <i class="fas fa-download"></i> Front
+                        </a>
+                        <a href="{{ url_for('member.download_id', side='back') }}" class="st-btn">
+                            <i class="fas fa-download"></i> Back
+                        </a>
+                        <form method="POST" action="{{ url_for('member.regenerate_id') }}" onsubmit="return confirm('Regenerate your digital ID? This will make a new card with your current details.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="st-btn">
+                                <i class="fas fa-rotate"></i> Regenerate
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="st-panel" data-st-panel="notifications">
+            <div class="st-card">
+                <div class="st-card-head">Notifications</div>
+                <div class="st-card-body">
+                    <div class="st-field">
+                        <span class="st-label">Unread</span>
+                        <span class="st-value">
+                            <span class="st-pill">
+                                <i class="fas fa-bell"></i>
+                                {{ unread_member_notifications if unread_member_notifications is defined else 0 }}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="st-field">
+                        <span class="st-label">All notifications</span>
+                        <span class="st-value">
+                            <a href="{{ url_for('member.notifications') }}" class="st-btn">
+                                <i class="fas fa-arrow-right"></i> Open notifications
+                            </a>
+                        </span>
+                    </div>
+                </div>
+                <div class="st-empty">
+                    Club notices arrive in your notifications list.
+                </div>
+            </div>
+        </section>
+
+        <!-- MEMBERSHIP -->
+        <section class="st-panel" data-st-panel="membership">
+            <div class="st-card">
+                <div class="st-card-head">Membership</div>
+                <div class="st-card-body">
+                    <div class="st-field">
+                        <span class="st-label">Member status</span>
+                        <span class="st-value">
+                            <span class="st-pill">{{ member.status|title if member and member.status else 'Unknown' }}</span>
+                        </span>
+                    </div>
+                    <div class="st-field">
+                        <span class="st-label">Club rank</span>
+                        <span class="st-value">
+                            <a href="{{ url_for('member.competitions_rankings') }}" class="st-btn">
+                                <i class="fas fa-ranking-star"></i> See rankings
+                            </a>
+                        </span>
+                    </div>
+                </div>
+                <div class="st-row">
+                    <div>
+                        <h6>Membership details and rewards</h6>
+                        <p>See your plan, payments and rewards.</p>
+                    </div>
+                    <a href="{{ url_for('member.membership') }}" class="st-btn">
+                        <i class="fas fa-crown"></i> Open membership
                     </a>
                 </div>
             </div>
-        </form>
-        
-        <!-- Password Change Form -->
-        <div class="password-form">
-            <div class="section-header">
-                <div class="section-icon">
-                    <i class="fas fa-lock"></i>
+        </section>
+
+        <!-- APPEARANCE -->
+        <section class="st-panel" data-st-panel="appearance">
+            <div class="st-card">
+                <div class="st-card-head">Appearance</div>
+                <div class="st-card-body">
+                    <div class="st-field">
+                        <span class="st-label">Colour theme</span>
+                        <span class="st-value">
+                            <button type="button" class="st-btn" id="settingsThemeBtn">
+                                <i class="fas fa-circle-half-stroke"></i> Switch theme
+                            </button>
+                        </span>
+                    </div>
+                    <div class="st-field">
+                        <span class="st-label">Sidebar</span>
+                        <span class="st-value">
+                            <button type="button" class="st-btn" id="settingsSidebarBtn">
+                                <i class="fas fa-table-columns"></i> Show or hide
+                            </button>
+                        </span>
+                    </div>
                 </div>
+            </div>
+
+            <div class="st-row" style="background: var(--card-bg, var(--surface-1)); border: 1px solid var(--border-color); border-radius: 14px;">
                 <div>
-                    <h5 class="section-title">Password & Security</h5>
-                    <div class="section-subtitle">Update your password</div>
+                    <h6>Preferences saved on this device</h6>
+                    <p>Theme and sidebar choices are kept in this browser.</p>
                 </div>
+                <button type="button" class="st-btn" id="settingsResetBtn">
+                    <i class="fas fa-rotate-left"></i> Reset preferences
+                </button>
             </div>
-            
-            <form method="POST" action="{{ url_for('member.change_password') }}" class="admin-form">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label" for="current_password">Current Password</label>
-                        <div class="form-control-icon">
-                            <i class="fas fa-key"></i>
-                            <input type="password" 
-                                   class="admin-form-control" 
-                                   id="current_password" 
-                                   name="current_password" 
-                                   required>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label" for="new_password">New Password</label>
-                        <div class="form-control-icon">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" 
-                                   class="admin-form-control" 
-                                   id="new_password" 
-                                   name="new_password" 
-                                   minlength="6" 
-                                   required
-                                   oninput="checkPasswordStrength(this.value)">
-                        </div>
-                        <div class="password-strength">
-                            <div class="password-strength-bar" id="passwordStrengthBar"></div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label" for="confirm_password">Confirm Password</label>
-                        <div class="form-control-icon">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" 
-                                   class="admin-form-control" 
-                                   id="confirm_password" 
-                                   name="confirm_password" 
-                                   minlength="6" 
-                                   required>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <button type="submit" class="admin-btn admin-btn-outline">
-                        <i class="fas fa-key"></i> Update Password
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-    
-    <!-- Right Column: Digital ID & Actions -->
-    <div class="col-lg-4">
-        <div class="digital-id-card">
-            <div class="section-header" style="border-bottom: none; padding-bottom: 0; margin-bottom: 1.5rem;">
-                <div class="section-icon">
-                    <i class="fas fa-id-card"></i>
-                </div>
-                <div>
-                    <h5 class="section-title">Digital ID Card</h5>
-                    <div class="section-subtitle">Your official membership identification</div>
-                </div>
-            </div>
-            
-            {% if member and member.digital_id_path %}
-                <img src="{{ url_for('static', filename='uploads/digital_ids/' + member.digital_id_path) }}" 
-                     alt="Digital ID" 
-                     class="digital-id-preview" 
-                     loading="lazy" 
-                     decoding="async">
-            {% else %}
-                <div class="digital-id-preview" style="background: var(--surface-2); padding: 2rem; display: flex; align-items: center; justify-content: center;">
-                    <div style="text-align: center;">
-                        <i class="fas fa-id-card" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
-                        <div style="color: var(--text-muted); font-size: 0.9rem;">
-                            Digital ID will be generated<br>after profile completion
-                        </div>
-                    </div>
-                </div>
-            {% endif %}
-            
-            {% if member and member.member_id_number %}
-                <div class="id-badge">
-                    <i class="fas fa-fingerprint"></i>
-                    ID: {{ member.member_id_number }}
-                </div>
-            {% endif %}
-            
-            <div class="id-actions">
-                <a href="{{ url_for('member.digital_id') }}" class="id-action-btn">
-                    <i class="fas fa-eye"></i>
-                    <span>View ID</span>
-                </a>
-                
-                <a href="{{ url_for('member.download_id') }}" class="id-action-btn">
-                    <i class="fas fa-download"></i>
-                    <span>Front Side</span>
-                </a>
-                
-                <a href="{{ url_for('member.download_id', side='back') }}" class="id-action-btn">
-                    <i class="fas fa-download"></i>
-                    <span>Back Side</span>
-                </a>
-                
-                <form method="POST" action="{{ url_for('member.regenerate_id') }}" class="d-inline" onsubmit="return confirm('Regenerate your digital ID? This will create a new card with updated information.');">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="id-action-btn">
-                        <i class="fas fa-rotate"></i>
-                        <span>Regenerate</span>
-                    </button>
-                </form>
-            </div>
-            
-            <div class="input-hint" style="margin-top: 1rem; text-align: center;">
-                Keep your digital ID handy for club events and verification
-            </div>
-        </div>
-        
-        <!-- Profile Completion Tips -->
-        <div class="admin-card mt-4">
-            <div class="admin-card-header">
-                <h5>Profile Tips</h5>
-            </div>
-            <div class="admin-card-body">
-                <ul class="list-unstyled mb-0" style="font-size: 0.85rem;">
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <i class="fas fa-check-circle" style="color: var(--success-color); margin-top: 0.2rem;"></i>
-                        <span>Complete all fields for better networking</span>
-                    </li>
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <i class="fas fa-check-circle" style="color: var(--success-color); margin-top: 0.2rem;"></i>
-                        <span>Add a profile photo for recognition</span>
-                    </li>
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <i class="fas fa-check-circle" style="color: var(--success-color); margin-top: 0.2rem;"></i>
-                        <span>Link your social profiles for connections</span>
-                    </li>
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <i class="fas fa-check-circle" style="color: var(--success-color); margin-top: 0.2rem;"></i>
-                        <span>Keep your contact information updated</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-    // Password strength checker
-    function checkPasswordStrength(password) {
-        const strengthBar = document.getElementById('passwordStrengthBar');
-        let strength = 0;
-        
-        // Check password length
-        if (password.length >= 8) strength += 1;
-        if (password.length >= 12) strength += 1;
-        
-        // Check for mixed case
-        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength += 1;
-        
-        // Check for numbers
-        if (password.match(/\d/)) strength += 1;
-        
-        // Check for special characters
-        if (password.match(/[^a-zA-Z\d]/)) strength += 1;
-        
-        // Update strength bar
-        strengthBar.className = 'password-strength-bar';
-        if (strength <= 2) {
-            strengthBar.classList.add('weak');
-        } else if (strength <= 4) {
-            strengthBar.classList.add('fair');
-        } else {
-            strengthBar.classList.add('strong');
+    // Tabs
+    document.querySelectorAll('[data-st-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            var name = tab.getAttribute('data-st-tab');
+            document.querySelectorAll('[data-st-tab]').forEach(function (t) {
+                t.classList.toggle('active', t === tab);
+            });
+            document.querySelectorAll('[data-st-panel]').forEach(function (p) {
+                p.classList.toggle('active', p.getAttribute('data-st-panel') === name);
+            });
+            history.replaceState(null, '', '#' + name);
+        });
+    });
+
+    document.querySelectorAll('[data-st-goto]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var target = document.querySelector('[data-st-tab="' + btn.getAttribute('data-st-goto') + '"]');
+            if (target) {
+                target.click();
+            }
+        });
+    });
+
+    var startTab = (location.hash || '').replace('#', '');
+    if (startTab) {
+        var startBtn = document.querySelector('[data-st-tab="' + startTab + '"]');
+        if (startBtn) {
+            startBtn.click();
         }
     }
-    
-    // Avatar upload preview (optional enhancement)
-    document.getElementById('profile_image')?.addEventListener('change', function(e) {
-        if (this.files && this.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const avatar = document.querySelector('.member-profile-avatar');
-                if (avatar) {
-                    if (avatar.classList.contains('fallback')) {
-                        // Replace fallback with image
-                        const newImg = document.createElement('img');
-                        newImg.src = e.target.result;
-                        newImg.className = 'member-profile-avatar';
-                        newImg.alt = 'Profile picture';
-                        avatar.parentNode.replaceChild(newImg, avatar);
-                    } else {
-                        // Update existing image
-                        avatar.src = e.target.result;
-                    }
-                }
-            };
-            reader.readAsDataURL(this.files[0]);
+
+    // Password strength
+    function checkPasswordStrength(password) {
+        var bar = document.getElementById('passwordStrengthBar');
+        if (!bar) return;
+        var strength = 0;
+        if (password.length >= 8) strength += 1;
+        if (password.length >= 12) strength += 1;
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 1;
+        if (/\d/.test(password)) strength += 1;
+        if (/[^a-zA-Z\d]/.test(password)) strength += 1;
+
+        bar.className = 'password-strength-bar';
+        if (strength <= 2) {
+            bar.classList.add('weak');
+        } else if (strength <= 4) {
+            bar.classList.add('fair');
+        } else {
+            bar.classList.add('strong');
         }
-    });
-    
-    // Form validation
-    document.querySelector('form')?.addEventListener('submit', function(e) {
-        const password = document.getElementById('new_password')?.value;
-        const confirmPassword = document.getElementById('confirm_password')?.value;
-        
+    }
+
+    // Appearance controls
+    var themeBtn = document.getElementById('settingsThemeBtn');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+            var toggle = document.getElementById('theme-toggle');
+            if (toggle) {
+                toggle.click();
+            }
+        });
+    }
+
+    var sidebarBtn = document.getElementById('settingsSidebarBtn');
+    if (sidebarBtn) {
+        sidebarBtn.addEventListener('click', function () {
+            var toggle = document.getElementById('memberSidebarToggle');
+            if (toggle) {
+                toggle.click();
+            }
+        });
+    }
+
+    var resetBtn = document.getElementById('settingsResetBtn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+            localStorage.removeItem('memberSidebarCollapsed');
+            location.reload();
+        });
+    }
+
+    // Password check
+    document.querySelector('form[action*="change-password"]')?.addEventListener('submit', function (e) {
+        var password = document.getElementById('new_password')?.value;
+        var confirmPassword = document.getElementById('confirm_password')?.value;
         if (password && confirmPassword && password !== confirmPassword) {
             e.preventDefault();
             alert('Passwords do not match!');
-            return false;
         }
-        
-        return true;
     });
 </script>
 {% endblock %}
