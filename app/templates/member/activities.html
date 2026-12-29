@@ -1,0 +1,319 @@
+{% extends "member/member_base.html" %}
+
+{% block title %}Activities - Digital Club{% endblock %}
+{% block page_title %}Activities{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Activities</span>{% endblock %}
+
+{% block extra_head %}
+{{ super() }}
+<style>
+    .act-hero {
+        background: var(--gradient-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 1.5rem;
+        margin-bottom: 1.2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .act-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient-primary);
+    }
+    .act-tabs {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 1rem;
+    }
+    .act-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.6rem 1rem;
+        border: 1px solid transparent;
+        border-bottom: 2px solid transparent;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .act-tab.active {
+        color: var(--text-primary);
+        border-bottom-color: var(--primary-color);
+    }
+    .act-count {
+        font-size: 0.75rem;
+        opacity: 0.8;
+    }
+    .act-filter {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .act-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--surface-1);
+        color: var(--text-secondary);
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .act-pill.active {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #fff;
+    }
+    .act-note {
+        font-size: 0.84rem;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+    .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+    .event-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        min-width: 0;
+    }
+    .event-title { font-size: 1rem; margin: 0; color: var(--text-primary); font-family: 'Fira Code', monospace; word-break: break-word; }
+    .event-meta { font-size: 0.84rem; color: var(--text-secondary); display: grid; gap: 0.35rem; }
+    .event-meta i { width: 14px; color: var(--primary-color); }
+    .event-description { font-size: 0.83rem; color: var(--text-muted); line-height: 1.45; }
+    .event-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-top: 0.25rem; }
+    .empty-state {
+        padding: 1.4rem;
+        border: 1px dashed var(--border-color);
+        border-radius: var(--border-radius-md);
+        text-align: center;
+        color: var(--text-muted);
+        background: var(--surface-1);
+    }
+    .proj-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+    }
+    .proj-filters {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .proj-filters input[type="search"],
+    .proj-filters select {
+        background: var(--surface-1);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        padding: 0.45rem 0.7rem;
+        font-size: 0.86rem;
+        min-height: 38px;
+    }
+    .proj-filters input[type="search"] { min-width: 190px; }
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .proj-card {
+        background: var(--surface-1);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        min-width: 0;
+    }
+    .proj-desc { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin: 0; word-break: break-word; }
+    .proj-tech { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .proj-tag {
+        font-size: 0.74rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        background: var(--card-bg);
+    }
+    .proj-foot { display: flex; flex-direction: column; gap: 0.55rem; margin-top: auto; }
+    .proj-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    .proj-actions form { display: inline-flex; margin: 0; }
+    @media (max-width: 768px) {
+        .events-grid, .proj-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block member_content %}
+<div class="act-hero">
+    <h1 class="h4 mb-1">Activities</h1>
+    <p class="mb-0 text-muted">Club events you can attend and the projects on your profile.</p>
+</div>
+
+<div class="act-tabs" role="tablist" aria-label="Activities sections">
+    <a href="{{ url_for('member_activities.activities', tab='events') }}" class="act-tab {% if tab == 'events' %}active{% endif %}" role="tab">Events <span class="act-count">({{ upcoming_events|length + past_events|length }})</span></a>
+    <a href="{{ url_for('member_activities.activities', tab='projects') }}" class="act-tab {% if tab == 'projects' %}active{% endif %}" role="tab">Projects <span class="act-count">({{ total_projects }})</span></a>
+</div>
+
+{% if tab == 'events' %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="act-filter" role="tablist" aria-label="Event filters">
+        <a href="{{ url_for('member_activities.activities', tab='events', events='upcoming') }}" class="act-pill {% if events_filter == 'upcoming' %}active{% endif %}" role="tab">Upcoming ({{ upcoming_events|length }})</a>
+        <a href="{{ url_for('member_activities.activities', tab='events', events='past') }}" class="act-pill {% if events_filter == 'past' %}active{% endif %}" role="tab">Past ({{ past_events|length }})</a>
+    </div>
+    <a href="{{ url_for('main.events') }}" class="admin-btn admin-btn-outline admin-btn-sm">
+        <i class="fas fa-globe"></i> Public events page
+    </a>
+</div>
+
+{% set shown_events = upcoming_events if events_filter == 'upcoming' else past_events %}
+{% if shown_events %}
+<div class="events-grid mb-3">
+    {% for event in shown_events %}
+    {% set my = my_rsvps.get(event.id) %}
+    <article class="event-card">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h6 class="event-title">{{ event.title }}</h6>
+            {% if events_filter == 'past' %}
+            <span class="admin-badge admin-badge-secondary">Past</span>
+            {% elif event.target_audience == 'paid_members' %}
+            <span class="admin-badge admin-badge-warning">Paid Members</span>
+            {% else %}
+            <span class="admin-badge admin-badge-primary">Members</span>
+            {% endif %}
+        </div>
+        {% if event.description %}
+        <div class="event-description">{{ event.description[:170] }}{% if event.description|length > 170 %}...{% endif %}</div>
+        {% endif %}
+        <div class="event-meta">
+            <div><i class="fas fa-clock"></i> {{ event.event_date.strftime('%a, %b %d, %Y %H:%M') }}</div>
+            <div><i class="fas fa-map-marker-alt"></i> {{ event.location or 'TBA' }}</div>
+            {% if event.max_attendees %}<div><i class="fas fa-users"></i> Max attendees: {{ event.max_attendees }}</div>{% endif %}
+        </div>
+        <div class="event-actions">
+            {% if my %}
+                {% if my.status == 'approved' %}
+                <span class="admin-badge admin-badge-success">RSVP Approved</span>
+                {% elif my.status == 'rejected' %}
+                <span class="admin-badge admin-badge-danger">RSVP Rejected</span>
+                {% else %}
+                <span class="admin-badge admin-badge-warning">RSVP Pending</span>
+                {% endif %}
+            {% elif events_filter == 'upcoming' %}
+            <form method="POST" action="{{ url_for('member.event_rsvp', event_id=event.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="activities">
+                <button type="submit" class="admin-btn admin-btn-primary admin-btn-sm">
+                    <i class="fas fa-paper-plane"></i> RSVP
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state mb-3">
+    {% if events_filter == 'upcoming' %}No upcoming member events.{% else %}No past member events.{% endif %}
+</div>
+{% endif %}
+
+<p class="act-note mb-0">RSVPs are recorded against your membership. Capacity limits apply, and check-in points are awarded once attendance is confirmed.</p>
+
+{% else %}
+<div class="proj-toolbar">
+    <form method="GET" action="{{ url_for('member_activities.activities') }}" class="proj-filters">
+        <input type="hidden" name="tab" value="projects">
+        <input type="search" name="q" value="{{ project_q }}" placeholder="Search your projects..." aria-label="Search your projects">
+        <select name="visibility" aria-label="Filter by visibility">
+            <option value="all" {% if project_visibility == 'all' %}selected{% endif %}>All visibility</option>
+            <option value="public" {% if project_visibility == 'public' %}selected{% endif %}>Public</option>
+            <option value="private" {% if project_visibility == 'private' %}selected{% endif %}>Private</option>
+        </select>
+        <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm">
+            <i class="fas fa-filter"></i> Filter
+        </button>
+    </form>
+    <a href="{{ url_for('member.add_project') }}" class="admin-btn admin-btn-primary admin-btn-sm">
+        <i class="fas fa-plus"></i> Add project
+    </a>
+</div>
+
+<p class="text-muted small mb-3">{{ projects|length }} of {{ total_projects }} project{{ '' if total_projects == 1 else 's' }}</p>
+
+{% if projects %}
+<div class="proj-grid mb-3">
+    {% for project in projects %}
+    <article class="proj-card">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h6 class="event-title">{{ project.title }}</h6>
+            <span class="admin-badge {{ 'admin-badge-success' if project.is_public else 'admin-badge-secondary' }}">{{ 'Public' if project.is_public else 'Private' }}</span>
+        </div>
+        {% if project.is_featured %}
+        <div><span class="admin-badge admin-badge-warning">Featured</span></div>
+        {% endif %}
+        <p class="proj-desc">{{ project.description[:180] }}{% if project.description|length > 180 %}...{% endif %}</p>
+        {% if project.technologies %}
+        <div class="proj-tech">
+            {% for tech in project.get_technologies_list()[:5] %}
+            <span class="proj-tag">{{ tech }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="proj-foot">
+            <span class="text-muted small"><i class="far fa-calendar"></i> Added {{ project.created_at.strftime('%d %b %Y') }}</span>
+            <div class="proj-actions">
+                {% if project.github_link %}
+                <a href="{{ project.github_link }}" target="_blank" rel="noopener" class="admin-btn admin-btn-outline admin-btn-sm">
+                    <i class="fab fa-github"></i> Repository
+                </a>
+                {% endif %}
+                {% if project.demo_link %}
+                <a href="{{ project.demo_link }}" target="_blank" rel="noopener" class="admin-btn admin-btn-outline admin-btn-sm">
+                    <i class="fas fa-external-link-alt"></i> Demo
+                </a>
+                {% endif %}
+                <a href="{{ url_for('member.edit_project', project_id=project.id) }}" class="admin-btn admin-btn-outline admin-btn-sm">
+                    <i class="fas fa-pen"></i> Edit
+                </a>
+                <form method="POST" action="{{ url_for('member.delete_project', project_id=project.id) }}" onsubmit="return confirm('Delete this project? This cannot be undone.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state mb-3">
+    {% if total_projects %}
+    No projects match your search.
+    {% else %}
+    No projects yet. Add your first project to show your work.
+    {% endif %}
+</div>
+{% endif %}
+
+<p class="act-note">Projects marked private are visible only to you and club administrators. Public projects may be featured on the club website.</p>
+<p class="act-note mb-0">Looking for project ideas or teammates? <a href="{{ url_for('main.projects') }}">Browse club projects</a>.</p>
+{% endif %}
+
+<p class="act-note mt-4 mb-0">Looking for competitions or team standings? They live in <a href="{{ url_for('member.competitions_weekly') }}">Competitions</a> and <a href="{{ url_for('member.competitions_rankings') }}">Rankings</a>.</p>
+{% endblock %}

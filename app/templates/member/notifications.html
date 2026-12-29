@@ -78,6 +78,37 @@
     border-radius: var(--border-radius-md);
     padding: 0.9rem 1rem;
   }
+  .notice-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .notice-tabs {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .notice-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-1);
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .notice-tab.active {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+  }
   .notice-empty {
     border: 1px dashed var(--border-color);
     background: var(--surface-1);
@@ -96,8 +127,8 @@
 
 {% block member_content %}
 <div class="notice-hero">
-  <h1 class="h4 mb-1">Notifications Center</h1>
-  <p class="mb-0 text-muted">Messages from club administrators appear here and are also sent by SMS when your phone number is available.</p>
+  <h1 class="h4 mb-1">Notifications</h1>
+  <p class="mb-0 text-muted">Clear updates about your events, competitions, teams, timetable, points and membership appear here.</p>
 </div>
 
 <div class="notice-summary">
@@ -107,8 +138,23 @@
   </div>
   <div class="notice-summary-card">
     <div class="text-muted small text-uppercase">Total</div>
-    <div class="fs-4 fw-bold">{{ pagination.total }}</div>
+    <div class="fs-4 fw-bold">{{ total_count }}</div>
   </div>
+</div>
+
+<div class="notice-toolbar">
+  <div class="notice-tabs" role="tablist" aria-label="Notification filters">
+    <a href="{{ url_for('member_activities.notifications', status='all') }}" class="notice-tab {% if status_filter == 'all' %}active{% endif %}" role="tab">All ({{ total_count }})</a>
+    <a href="{{ url_for('member_activities.notifications', status='unread') }}" class="notice-tab {% if status_filter == 'unread' %}active{% endif %}" role="tab">Unread ({{ unread_count }})</a>
+  </div>
+  {% if unread_count > 0 %}
+  <form method="POST" action="{{ url_for('member_activities.notifications_read_all') }}" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm">
+      <i class="fas fa-check-double"></i> Mark all as read
+    </button>
+  </form>
+  {% endif %}
 </div>
 
 {% if notifications %}
@@ -122,20 +168,13 @@
       {% endif %}
     </div>
     <div class="notice-stats">
-      <span class="admin-badge admin-badge-secondary">{{ item.created_at.strftime('%b %d, %Y %H:%M') }}</span>
-      {% if item.sms_sent %}
-      <span class="admin-badge admin-badge-success">SMS Sent</span>
-      {% else %}
-      <span class="admin-badge admin-badge-warning">Panel Only</span>
-      {% endif %}
+      <span class="admin-badge admin-badge-secondary">{{ item.display_category or 'Club notice' }}</span>
+      <span class="text-muted small">{{ item.created_at.strftime('%b %d, %Y %H:%M') }}</span>
     </div>
     <div class="notice-card-body">{{ (item.message[:180] ~ ('...' if item.message|length > 180 else ''))|urlize(target='_blank')|safe }}</div>
-    <form method="POST" action="{{ url_for('member.notification_detail', notification_id=item.id) }}" class="d-inline">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="admin-btn admin-btn-outline">
-        <i class="fas fa-arrow-right"></i> Open
-      </button>
-    </form>
+    <a href="{{ url_for('member_activities.notification_detail', notification_id=item.id) }}" class="admin-btn admin-btn-outline">
+      <i class="fas fa-arrow-right"></i> Open
+    </a>
   </div>
   {% endfor %}
 </div>
@@ -144,18 +183,23 @@
   <div class="text-muted small">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</div>
   <div class="d-flex gap-2">
     {% if pagination.has_prev %}
-    <a href="{{ url_for('member.notifications', page=pagination.prev_num) }}" class="admin-btn admin-btn-outline admin-btn-sm">Prev</a>
+    <a href="{{ url_for('member_activities.notifications', page=pagination.prev_num, status=status_filter) }}" class="admin-btn admin-btn-outline admin-btn-sm">Prev</a>
     {% endif %}
     {% if pagination.has_next %}
-    <a href="{{ url_for('member.notifications', page=pagination.next_num) }}" class="admin-btn admin-btn-outline admin-btn-sm">Next</a>
+    <a href="{{ url_for('member_activities.notifications', page=pagination.next_num, status=status_filter) }}" class="admin-btn admin-btn-outline admin-btn-sm">Next</a>
     {% endif %}
   </div>
 </div>
 {% else %}
 <div class="notice-empty">
   <i class="fas fa-bell-slash mb-2" style="font-size:2rem;color:var(--primary-color);opacity:0.7;"></i>
+  {% if status_filter == 'unread' %}
+  <div class="fw-semibold mb-1">No unread notifications</div>
+  <div>You have read all your notifications.</div>
+  {% else %}
   <div class="fw-semibold mb-1">No notifications yet</div>
-  <div>Messages from administrators will appear here when they are sent.</div>
+  <div>Updates about events, competitions, teams, timetable and membership will appear here.</div>
+  {% endif %}
 </div>
 {% endif %}
 {% endblock %}
