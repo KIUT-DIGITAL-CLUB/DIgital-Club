@@ -622,7 +622,7 @@ def _handle_competition_results(session, competition_id, **_kwargs):
                 continue
             prev = results.get(snap.member_id)
             if not prev or ts.rank < prev[0]:
-                results[sub.member_id] = (ts.rank, int(ts.points_awarded or 0), True)
+                results[snap.member_id] = (ts.rank, int(ts.points_awarded or 0), True)
     for member_id, (rank, points, is_team) in results.items():
         who = 'Your team placed' if is_team else 'You placed'
         if points > 0:
