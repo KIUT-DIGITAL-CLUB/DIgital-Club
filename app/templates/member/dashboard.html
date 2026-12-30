@@ -132,10 +132,39 @@
         min-width: 0;
     }
 
-    /* Hero card */
+    /* Hero card: green glass */
     .md-hero {
         padding: 22px 24px 14px;
         margin-bottom: 16px;
+        background:
+            radial-gradient(circle at 10% 0%, rgba(31, 157, 99, 0.20), transparent 55%),
+            radial-gradient(circle at 100% 100%, rgba(53, 194, 133, 0.14), transparent 50%),
+            linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(228, 245, 236, 0.55));
+        border-color: rgba(31, 157, 99, 0.22);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.75),
+            0 12px 32px rgba(21, 122, 75, 0.12);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        backdrop-filter: blur(18px) saturate(140%);
+    }
+
+    [data-theme="dark"] .md-hero {
+        background:
+            radial-gradient(circle at 10% 0%, rgba(53, 194, 133, 0.20), transparent 55%),
+            radial-gradient(circle at 100% 100%, rgba(53, 194, 133, 0.10), transparent 50%),
+            linear-gradient(135deg, rgba(18, 36, 28, 0.78), rgba(16, 35, 26, 0.62));
+        border-color: rgba(53, 194, 133, 0.30);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.07),
+            0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .md-hero .md-hero-stat + .md-hero-stat {
+        border-left-color: rgba(31, 157, 99, 0.22);
+    }
+
+    [data-theme="dark"] .md-hero .md-hero-stat + .md-hero-stat {
+        border-left-color: rgba(53, 194, 133, 0.24);
     }
 
     .md-hero-top {
@@ -912,12 +941,12 @@
     <section class="md-card md-hero">
         <div class="md-hero-top">
             <div class="md-hero-stat">
-                <div class="md-stat-label"><i class="fas fa-shield-halved"></i> Club points</div>
+                <div class="md-stat-label"><i class="fas fa-star"></i> Club points</div>
                 <div class="md-stat-value">{{ total_points }}</div>
             </div>
 
             <div class="md-hero-stat">
-                <div class="md-stat-label"><i class="fas fa-location-dot"></i> Club rank</div>
+                <div class="md-stat-label"><i class="fas fa-medal"></i> Club rank</div>
                 <div class="md-stat-value">#{{ best_rank if best_rank else '—' }}</div>
                 <div class="md-tier">Highest achievement</div>
             </div>
