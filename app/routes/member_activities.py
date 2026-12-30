@@ -11,6 +11,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.models import (
     Competition,
+    Election,
     Event,
     MemberNotification,
     News,
@@ -170,12 +171,33 @@ def activities():
     past_events = [e for e in events_all if e.event_date < now]
 
     my_rsvps = {}
+    registered_counts = {}
     if events_all:
+        event_ids = [e.id for e in events_all]
         rsvps = RSVP.query.filter(
             RSVP.member_id == member.id,
-            RSVP.event_id.in_([e.id for e in events_all]),
+            RSVP.event_id.in_(event_ids),
         ).all()
         my_rsvps = {r.event_id: r for r in rsvps}
+        all_rsvps = RSVP.query.filter(
+            RSVP.event_id.in_(event_ids),
+            RSVP.status != 'rejected',
+        ).all()
+        for r in all_rsvps:
+            registered_counts[r.event_id] = registered_counts.get(r.event_id, 0) + 1
+
+    # Open election voting, as shown on the prototype Activities page.
+    open_election = None
+    try:
+        voting_elections = Election.query.filter_by(status='voting').order_by(
+            Election.created_at.desc()
+        ).all()
+        for election in voting_elections:
+            if election.is_voting_open():
+                open_election = election
+                break
+    except Exception:
+        open_election = None
 
     events_filter = request.args.get('events', 'upcoming')
     if events_filter not in ('upcoming', 'past'):
@@ -207,6 +229,8 @@ def activities():
         upcoming_events=upcoming_events,
         past_events=past_events,
         my_rsvps=my_rsvps,
+        registered_counts=registered_counts,
+        open_election=open_election,
         projects=projects,
         total_projects=total_projects,
         project_q=project_q,

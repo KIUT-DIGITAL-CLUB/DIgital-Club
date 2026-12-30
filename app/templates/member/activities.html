@@ -25,6 +25,62 @@
         height: 3px;
         background: var(--gradient-primary);
     }
+    .act-vote {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        background: var(--surface-1);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    .act-vote-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--primary-color);
+        color: #fff;
+        flex-shrink: 0;
+    }
+    .event-date {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        flex-shrink: 0;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--surface-1);
+        padding: 0.35rem 0;
+        line-height: 1.1;
+    }
+    .event-date-month { font-size: 0.66rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+    .event-date-day { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); }
+    .event-cat {
+        font-size: 0.72rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        text-transform: capitalize;
+    }
+    .event-note {
+        font-size: 0.78rem;
+        padding: 0.5rem 0.7rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        line-height: 1.4;
+    }
+    .event-note.ok { background: rgba(25, 135, 84, 0.08); border-color: rgba(25, 135, 84, 0.35); color: inherit; }
+    .event-note.wait { background: rgba(255, 193, 7, 0.12); border-color: rgba(255, 193, 7, 0.4); color: inherit; }
+    .event-note.no { background: rgba(220, 53, 69, 0.08); border-color: rgba(220, 53, 69, 0.35); color: inherit; }
     .act-tabs {
         display: flex;
         gap: 0.5rem;
@@ -163,6 +219,23 @@
     <h1 class="h4 mb-1">Activities</h1>
     <p class="mb-0 text-muted">Club events you can attend and the projects on your profile.</p>
 </div>
+{% if open_election %}
+<div class="act-vote">
+    <div class="d-flex align-items-start gap-3">
+        <span class="act-vote-icon"><i class="fas fa-check-to-slot"></i></span>
+        <div>
+            <p class="mb-1 fw-semibold">Voting is open &mdash; {{ open_election.title }}</p>
+            <p class="mb-0 text-muted small">
+                {{ open_election.positions.count() }} positions{% if open_election.voting_ends_at %} &middot; closes {{ open_election.voting_ends_at.strftime('%d %b, %H:%M') }}{% endif %}
+            </p>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('member.election_detail', election_id=open_election.id) }}" class="admin-btn admin-btn-outline admin-btn-sm">Positions</a>
+        <a href="{{ url_for('member.election_vote', election_id=open_election.id) }}" class="admin-btn admin-btn-primary admin-btn-sm">Cast your vote</a>
+    </div>
+</div>
+{% endif %}
 
 <div class="act-tabs" role="tablist" aria-label="Activities sections">
     <a href="{{ url_for('member_activities.activities', tab='events') }}" class="act-tab {% if tab == 'events' %}active{% endif %}" role="tab">Events <span class="act-count">({{ upcoming_events|length + past_events|length }})</span></a>
@@ -186,17 +259,28 @@
     {% for event in shown_events %}
     {% set my = my_rsvps.get(event.id) %}
     <article class="event-card">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-            <h6 class="event-title">{{ event.title }}</h6>
-            {% if events_filter == 'past' %}
-            <span class="admin-badge admin-badge-secondary">Past</span>
-            {% elif event.target_audience == 'paid_members' %}
-            <span class="admin-badge admin-badge-warning">Paid Members</span>
-            {% elif event.target_audience == 'everyone' %}
-            <span class="admin-badge admin-badge-success">Public</span>
-            {% else %}
-            <span class="admin-badge admin-badge-primary">Members</span>
-            {% endif %}
+        <div class="d-flex align-items-start gap-2">
+            <div class="event-date">
+                <span class="event-date-month">{{ event.event_date.strftime('%b') }}</span>
+                <span class="event-date-day">{{ event.event_date.day }}</span>
+            </div>
+            <div class="flex-grow-1 min-w-0">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h6 class="event-title">{{ event.title }}</h6>
+                    {% if events_filter == 'past' %}
+                    <span class="admin-badge admin-badge-secondary">Past</span>
+                    {% elif event.target_audience == 'paid_members' %}
+                    <span class="admin-badge admin-badge-warning">Paid Members</span>
+                    {% elif event.target_audience == 'everyone' %}
+                    <span class="admin-badge admin-badge-success">Public</span>
+                    {% else %}
+                    <span class="admin-badge admin-badge-primary">Members</span>
+                    {% endif %}
+                </div>
+                {% if event.category %}
+                <span class="event-cat mt-1 d-inline-block">{{ event.category.replace('_', ' ') }}</span>
+                {% endif %}
+            </div>
         </div>
         {% if event.description %}
         <div class="event-description">{{ event.description[:170] }}{% if event.description|length > 170 %}...{% endif %}</div>
@@ -204,17 +288,13 @@
         <div class="event-meta">
             <div><i class="fas fa-clock"></i> {{ event.event_date.strftime('%a, %b %d, %Y %H:%M') }}</div>
             <div><i class="fas fa-map-marker-alt"></i> {{ event.location or 'TBA' }}</div>
-            {% if event.max_attendees %}<div><i class="fas fa-users"></i> Max attendees: {{ event.max_attendees }}</div>{% endif %}
+            <div><i class="fas fa-users"></i> {{ registered_counts.get(event.id, 0) }}{% if event.max_attendees %} / {{ event.max_attendees }}{% endif %} registered</div>
         </div>
         <div class="event-actions">
             {% if my %}
-                {% if my.status == 'approved' %}
-                <span class="admin-badge admin-badge-success">RSVP Approved</span>
-                {% elif my.status == 'rejected' %}
-                <span class="admin-badge admin-badge-danger">RSVP Rejected</span>
-                {% else %}
-                <span class="admin-badge admin-badge-warning">RSVP Pending</span>
-                {% endif %}
+                <span class="admin-badge {% if my.status == 'approved' %}admin-badge-success{% elif my.status == 'rejected' %}admin-badge-danger{% else %}admin-badge-warning{% endif %}">
+                    RSVP {{ my.status|capitalize }}
+                </span>
             {% elif events_filter == 'upcoming' and event.target_audience == 'everyone' %}
             <a href="{{ url_for('main.event_rsvp', event_id=event.id) }}" class="admin-btn admin-btn-primary admin-btn-sm">
                 <i class="fas fa-paper-plane"></i> RSVP
@@ -229,6 +309,13 @@
             </form>
             {% endif %}
         </div>
+        {% if my and my.status == 'approved' %}
+        <div class="event-note ok">Your place is confirmed.{% if event.check_in_points %} Check-in awards {{ event.check_in_points }} points.{% endif %}</div>
+        {% elif my and my.status == 'rejected' %}
+        <div class="event-note no">This RSVP was declined by the organiser. Contact the club if you think this is a mistake.</div>
+        {% elif my and my.status == 'pending' %}
+        <div class="event-note wait">Your RSVP is awaiting organiser approval. You will get a notification when it is reviewed.</div>
+        {% endif %}
     </article>
     {% endfor %}
 </div>
