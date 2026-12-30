@@ -295,8 +295,12 @@ def create_app():
         from app import admin_members_filters as _amf
         from flask_login import login_required
         from app.routes.admin import admin_required
-        admin_bp.view_functions['admin.members'] = login_required(admin_required(_amf.members))
-        admin_bp.view_functions['admin.export_members'] = login_required(admin_required(_amf.export_members))
+        _members_view = login_required(admin_required(_amf.members))
+        _export_view = login_required(admin_required(_amf.export_members))
+        admin_bp.view_functions['admin.members'] = _members_view
+        admin_bp.view_functions['admin.export_members'] = _export_view
+        app.view_functions['admin.members'] = _members_view
+        app.view_functions['admin.export_members'] = _export_view
     except Exception as _exc:
         print('Could not override admin members filters:', _exc, flush=True)
     # Register before member_bp so the enhanced /member/notifications GET route wins.
