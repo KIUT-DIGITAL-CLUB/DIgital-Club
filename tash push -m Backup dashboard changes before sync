@@ -1,0 +1,60 @@
+[1mdiff --git a/app/templates/member/dashboard.html b/app/templates/member/dashboard.html[m
+[1mindex 6ebd15c..dffd8b8 100644[m
+[1m--- a/app/templates/member/dashboard.html[m
+[1m+++ b/app/templates/member/dashboard.html[m
+[36m@@ -132,10 +132,39 @@[m
+         min-width: 0;[m
+     }[m
+ [m
+[31m-    /* Hero card */[m
+[32m+[m[32m    /* Hero card: green glass */[m
+     .md-hero {[m
+         padding: 22px 24px 14px;[m
+         margin-bottom: 16px;[m
+[32m+[m[32m        background:[m
+[32m+[m[32m            radial-gradient(circle at 10% 0%, rgba(31, 157, 99, 0.20), transparent 55%),[m
+[32m+[m[32m            radial-gradient(circle at 100% 100%, rgba(53, 194, 133, 0.14), transparent 50%),[m
+[32m+[m[32m            linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(228, 245, 236, 0.55));[m
+[32m+[m[32m        border-color: rgba(31, 157, 99, 0.22);[m
+[32m+[m[32m        box-shadow:[m
+[32m+[m[32m            inset 0 1px 0 rgba(255, 255, 255, 0.75),[m
+[32m+[m[32m            0 12px 32px rgba(21, 122, 75, 0.12);[m
+[32m+[m[32m        -webkit-backdrop-filter: blur(18px) saturate(140%);[m
+[32m+[m[32m        backdrop-filter: blur(18px) saturate(140%);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    [data-theme="dark"] .md-hero {[m
+[32m+[m[32m        background:[m
+[32m+[m[32m            radial-gradient(circle at 10% 0%, rgba(53, 194, 133, 0.20), transparent 55%),[m
+[32m+[m[32m            radial-gradient(circle at 100% 100%, rgba(53, 194, 133, 0.10), transparent 50%),[m
+[32m+[m[32m            linear-gradient(135deg, rgba(18, 36, 28, 0.78), rgba(16, 35, 26, 0.62));[m
+[32m+[m[32m        border-color: rgba(53, 194, 133, 0.30);[m
+[32m+[m[32m        box-shadow:[m
+[32m+[m[32m            inset 0 1px 0 rgba(255, 255, 255, 0.07),[m
+[32m+[m[32m            0 12px 32px rgba(0, 0, 0, 0.35);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    .md-hero .md-hero-stat + .md-hero-stat {[m
+[32m+[m[32m        border-left-color: rgba(31, 157, 99, 0.22);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    [data-theme="dark"] .md-hero .md-hero-stat + .md-hero-stat {[m
+[32m+[m[32m        border-left-color: rgba(53, 194, 133, 0.24);[m
+     }[m
+ [m
+     .md-hero-top {[m
+[36m@@ -912,12 +941,12 @@[m
+     <section class="md-card md-hero">[m
+         <div class="md-hero-top">[m
+             <div class="md-hero-stat">[m
+[31m-                <div class="md-stat-label"><i class="fas fa-shield-halved"></i> Club points</div>[m
+[32m+[m[32m                <div class="md-stat-label"><i class="fas fa-star"></i> Club points</div>[m
+                 <div class="md-stat-value">{{ total_points }}</div>[m
+             </div>[m
+ [m
+             <div class="md-hero-stat">[m
+[31m-                <div class="md-stat-label"><i class="fas fa-location-dot"></i> Club rank</div>[m
+[32m+[m[32m                <div class="md-stat-label"><i class="fas fa-medal"></i> Club rank</div>[m
+                 <div class="md-stat-value">#{{ best_rank if best_rank else '—' }}</div>[m
+                 <div class="md-tier">Highest achievement</div>[m
+             </div>[m

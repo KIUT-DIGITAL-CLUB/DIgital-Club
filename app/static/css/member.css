@@ -495,6 +495,23 @@
     color: var(--md-green-dark);
 }
 
+.member-topbar .member-icon-btn.theme-toggle {
+    color: var(--md-green);
+}
+
+.member-topbar .member-icon-btn.theme-toggle i {
+    color: var(--md-green);
+}
+
+.member-topbar .member-icon-btn.theme-toggle:hover {
+    border-color: var(--md-green);
+    color: var(--md-green-dark);
+}
+
+.member-topbar .member-icon-btn.theme-toggle:hover i {
+    color: var(--md-green-dark);
+}
+
 .member-icon-badge {
     position: absolute;
     top: -3px;
