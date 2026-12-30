@@ -12,33 +12,24 @@
             <a href="{{ url_for('main.index') }}" class="admin-logo" aria-label="Digital Club Home">
                 <img src="{{ url_for('static', filename='Clublogo-cropped.png', v=2) }}" alt="Digital Club Logo">
                 <div class="admin-logo-text">
-                    <span>Digital Club</span>
-                    <small>Admin</small>
+                    <span>KIUT Digital Club</span>
+                    <small>Admin dashboard</small>
                 </div>
             </a>
             <button class="admin-sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
-                <i class="fas fa-bars"></i>
+                <i class="fas fa-table-columns"></i>
             </button>
         </div>
 
-        <div class="admin-sidebar-actions">
-            <a href="{{ url_for('main.index') }}" class="admin-home-link" title="Back to site">
-                <i class="fas fa-arrow-left"></i>
-                <span>Back to Home</span>
-            </a>
-            <button class="theme-toggle admin-theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">
-                <i class="fas fa-sun" aria-hidden="true"></i>
-                <span class="theme-label">Light</span>
-            </button>
-        </div>
-        
         <nav class="admin-sidebar-nav">
+            <div class="admin-nav-label">Overview</div>
             <!-- Dashboard -->
             <a href="{{ url_for('admin.dashboard') }}" class="admin-nav-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
                 <i class="fas fa-home"></i>
                 <span>Dashboard</span>
             </a>
             
+            <div class="admin-nav-label">People</div>
             <!-- Members & Users -->
             <div class="admin-nav-dropdown">
                 <a href="#" class="admin-nav-item admin-nav-dropdown-toggle" data-dropdown="members-users">
@@ -62,6 +53,7 @@
                 </div>
             </div>
             
+            <div class="admin-nav-label">Finance</div>
             <!-- Financial -->
             <div class="admin-nav-dropdown">
                 <a href="#" class="admin-nav-item admin-nav-dropdown-toggle" data-dropdown="financial">
@@ -100,6 +92,7 @@
                 </div>
             </div>
             
+            <div class="admin-nav-label">Content</div>
             <!-- Content Management -->
             <div class="admin-nav-dropdown">
                 <a href="#" class="admin-nav-item admin-nav-dropdown-toggle" data-dropdown="content">
@@ -127,6 +120,7 @@
                 </div>
             </div>
             
+            <div class="admin-nav-label">Programmes</div>
             <!-- Events -->
             <div class="admin-nav-dropdown">
                 <a href="#" class="admin-nav-item admin-nav-dropdown-toggle" data-dropdown="events">
@@ -232,6 +226,7 @@
                 <span>Teams</span>
             </a>
             
+            <div class="admin-nav-label">Communication</div>
             <!-- Communication -->
             <div class="admin-nav-dropdown">
                 <a href="#" class="admin-nav-item admin-nav-dropdown-toggle" data-dropdown="communication">
@@ -250,50 +245,77 @@
                     </a>
                 </div>
             </div>
-            
-            <!-- Settings -->
+        </nav>
+        <div class="admin-sidebar-foot">
             <a href="{{ url_for('admin.settings') }}" class="admin-nav-item {% if request.endpoint == 'admin.settings' %}active{% endif %}">
                 <i class="fas fa-cog"></i>
                 <span>Settings</span>
             </a>
-        </nav>
+        </div>
     </div>
     
     <!-- Admin Main Content -->
     <div class="admin-main" id="adminMain">
-        <!-- Admin Header -->
+        <!-- Admin Header (top bar) -->
         <div class="admin-header">
             <div class="admin-header-content">
                 <div class="admin-header-left">
-                    <div>
-                        <h1 class="admin-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
-                        <nav class="admin-breadcrumb">
-                            <a href="{{ url_for('admin.dashboard') }}">Admin</a>
-                            {% block breadcrumb %}{% endblock %}
-                        </nav>
-                    </div>
+                    <button class="admin-topbar-btn" type="button" id="adminHistoryBack" aria-label="Go back">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="admin-topbar-btn" type="button" id="adminHistoryForward" aria-label="Go forward">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <span class="admin-topbar-divider" aria-hidden="true"></span>
+                    <nav class="admin-breadcrumb">
+                        <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+                        {% block breadcrumb %}{% endblock %}
+                    </nav>
                 </div>
-                
+
                 <div class="admin-header-right">
-                    <div class="dropdown">
-                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-user"></i> {{ current_user.email }}
+                    <form class="admin-topbar-search" action="{{ url_for('admin.members') }}" method="get" role="search">
+                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" name="search" placeholder="Search members" aria-label="Search members">
+                    </form>
+                    <a href="{{ url_for('admin.notifications') }}" class="admin-topbar-btn" aria-label="Messages" title="Messages">
+                        <i class="fas fa-bell"></i>
+                    </a>
+                    <div class="admin-user-menu" id="adminUserMenu">
+                        <button class="admin-user-toggle" id="adminUserToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="adminUserDropdown" title="Account menu" aria-label="Open account menu">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 20c0-3.9 3.6-7 8-7s8 3.1 8 7"></path>
+                            </svg>
                         </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ url_for('admin.admin_profile') }}">
-                                <i class="fas fa-user"></i> My Profile
-                            </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('main.index') }}">
-                                <i class="fas fa-home"></i> View Site
-                            </a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form method="POST" action="{{ url_for('auth.logout') }}">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit" class="dropdown-item border-0 bg-transparent w-100 text-start"><i class="fas fa-sign-out-alt"></i> Logout</button>
-                                </form>
-                            </li>
-                        </ul>
+                        <div class="admin-user-dropdown" id="adminUserDropdown" role="menu" aria-labelledby="adminUserToggle">
+                            <div class="admin-user-head">
+                                <span class="admin-user-name">{{ current_user.member.full_name if current_user.member and current_user.member.full_name else current_user.email }}</span>
+                                <span class="admin-user-email">{{ current_user.email }}</span>
+                                <span class="admin-user-role">Admin panel</span>
+                            </div>
+                            <div class="admin-user-list">
+                                <a href="{{ url_for('member.dashboard') }}" class="admin-user-item" role="menuitem">
+                                    <i class="fas fa-users" aria-hidden="true"></i>
+                                    <span>Member dashboard</span>
+                                </a>
+                                <a href="{{ url_for('admin.admin_profile') }}" class="admin-user-item" role="menuitem">
+                                    <i class="fas fa-user" aria-hidden="true"></i>
+                                    <span>Profile</span>
+                                </a>
+                                <a href="{{ url_for('admin.settings') }}" class="admin-user-item" role="menuitem">
+                                    <i class="fas fa-gear" aria-hidden="true"></i>
+                                    <span>Settings</span>
+                                </a>
+                            </div>
+                            <form method="POST" action="{{ url_for('auth.logout') }}" class="admin-user-logout-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="admin-user-item admin-user-logout" role="menuitem">
+                                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -428,6 +450,33 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize dropdown states
     restoreDropdownStates();
     autoExpandActiveDropdowns();
+
+    // Top bar history buttons
+    const backBtn = document.getElementById('adminHistoryBack');
+    const forwardBtn = document.getElementById('adminHistoryForward');
+    if (backBtn) backBtn.addEventListener('click', function() { window.history.back(); });
+    if (forwardBtn) forwardBtn.addEventListener('click', function() { window.history.forward(); });
+
+    // Account menu (top right)
+    const userMenu = document.getElementById('adminUserMenu');
+    const userToggle = document.getElementById('adminUserToggle');
+    if (userMenu && userToggle) {
+        function closeUserMenu() {
+            userMenu.classList.remove('open');
+            userToggle.setAttribute('aria-expanded', 'false');
+        }
+        userToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = userMenu.classList.toggle('open');
+            userToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+        document.addEventListener('click', function(e) {
+            if (!userMenu.contains(e.target)) closeUserMenu();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeUserMenu();
+        });
+    }
 });
 </script>
 {% endblock %}
