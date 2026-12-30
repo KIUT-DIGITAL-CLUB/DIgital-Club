@@ -495,6 +495,60 @@
         font-size: 0.84rem;
     }
 
+    .rk-pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 0.9rem;
+    }
+
+    .rk-pager-info {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .rk-pager-btns {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .rk-page-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 0.6rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--card-bg);
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .rk-page-btn:hover:not(:disabled) {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        background: var(--surface-1);
+    }
+
+    .rk-page-btn.active {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .rk-page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
     @media (max-width: 900px) {
         .rk-duo {
             grid-template-columns: 1fr;
@@ -638,7 +692,7 @@
     {% if leaderboard %}
     <div class="leaderboard-table-container">
         <div class="leaderboard-scroll">
-            <table class="leaderboard-table">
+            <table class="leaderboard-table" id="rk-lb-table">
                 <thead>
                     <tr>
                         <th class="rank-cell">Rank</th>
@@ -649,9 +703,9 @@
                         <th>Best Rank</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="rk-lb-body">
                     {% for row in leaderboard[:50] %}
-                    <tr class="rank-{{ row.rank if row.rank <= 3 else '' }} clickable-row" data-href="{{ url_for('member.points_transactions', member_id=row.member.id) }}">
+                    <tr class="rk-lb-row rank-{{ row.rank if row.rank <= 3 else '' }} clickable-row" data-href="{{ url_for('member.points_transactions', member_id=row.member.id) }}">
                         <td class="rank-cell">{{ row.rank }}{% if row.rank <= 3 %}<i class="fas fa-medal ms-1"></i>{% endif %}</td>
                         <td class="member-cell">
                             <div class="member-info">
@@ -677,6 +731,14 @@
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+    <div class="rk-pager" id="rk-lb-pager" hidden>
+        <span class="rk-pager-info" id="rk-lb-info"></span>
+        <div class="rk-pager-btns">
+            <button type="button" class="rk-page-btn" id="rk-lb-prev" aria-label="Previous page"><i class="fas fa-chevron-left"></i></button>
+            <span id="rk-lb-pages" class="rk-pager-btns"></span>
+            <button type="button" class="rk-page-btn" id="rk-lb-next" aria-label="Next page"><i class="fas fa-chevron-right"></i></button>
         </div>
     </div>
     {% else %}
@@ -827,6 +889,48 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    (function setupLeaderboardPager() {
+        const body = document.getElementById('rk-lb-body');
+        const pager = document.getElementById('rk-lb-pager');
+        if (!body || !pager) return;
+        const rows = Array.from(body.querySelectorAll('.rk-lb-row'));
+        const perPage = 5;
+        const totalPages = Math.ceil(rows.length / perPage);
+        if (rows.length === 0) return;
+        let page = 1;
+        const info = document.getElementById('rk-lb-info');
+        const pagesWrap = document.getElementById('rk-lb-pages');
+        const prevBtn = document.getElementById('rk-lb-prev');
+        const nextBtn = document.getElementById('rk-lb-next');
+
+        function render() {
+            const start = (page - 1) * perPage;
+            const end = Math.min(start + perPage, rows.length);
+            rows.forEach(function (row, idx) {
+                row.style.display = (idx >= start && idx < end) ? '' : 'none';
+            });
+            info.textContent = 'Showing ' + (start + 1) + '\u2013' + end + ' of ' + rows.length + ' records';
+            prevBtn.disabled = page === 1;
+            nextBtn.disabled = page === totalPages;
+            pagesWrap.innerHTML = '';
+            for (let p = 1; p <= totalPages; p++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rk-page-btn' + (p === page ? ' active' : '');
+                btn.textContent = p;
+                btn.addEventListener('click', function () { page = p; render(); });
+                pagesWrap.appendChild(btn);
+            }
+        }
+
+        if (totalPages > 1) {
+            pager.hidden = false;
+        }
+        prevBtn.addEventListener('click', function () { if (page > 1) { page--; render(); } });
+        nextBtn.addEventListener('click', function () { if (page < totalPages) { page++; render(); } });
+        render();
+    })();
 
     document.querySelectorAll('.clickable-row[data-href]').forEach(function (row) {
         row.addEventListener('click', function (e) {

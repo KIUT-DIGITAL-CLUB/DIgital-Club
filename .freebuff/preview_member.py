@@ -45,6 +45,42 @@ with app.app_context():
     db.session.add(member)
     db.session.commit()
 
+    extra_members = [
+        ("Charles Alfa Mlahagwa", "Diploma in Computer Science", "Year 1", 952),
+        ("Perfect Sebastian", "Bachelor of Computer Science", "Year 1", 670),
+        ("Hassan Kamara", "Bachelor of Information Technology", "Year 2", 552),
+        ("Nelson Chiduo", "Bachelor of Computer Science", "Graduate", 530),
+        ("Yunus Siraju", "Bachelor of Computer Science", "Year 3", 530),
+        ("Happiness Bashan Kinyunyu", "Bachelor of Computer Science", "Year 1", 470),
+        ("Ephrahim Jacob", "Bachelor of Information Technology", "Year 1", 270),
+        ("Neema Mushi", "Bachelor of Computer Science", "Year 2", 240),
+        ("Joseph Mwakyusa", "Diploma in Information Technology", "Year 2", 180),
+        ("Rehema Said", "Bachelor of Computer Science", "Year 1", 150),
+        ("Daniel Mkapa", "Bachelor of Information Technology", "Year 3", 90),
+        ("Zainab Ally", "Diploma in Computer Science", "Year 1", 60),
+    ]
+    for idx, (full_name, course, year, points) in enumerate(extra_members, start=2):
+        extra_user = User(email=f"preview{idx}@preview.local", role="student", is_approved=True)
+        extra_user.set_password("preview123")
+        db.session.add(extra_user)
+        db.session.flush()
+        extra_member = Member(
+            user_id=extra_user.id,
+            full_name=full_name,
+            member_id_number=f"DC-2026-{idx:04d}",
+            course=course,
+            year=year,
+        )
+        db.session.add(extra_member)
+        db.session.flush()
+        db.session.add(RewardTransaction(
+            member_id=extra_member.id,
+            points=points,
+            transaction_type="manual",
+            reason="Preview points",
+            admin_id=admin.id,
+        ))
+
     today = date.today()
     db.session.add(MembershipPayment(
         member_id=member.id,
