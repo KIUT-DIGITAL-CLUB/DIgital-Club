@@ -1,2 +1,1 @@
-from app import db
-# placeholder replaced below
+REAL_CONTENT_PLACEHOLDER_TO_BE_REPLACED
