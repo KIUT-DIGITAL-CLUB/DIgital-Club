@@ -506,7 +506,15 @@ def _handle_points(session, tx_id, skip_competition_points=False):
 
 def _handle_rsvp(session, rsvp_id, **_kwargs):
     rsvp = session.get(RSVP, rsvp_id)
-    if not rsvp or not rsvp.member_id or rsvp.status not in ('approved', 'rejected'):
+    if not rsvp or rsvp.status not in ('approved', 'rejected'):
+        return
+    # Find the member: first try member_id, then look up by email.
+    member_id = rsvp.member_id
+    if not member_id and rsvp.email:
+        user = session.query(User).filter_by(email=rsvp.email).first()
+        if user and user.member:
+            member_id = user.member.id
+    if not member_id:
         return
     event = session.get(Event, rsvp.event_id)
     if not event:
@@ -521,7 +529,7 @@ def _handle_rsvp(session, rsvp_id, **_kwargs):
     else:
         title = f'Event RSVP not approved: {event.title}'
         message = f'Your RSVP for {event.title} on {when} at {where} was not approved. Contact the club for details.'
-    _add_row(session, rsvp.member_id, title, message)
+    _add_row(session, member_id, title, message)
 
 
 def _handle_payment(session, payment_id, **_kwargs):
