@@ -38,6 +38,7 @@ from app.models import (
 
 QUEUE_KEY = '_pending_member_notifications'
 PROCESSING_KEY = '_processing_member_notifications'
+_old_roles = {}
 
 
 def _add_row(session, member_id, title, message):
@@ -278,6 +279,44 @@ def _team_after_update(mapper, connection, target):
         _queue(object_session(target), 'team_notice', target.id)
 
 
+@event.listens_for(User, 'before_update')
+def _user_before_update(mapper, connection, target):
+    # Stash the old role so after_update can detect demotion.
+    # SQLAlchemy's history.deleted is empty in this version, so query the DB.
+    try:
+        from sqlalchemy import select
+        stmt = select(User.role).where(User.id == target.id)
+        old_role = connection.execute(stmt).scalar()
+        if old_role is not None and old_role != target.role:
+            _old_roles[id(target)] = old_role
+    except Exception:
+        pass
+
+
+@event.listens_for(User, 'after_update')
+def _user_after_update(mapper, connection, target):
+    # Member account approved by admin.
+    approved_hist = inspect(target).attrs.is_approved.history
+    if approved_hist.has_changes() and target.is_approved:
+        _queue(object_session(target), 'user_approved', target.id)
+    # Member account activated or deactivated.
+    active_hist = inspect(target).attrs.is_active_account.history
+    if active_hist.has_changes():
+        if target.is_active_account:
+            _queue(object_session(target), 'account_activated', target.id)
+        else:
+            _queue(object_session(target), 'account_deactivated', target.id)
+    # Member promoted to admin or demoted from admin.
+    role_hist = inspect(target).attrs.role.history
+    if role_hist.has_changes():
+        if target.role == 'admin':
+            _queue(object_session(target), 'promoted_to_admin', target.id)
+        else:
+            old_role = _old_roles.pop(id(target), None)
+            if old_role == 'admin':
+                _queue(object_session(target), 'demoted_from_admin', target.id)
+
+
 # ---------------------------------------------------------------------------
 # Notification builders
 # ---------------------------------------------------------------------------
@@ -302,6 +341,11 @@ def _process_queue(session, queue):
         'enrollment_notice': _handle_enrollment_notice,
         'team_enrollment_notice': _handle_team_enrollment_notice,
         'team_notice': _handle_team_notice,
+        'user_approved': _handle_user_approved,
+        'account_activated': _handle_account_activated,
+        'account_deactivated': _handle_account_deactivated,
+        'promoted_to_admin': _handle_promoted_to_admin,
+        'demoted_from_admin': _handle_demoted_from_admin,
     }
     seen = set()
     for kind, obj_id in queue:
@@ -678,6 +722,66 @@ def _handle_team_notice(session, team_id, **_kwargs):
     members = session.query(TeamMember).filter_by(team_id=team.id, status='approved').all()
     for tm in members:
         _add_row(session, tm.member_id, f'Team update: {team.name}', team.admin_notice)
+
+
+def _member_for_user(session, user_id):
+    """Return the Member row for a user, or None."""
+    return session.query(Member).filter_by(user_id=user_id).first()
+
+
+def _handle_user_approved(session, user_id, **_kwargs):
+    member = _member_for_user(session, user_id)
+    if not member:
+        return
+    _add_row(
+        session, member.id,
+        'Account approved',
+        'Your club account has been approved. You can now access all member features.',
+    )
+
+
+def _handle_account_activated(session, user_id, **_kwargs):
+    member = _member_for_user(session, user_id)
+    if not member:
+        return
+    _add_row(
+        session, member.id,
+        'Account activated',
+        'Your club account has been activated. You can now access all member features.',
+    )
+
+
+def _handle_account_deactivated(session, user_id, **_kwargs):
+    member = _member_for_user(session, user_id)
+    if not member:
+        return
+    _add_row(
+        session, member.id,
+        'Account deactivated',
+        'Your club account has been deactivated. Please contact an administrator.',
+    )
+
+
+def _handle_promoted_to_admin(session, user_id, **_kwargs):
+    member = _member_for_user(session, user_id)
+    if not member:
+        return
+    _add_row(
+        session, member.id,
+        'Promoted to admin',
+        'You have been promoted to an admin role. You now have access to admin features.',
+    )
+
+
+def _handle_demoted_from_admin(session, user_id, **_kwargs):
+    member = _member_for_user(session, user_id)
+    if not member:
+        return
+    _add_row(
+        session, member.id,
+        'Role changed',
+        'Your admin role has been removed. You are now a regular member.',
+    )
 
 
 def backfill_missing_notifications():
