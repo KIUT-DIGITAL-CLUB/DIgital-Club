@@ -86,16 +86,11 @@ def notifications():
         flash('Please complete your profile first.', 'warning')
         return redirect(url_for('member.profile'))
     page = request.args.get('page', 1, type=int)
-    status_filter = request.args.get('status', 'all')
-    if status_filter not in ('all', 'unread'):
-        status_filter = 'all'
-    base_query = MemberNotification.query.filter_by(member_id=member.id)
-    total_count = base_query.count()
-    unread_count = base_query.filter_by(is_read=False).count()
-    query = base_query
-    if status_filter == 'unread':
-        query = query.filter_by(is_read=False)
-    query = query.order_by(
+    # Read notifications leave the list. Only unread items are shown.
+    base_query = MemberNotification.query.filter_by(member_id=member.id, is_read=False)
+    unread_count = base_query.count()
+    total_count = unread_count
+    query = base_query.order_by(
         MemberNotification.created_at.desc(),
         MemberNotification.id.desc()
     )
@@ -108,7 +103,6 @@ def notifications():
         pagination=pagination,
         unread_count=unread_count,
         total_count=total_count,
-        status_filter=status_filter,
     )
 
 
