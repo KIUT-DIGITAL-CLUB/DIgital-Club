@@ -4,146 +4,957 @@
 {% block page_title %}Membership{% endblock %}
 {% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Membership</span>{% endblock %}
 
-{% block member_content %}
-<div class="container my-5 membership-page">
-    <h2 class="mb-4 page-title"><i class="fas fa-id-card"></i> My Membership</h2>
+{% block extra_head %}
+{{ super() }}
+<style>
+    .mp-page {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        font-family: 'Inter', sans-serif;
+    }
 
-    <!-- Membership Status Card -->
-    <div class="card mb-4 status-card">
-        <div class="card-body">
-            <div class="row align-items-center g-4">
-                <div class="col-md-3 text-center">
-                    {% if membership_status == 'valid' %}
-                    <i class="fas fa-check-circle status-icon status-icon-success"></i>
-                    <div class="chip chip-success mt-2">Active</div>
-                    {% elif membership_status == 'expired' %}
-                    <i class="fas fa-exclamation-triangle status-icon status-icon-warning"></i>
-                    <div class="chip chip-warning mt-2">Expired</div>
-                    {% else %}
-                    <i class="fas fa-minus-circle status-icon status-icon-muted"></i>
-                    <div class="chip chip-muted mt-2">No Payment</div>
-                    {% endif %}
-                </div>
-                <div class="col-md-9">
-                    <div class="d-flex align-items-center flex-wrap gap-2">
-                        <h3 class="section-title mb-0">Membership Status</h3>
-                        {% if membership_status == 'valid' %}
-                        <span class="chip chip-success-outline">Valid</span>
-                        {% elif membership_status == 'expired' %}
-                        <span class="chip chip-warning-outline">Expired</span>
-                        {% else %}
-                        <span class="chip chip-muted-outline">Inactive</span>
-                        {% endif %}
-                    </div>
-                    {% if latest_payment %}
-                    <div class="mt-3">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <ul class="info-list">
-                                    <li><span class="label">Last Payment</span><span class="value">Tsh {{ "%.2f"|format(latest_payment.amount) }}</span></li>
-                                    <li><span class="label">Payment Date</span><span class="value">{{ latest_payment.payment_date.strftime('%Y-%m-%d') }}</span></li>
-                                    <li><span class="label">Valid From</span><span class="value">{{ latest_payment.start_date.strftime('%Y-%m-%d') }}</span></li>
-                                    <li><span class="label">Valid Until</span><span class="value">{{ latest_payment.end_date.strftime('%Y-%m-%d') }}</span></li>
-                                </ul>
-                            </div>
-                            <div class="col-md-6">
-                                {% if membership_status == 'valid' %}
-                                <div class="callout callout-success mb-0">
-                                    <div class="callout-title"><i class="fas fa-check"></i> Your membership is active</div>
-                                    <div class="callout-text">{{ latest_payment.days_remaining() }} days remaining</div>
-                                </div>
-                                {% elif membership_status == 'expired' %}
-                                <div class="callout callout-warning mb-0">
-                                    <div class="callout-title"><i class="fas fa-exclamation-triangle"></i> Membership expired</div>
-                                    <div class="callout-text">Expired {{ days_expired }} days ago</div>
-                                    <div class="callout-hint">Please contact an admin to renew your membership.</div>
-                                </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                    {% else %}
-                    <div class="callout callout-info mt-3">
-                        <div class="callout-title"><i class="fas fa-info-circle"></i> No payment records found</div>
-                        <div class="callout-text">You don't have any membership payments recorded yet.</div>
-                        <div class="callout-hint">Please contact an admin to register your membership payment.</div>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
+    .mp-card {
+        background: var(--md-card);
+        border: 1px solid var(--md-border);
+        border-radius: 14px;
+    }
 
-    <!-- Payment History -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0 section-title"><i class="fas fa-history"></i> Payment History</h5>
-        </div>
-        <div class="card-body">
-            {% if payments %}
-            <div class="table-responsive">
-                <table class="table table-striped align-middle">
-                    <thead>
-                        <tr>
-                            <th>Payment Date</th>
-                            <th>Amount</th>
-                            <th>Membership Period</th>
-                            <th>Status</th>
-                            <th>Method</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for payment in payments %}
-                        <tr>
-                            <td>{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
-                            <td><strong>Tsh {{ "%.2f"|format(payment.amount) }}</strong></td>
-                            <td>
-                                {{ payment.start_date.strftime('%Y-%m-%d') }} to 
-                                {{ payment.end_date.strftime('%Y-%m-%d') }}
-                            </td>
-                            <td>
-                                {% if payment.is_active() %}
-                                <span class="chip chip-success">Active</span>
-                                {% elif payment.is_expired() %}
-                                <span class="chip chip-muted">Expired</span>
-                                {% else %}
-                                <span class="chip chip-info">Future</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ payment.payment_method }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            <div class="mt-3">
-                <strong class="text-primary">Total Paid:</strong> <span class="text-strong">Tsh {{ "%.2f"|format(payments|sum(attribute='amount')) }}</span>
-            </div>
-            {% else %}
-            <div class="callout callout-info">
-                <div class="callout-title"><i class="fas fa-info-circle"></i> No payment history available</div>
-            </div>
-            {% endif %}
-        </div>
-    </div>
+    /* Buttons */
+    .mp-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
 
-    <!-- Help Section -->
-    <div class="card mt-4">
-        <div class="card-header">
-            <h5 class="mb-0 section-title"><i class="fas fa-question-circle"></i> Need Help?</h5>
-        </div>
-        <div class="card-body">
-            <p class="mb-3">If you have questions about your membership status or need to make a payment:</p>
-            <ul class="text-white">
-                <li>Contact any Digital Club admin or executive member</li>
-                <li>Visit our club office during office hours</li>
-                <li>Send an email to the club's official email address</li>
-            </ul>
-            <a href="{{ url_for('main.contact') }}" class="btn btn-primary mt-2">
-                <i class="fas fa-envelope"></i> Contact Us
-            </a>
-        </div>
-    </div>
-</div>
+    .mp-btn i {
+        font-size: 0.76rem;
+    }
+
+    .mp-btn-outline {
+        background: var(--md-card);
+        border-color: var(--md-border);
+        color: var(--md-text);
+    }
+
+    .mp-btn-outline:hover {
+        border-color: var(--md-green);
+        color: var(--md-green-dark);
+    }
+
+    .mp-btn-solid {
+        background: var(--md-green);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(31, 157, 99, 0.28);
+    }
+
+    .mp-btn-solid:hover {
+        background: var(--md-green-dark);
+        color: #fff;
+    }
+
+    /* Hero card: green glass */
+    .mp-hero {
+        padding: 20px 22px;
+        background:
+            radial-gradient(circle at 10% 0%, rgba(31, 157, 99, 0.20), transparent 55%),
+            radial-gradient(circle at 100% 100%, rgba(53, 194, 133, 0.14), transparent 50%),
+            linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(228, 245, 236, 0.55));
+        border-color: rgba(31, 157, 99, 0.22);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.75),
+            0 12px 32px rgba(21, 122, 75, 0.12);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        backdrop-filter: blur(18px) saturate(140%);
+    }
+
+    [data-theme="dark"] .mp-hero {
+        background:
+            radial-gradient(circle at 10% 0%, rgba(53, 194, 133, 0.20), transparent 55%),
+            radial-gradient(circle at 100% 100%, rgba(53, 194, 133, 0.10), transparent 50%),
+            linear-gradient(135deg, rgba(18, 36, 28, 0.78), rgba(16, 35, 26, 0.62));
+        border-color: rgba(53, 194, 133, 0.30);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.07),
+            0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .mp-hero-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .mp-hero-id {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .mp-hero-icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--md-green);
+        color: #fff;
+        font-size: 1rem;
+        box-shadow: 0 6px 16px rgba(31, 157, 99, 0.28);
+    }
+
+    .mp-hero-title {
+        margin: 0;
+        font-size: 1.12rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--md-green-dark) !important;
+    }
+
+    .mp-hero-sub {
+        margin: 2px 0 0;
+        font-size: 0.78rem;
+        color: var(--md-text-soft);
+    }
+
+    .mp-hero-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* Facts grid inside hero */
+    .mp-facts {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1px;
+        margin-top: 16px;
+        background: var(--md-border);
+        border: 1px solid var(--md-border);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .mp-fact {
+        padding: 11px 14px;
+        background: rgba(255, 255, 255, 0.72);
+        min-width: 0;
+    }
+
+    [data-theme="dark"] .mp-fact {
+        background: rgba(18, 36, 28, 0.72);
+    }
+
+    .mp-fact-label {
+        font-size: 0.66rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--md-text-soft);
+    }
+
+    .mp-fact-value {
+        margin-top: 4px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--md-green-dark);
+        overflow-wrap: anywhere;
+    }
+
+    .mp-fact-value.is-bad {
+        color: #b42318;
+    }
+
+    [data-theme="dark"] .mp-fact-value.is-bad {
+        color: #ffb4a6;
+    }
+
+    /* Plans */
+    .mp-plans {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .mp-plan {
+        display: flex;
+        flex-direction: column;
+        padding: 18px 20px;
+        min-width: 0;
+    }
+
+    .mp-plan.is-current {
+        border-color: rgba(31, 157, 99, 0.45);
+        box-shadow: 0 10px 26px rgba(31, 157, 99, 0.10);
+    }
+
+    .mp-plan-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .mp-plan-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--md-green-dark) !important;
+    }
+
+    .mp-plan-name i {
+        font-size: 0.8rem;
+        color: var(--md-green);
+    }
+
+    .mp-plan-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--md-green-soft);
+        color: var(--md-green-dark);
+        font-size: 0.66rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .mp-plan-badge::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--md-green);
+    }
+
+    .mp-plan-sub {
+        margin: 4px 0 0;
+        font-size: 0.78rem;
+        color: var(--md-text-soft);
+    }
+
+    .mp-price {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin-top: 12px;
+        font-size: 1.55rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--md-green-dark);
+        line-height: 1.1;
+    }
+
+    .mp-price small {
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: var(--md-text-soft);
+    }
+
+    .mp-plan-note {
+        margin: 3px 0 0;
+        font-size: 0.72rem;
+        color: var(--md-text-soft);
+    }
+
+    .mp-rule {
+        margin: 14px 0;
+        border: 0;
+        border-top: 1px solid var(--md-border);
+    }
+
+    .mp-features {
+        list-style: none;
+        margin: 0 0 14px;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+    }
+
+    .mp-features.is-two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 18px;
+    }
+
+    .mp-features li {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--md-text);
+        line-height: 1.4;
+    }
+
+    .mp-features li i {
+        margin-top: 3px;
+        font-size: 0.68rem;
+        color: var(--md-green);
+    }
+
+    .mp-feature-sub {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.72rem;
+        font-weight: 400;
+        color: var(--md-text-soft);
+        line-height: 1.45;
+    }
+
+    .mp-plan-foot {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: auto;
+        padding-top: 4px;
+        font-size: 0.72rem;
+        color: var(--md-text-soft);
+    }
+
+    /* Section cards */
+    .mp-sec-head {
+        padding: 18px 22px 12px;
+    }
+
+    .mp-sec-title {
+        margin: 0;
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: var(--md-green-dark) !important;
+    }
+
+    .mp-sec-sub {
+        margin: 3px 0 0;
+        font-size: 0.76rem;
+        color: var(--md-text-soft);
+    }
+
+    .mp-table-wrap {
+        overflow-x: auto;
+    }
+
+    .mp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.78rem;
+    }
+
+    .mp-table thead th {
+        padding: 10px 22px;
+        background: var(--md-green-soft);
+        color: var(--md-green-dark);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .mp-table tbody td {
+        padding: 10px 22px;
+        border-top: 1px solid var(--md-border);
+        color: var(--md-text);
+        vertical-align: middle;
+    }
+
+    .mp-table tbody tr:nth-child(even) td {
+        background: rgba(31, 157, 99, 0.035);
+    }
+
+    [data-theme="dark"] .mp-table tbody tr:nth-child(even) td {
+        background: rgba(53, 194, 133, 0.05);
+    }
+
+    .mp-table td.mp-is-benefit {
+        font-weight: 600;
+    }
+
+    .mp-table td.mp-val-premium {
+        font-weight: 600;
+        color: var(--md-green-dark);
+    }
+
+    .mp-table td.mp-is-no {
+        color: var(--md-muted);
+    }
+
+    .mp-table-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 22px 16px;
+        border-top: 1px solid var(--md-border);
+        font-size: 0.76rem;
+        color: var(--md-text-soft);
+    }
+
+    .mp-table-foot strong {
+        color: var(--md-green-dark);
+    }
+
+    .mp-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        color: var(--md-green-dark);
+        white-space: nowrap;
+    }
+
+    .mp-dot::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .mp-dot.is-muted {
+        color: var(--md-muted);
+    }
+
+    .mp-empty {
+        padding: 8px 22px 22px;
+        font-size: 0.78rem;
+        color: var(--md-text-soft);
+    }
+
+    /* How payment works */
+    .mp-steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        padding: 0 22px;
+    }
+
+    .mp-step {
+        padding: 14px 16px;
+        background: var(--md-bg-soft);
+        border: 1px solid var(--md-border);
+        border-radius: 12px;
+        min-width: 0;
+    }
+
+    [data-theme="dark"] .mp-step {
+        background: rgba(53, 194, 133, 0.05);
+    }
+
+    .mp-step-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--md-green-dark);
+    }
+
+    .mp-step-head i {
+        font-size: 0.68rem;
+        color: var(--md-green);
+    }
+
+    .mp-step-text {
+        margin: 6px 0 0;
+        font-size: 0.74rem;
+        color: var(--md-text-soft);
+        line-height: 1.5;
+    }
+
+    .mp-steps-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 14px 22px 18px;
+        font-size: 0.74rem;
+        color: var(--md-text-soft);
+        line-height: 1.5;
+    }
+
+    .mp-steps-note i {
+        margin-top: 2px;
+        font-size: 0.72rem;
+        color: var(--md-green);
+    }
+
+    .mp-steps-note a {
+        color: var(--md-green-dark);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .mp-steps-note a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 1024px) {
+        .mp-facts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .mp-plans {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .mp-features.is-two {
+            grid-template-columns: 1fr;
+        }
+
+        .mp-steps {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .mp-facts {
+            grid-template-columns: 1fr;
+        }
+
+        .mp-hero {
+            padding: 16px;
+        }
+
+        .mp-plan {
+            padding: 16px;
+        }
+
+        .mp-sec-head,
+        .mp-steps,
+        .mp-steps-note {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .mp-empty {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .mp-table thead th,
+        .mp-table tbody td,
+        .mp-table-foot {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+    }
+</style>
 {% endblock %}
 
+{% block member_content %}
+{% set is_premium = membership_status == 'valid' %}
+{% set sem_label = '' %}
+{% if latest_payment and latest_payment.start_date %}
+    {% set sy = latest_payment.start_date.year %}
+    {% if latest_payment.start_date.month >= 7 %}
+        {% set sem_label = sy|string ~ '/' ~ (sy + 1)|string ~ ' semester 1' %}
+    {% else %}
+        {% set sem_label = (sy - 1)|string ~ '/' ~ sy|string ~ ' semester 2' %}
+    {% endif %}
+{% endif %}
+
+<div class="mp-page">
+    <!-- Membership status hero -->
+    <section class="mp-card mp-hero">
+        <div class="mp-hero-top">
+            <div class="mp-hero-id">
+                <span class="mp-hero-icon"><i class="fas {{ 'fa-crown' if is_premium else 'fa-user' }}"></i></span>
+                <div>
+                    <h1 class="mp-hero-title">Digital Club {{ 'Premium' if is_premium else 'Member' }}</h1>
+                    <p class="mp-hero-sub">
+                        {% if is_premium %}
+                        Full premium membership active{% if sem_label %} for {{ sem_label }}{% endif %}.
+                        {% elif membership_status == 'expired' %}
+                        Premium membership expired {{ days_expired }} day{{ '' if days_expired == 1 else 's' }} ago.
+                        {% else %}
+                        Standard membership. Pay the semester fee to unlock all premium benefits.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="mp-hero-actions">
+                <a href="{{ url_for('member.download_id') }}" class="mp-btn mp-btn-outline">
+                    <i class="fas fa-id-card"></i> Download ID
+                </a>
+                <a href="#mp-how" class="mp-btn mp-btn-solid">
+                    <i class="fas fa-arrows-rotate"></i> Renew / Upgrade
+                </a>
+            </div>
+        </div>
+
+        <div class="mp-facts">
+            <div class="mp-fact">
+                <div class="mp-fact-label">Member ID</div>
+                <div class="mp-fact-value">{{ member.member_id_number or '—' }}</div>
+            </div>
+            <div class="mp-fact">
+                <div class="mp-fact-label">Payment Amount</div>
+                <div class="mp-fact-value">
+                    {% if latest_payment %}Tsh {{ "{:,.0f}".format(latest_payment.amount) }}{% else %}—{% endif %}
+                </div>
+            </div>
+            <div class="mp-fact">
+                <div class="mp-fact-label">Payment Method</div>
+                <div class="mp-fact-value">
+                    {% if latest_payment and latest_payment.payment_method %}
+                    {{ latest_payment.payment_method|replace('_', ' ')|title }}
+                    {% else %}—{% endif %}
+                </div>
+            </div>
+            <div class="mp-fact">
+                <div class="mp-fact-label">Payment Date</div>
+                <div class="mp-fact-value">
+                    {% if latest_payment %}{{ latest_payment.payment_date.strftime('%d %b %Y') }}{% else %}—{% endif %}
+                </div>
+            </div>
+            <div class="mp-fact">
+                <div class="mp-fact-label">Valid From</div>
+                <div class="mp-fact-value">
+                    {% if latest_payment %}{{ latest_payment.start_date.strftime('%d %b %Y') }}{% else %}—{% endif %}
+                </div>
+            </div>
+            <div class="mp-fact">
+                <div class="mp-fact-label">Valid Until</div>
+                <div class="mp-fact-value">
+                    {% if latest_payment %}{{ latest_payment.end_date.strftime('%d %b %Y') }}{% else %}—{% endif %}
+                </div>
+            </div>
+            <div class="mp-fact">
+                <div class="mp-fact-label">Days Remaining</div>
+                <div class="mp-fact-value {{ '' if is_premium else 'is-bad' }}">
+                    {% if is_premium %}
+                    {{ latest_payment.days_remaining() }} day{{ '' if latest_payment.days_remaining() == 1 else 's' }}
+                    {% elif membership_status == 'expired' %}
+                    Expired
+                    {% else %}
+                    —
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mp-fact">
+                <div class="mp-fact-label">Status</div>
+                <div class="mp-fact-value {{ '' if is_premium else 'is-bad' }}">
+                    {% if is_premium %}Valid
+                    {% elif membership_status == 'expired' %}Expired
+                    {% else %}No Payment{% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plans -->
+    <section class="mp-plans">
+        <article class="mp-card mp-plan {{ '' if is_premium else 'is-current' }}">
+            <div class="mp-plan-head">
+                <h2 class="mp-plan-name">Free</h2>
+                {% if not is_premium %}
+                <span class="mp-plan-badge">Current plan</span>
+                {% endif %}
+            </div>
+            <p class="mp-plan-sub">The standard membership option.</p>
+            <div class="mp-price">TSh 0</div>
+            <p class="mp-plan-note">Free registration - no payment required.</p>
+            <hr class="mp-rule">
+            <ul class="mp-features">
+                <li><i class="fas fa-check"></i> Member profile and Digital ID</li>
+                <li><i class="fas fa-check"></i> Member search and social features</li>
+                <li><i class="fas fa-check"></i> Public learning resources</li>
+                <li><i class="fas fa-check"></i> General learning sessions</li>
+                <li><i class="fas fa-check"></i> General club activities and public events</li>
+                <li><i class="fas fa-check"></i> General competitions</li>
+                <li><i class="fas fa-check"></i> Community projects</li>
+                <li><i class="fas fa-check"></i> Basic learning progress information</li>
+                <li><i class="fas fa-check"></i> Standard KIUTICT access</li>
+            </ul>
+            <div class="mp-plan-foot">
+                <span>To switch to Premium, follow the payment steps below.</span>
+            </div>
+        </article>
+
+        <article class="mp-card mp-plan {{ 'is-current' if is_premium else '' }}">
+            <div class="mp-plan-head">
+                <h2 class="mp-plan-name"><i class="fas fa-crown"></i> Digital Club Premium</h2>
+                {% if is_premium %}
+                <span class="mp-plan-badge">Current plan</span>
+                {% endif %}
+            </div>
+            <p class="mp-plan-sub">All free membership benefits, plus:</p>
+            <div class="mp-price">TSh 10,000 <small>/ semester</small></div>
+            <p class="mp-plan-note">Membership covers 1 semester.</p>
+            <hr class="mp-rule">
+            <ul class="mp-features is-two">
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>
+                        Full Learning Hub access
+                        <span class="mp-feature-sub">All semester sessions, recorded lessons and guided practice paths.</span>
+                    </span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>
+                        Exclusive workshops and training
+                        <span class="mp-feature-sub">Hands-on workshops, guest sessions and training events.</span>
+                    </span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>
+                        Guided practice projects
+                        <span class="mp-feature-sub">Work on real club projects with mentor support.</span>
+                    </span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>
+                        Higher KIUTICT usage allowance
+                        <span class="mp-feature-sub">More time and resources in the KIUTICT lab.</span>
+                    </span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>
+                        Unlimited warmup challenges
+                        <span class="mp-feature-sub">Extra practice tasks and weekend challenge access.</span>
+                    </span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>
+                        Premium competitions and tournaments
+                        <span class="mp-feature-sub">Ranked challenges, invitations and higher awards.</span>
+                    </span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>
+                        Advanced learning analytics
+                        <span class="mp-feature-sub">Detailed progress reports and skill tracking.</span>
+                    </span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>
+                        Premium learning materials
+                        <span class="mp-feature-sub">Extra notes, starter kits and project resources.</span>
+                    </span>
+                </li>
+            </ul>
+            <div class="mp-plan-foot">
+                <a href="#mp-how" class="mp-btn mp-btn-solid">
+                    <i class="fas fa-arrows-rotate"></i> Renew / Upgrade
+                </a>
+                <span>Manual verification after payment submission.</span>
+            </div>
+        </article>
+    </section>
+
+    <!-- Compare memberships -->
+    <section class="mp-card">
+        <div class="mp-sec-head">
+            <h2 class="mp-sec-title">Compare memberships</h2>
+            <p class="mp-sec-sub">What each club membership option includes.</p>
+        </div>
+        <div class="mp-table-wrap">
+            <table class="mp-table">
+                <thead>
+                    <tr>
+                        <th style="width: 46%;">Benefit</th>
+                        <th>Free</th>
+                        <th>Premium</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="mp-is-benefit">Member profile and Digital ID</td>
+                        <td>Included</td>
+                        <td class="mp-val-premium">Included</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">Member search and social features</td>
+                        <td>Included</td>
+                        <td class="mp-val-premium">Included</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">Public learning resources</td>
+                        <td>Included</td>
+                        <td class="mp-val-premium">Included</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">Full Learning Hub library</td>
+                        <td>Selected sessions</td>
+                        <td class="mp-val-premium">Full access</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">Warmup challenges</td>
+                        <td>General access</td>
+                        <td class="mp-val-premium">Unlimited</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">General competitions</td>
+                        <td>General access</td>
+                        <td class="mp-val-premium">Premium access</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">Premium exclusive competitions</td>
+                        <td class="mp-is-no">Not included</td>
+                        <td class="mp-val-premium">Included</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">General community projects</td>
+                        <td>Included</td>
+                        <td class="mp-val-premium">Included</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">Guided project programmes</td>
+                        <td class="mp-is-no">Not included</td>
+                        <td class="mp-val-premium">Included</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">Learning analytics</td>
+                        <td>Basic progress</td>
+                        <td class="mp-val-premium">Advanced analytics</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">KIUTICT</td>
+                        <td>General access</td>
+                        <td class="mp-val-premium">Higher usage allowance</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">General club events</td>
+                        <td>Included</td>
+                        <td class="mp-val-premium">Included</td>
+                    </tr>
+                    <tr>
+                        <td class="mp-is-benefit">Premium workshops</td>
+                        <td class="mp-is-no">Not included</td>
+                        <td class="mp-val-premium">Included</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Payment history -->
+    <section class="mp-card">
+        <div class="mp-sec-head">
+            <h2 class="mp-sec-title">Payment history</h2>
+            <p class="mp-sec-sub">Payments submitted for Digital Club Premium and their verification status.</p>
+        </div>
+        {% if payments %}
+        <div class="mp-table-wrap">
+            <table class="mp-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                        <th>Semester</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    {% set py = payment.start_date.year %}
+                    <tr>
+                        <td>{{ payment.payment_date.strftime('%d %b %Y') }}</td>
+                        <td class="mp-val-premium">Tsh {{ "{:,.0f}".format(payment.amount) }}</td>
+                        <td>{{ (payment.payment_method or '—')|replace('_', ' ')|title }}</td>
+                        <td>
+                            {{ payment.start_date.strftime('%d %b %Y') }} –
+                            {{ payment.end_date.strftime('%d %b %Y') }}
+                        </td>
+                        <td>
+                            {% if payment.is_active() %}
+                            <span class="mp-dot">Active</span>
+                            {% elif payment.is_expired() %}
+                            <span class="mp-dot is-muted">Expired</span>
+                            {% else %}
+                            <span class="mp-dot is-muted">Future</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if payment.start_date.month >= 7 %}
+                            {{ py }}/{{ py + 1 }} semester 1
+                            {% else %}
+                            {{ py - 1 }}/{{ py }} semester 2
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mp-table-foot">
+            <span>Total paid</span>
+            <span><strong>Tsh {{ "{:,.0f}".format(payments|sum(attribute='amount')) }}</strong></span>
+        </div>
+        {% else %}
+        <p class="mp-empty">No payment history available yet. Follow the steps below to pay the semester fee.</p>
+        {% endif %}
+    </section>
+
+    <!-- How payment works -->
+    <section class="mp-card" id="mp-how">
+        <div class="mp-sec-head">
+            <h2 class="mp-sec-title">How Premium payment works</h2>
+        </div>
+        <div class="mp-steps">
+            <div class="mp-step">
+                <div class="mp-step-head"><i class="fas fa-coins"></i> 1. Pay</div>
+                <p class="mp-step-text">
+                    Pay TSh 10,000 per semester by mobile money or in person.
+                    Use the payment details given by the club admin.
+                </p>
+            </div>
+            <div class="mp-step">
+                <div class="mp-step-head"><i class="fas fa-receipt"></i> 2. Submit</div>
+                <p class="mp-step-text">
+                    Send the transaction reference to a club admin.
+                    Keep your receipt until the payment is verified.
+                </p>
+            </div>
+            <div class="mp-step">
+                <div class="mp-step-head"><i class="fas fa-circle-check"></i> 3. Verify</div>
+                <p class="mp-step-text">
+                    The club admin checks the payment.
+                    Premium activates only after it is verified and appears in your history.
+                </p>
+            </div>
+        </div>
+        <div class="mp-steps-note">
+            <i class="fas fa-circle-info"></i>
+            <span>
+                Mobile money and manual payment are the approved methods.
+                Payment method per payment is <strong>flagged</strong> and checked by the admin.
+                Need help? <a href="{{ url_for('main.contact') }}">Contact the club</a>.
+            </span>
+        </div>
+    </section>
+</div>
+{% endblock %}
