@@ -38,45 +38,45 @@
 
 <!-- Statistics Cards -->
 <div class="admin-stats-grid">
-    <div class="admin-stat-card primary">
+    <a href="{{ url_for('admin.members') }}" class="admin-stat-card primary" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-users"></i>
         </div>
         <h3 class="admin-stat-value">{{ total_members }}</h3>
         <p class="admin-stat-label">Total Members</p>
-    </div>
+    </a>
 
-    <div class="admin-stat-card info">
+    <a href="{{ url_for('admin.users') }}" class="admin-stat-card info" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-user-check"></i>
         </div>
         <h3 class="admin-stat-value">{{ daily_active_users }}</h3>
         <p class="admin-stat-label">Active Today</p>
-    </div>
+    </a>
     
-    <div class="admin-stat-card warning">
+    <a href="{{ url_for('admin.users') }}" class="admin-stat-card warning" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-clock"></i>
         </div>
         <h3 class="admin-stat-value">{{ pending_approvals }}</h3>
         <p class="admin-stat-label">Pending Approvals</p>
-    </div>
+    </a>
     
-    <div class="admin-stat-card success">
+    <a href="{{ url_for('admin.events') }}" class="admin-stat-card success" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-calendar"></i>
         </div>
         <h3 class="admin-stat-value">{{ upcoming_events }}</h3>
         <p class="admin-stat-label">Upcoming Events</p>
-    </div>
+    </a>
     
-    <div class="admin-stat-card info">
+    <a href="{{ url_for('admin.newsletter') }}" class="admin-stat-card info" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-envelope"></i>
         </div>
         <h3 class="admin-stat-value">{{ newsletter_subscribers }}</h3>
         <p class="admin-stat-label">Newsletter Subscribers</p>
-    </div>
+    </a>
 </div>
 
 <!-- Club at a glance -->
