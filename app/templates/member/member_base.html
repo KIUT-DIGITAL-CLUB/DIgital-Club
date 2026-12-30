@@ -124,17 +124,37 @@
                         {% endif %}
                     </a>
 
-                    <div class="member-avatar-display" aria-label="Member profile picture">
-                        {% if current_user.member and current_user.member.profile_image %}
-                        <img
-                            class="member-avatar member-avatar-image"
-                            src="{{ url_for('static', filename='uploads/profiles/' + current_user.member.profile_image) }}"
-                            alt="{{ current_user.member.full_name or 'Member profile picture' }}"
-                            loading="lazy"
-                            decoding="async">
-                        {% else %}
-                        <span class="member-avatar" aria-hidden="true"><i class="fas fa-user"></i></span>
-                        {% endif %}
+                    <div class="member-user-menu" id="memberUserMenu">
+                        <button class="member-avatar-btn member-user-toggle" id="memberUserToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="memberUserDropdown" title="Account menu" aria-label="Open account menu">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 20c0-3.9 3.6-7 8-7s8 3.1 8 7"></path>
+                            </svg>
+                        </button>
+                        <div class="member-user-dropdown" id="memberUserDropdown" role="menu" aria-labelledby="memberUserToggle">
+                            <div class="member-user-head">
+                                <span class="member-user-name">{{ current_user.member.full_name if current_user.member and current_user.member.full_name else current_user.email }}</span>
+                                <span class="member-user-email">{{ current_user.email }}</span>
+                                <span class="member-user-role">Club member</span>
+                            </div>
+                            <div class="member-user-list">
+                                <a href="{{ url_for('member.profile') }}#general" class="member-user-item" role="menuitem">
+                                    <i class="fas fa-user" aria-hidden="true"></i>
+                                    <span>Profile</span>
+                                </a>
+                                <a href="{{ url_for('member.profile') }}#account" class="member-user-item" role="menuitem">
+                                    <i class="fas fa-gear" aria-hidden="true"></i>
+                                    <span>Settings</span>
+                                </a>
+                            </div>
+                            <form method="POST" action="{{ url_for('auth.logout') }}" class="member-user-logout-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="member-user-item member-user-logout" role="menuitem">
+                                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -236,6 +256,29 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         syncMobileDrawer();
     });
+
+    // Account menu in the top bar
+    const userMenu = document.getElementById('memberUserMenu');
+    const userToggle = document.getElementById('memberUserToggle');
+    function closeUserMenu() {
+        if (!userMenu || !userToggle) return;
+        userMenu.classList.remove('open');
+        userToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (userMenu && userToggle) {
+        userToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const open = !userMenu.classList.contains('open');
+            userMenu.classList.toggle('open', open);
+            userToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', function(e) {
+            if (!userMenu.contains(e.target)) closeUserMenu();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeUserMenu();
+        });
+    }
 
     function setDropdownHeight(menu, open) {
         if (!menu) return;
