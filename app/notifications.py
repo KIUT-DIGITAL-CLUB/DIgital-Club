@@ -447,7 +447,7 @@ def _handle_news_created(session, news_id, **_kwargs):
     news = session.get(News, news_id)
     if not news:
         return
-    title = f'New article: {news.title}'
+    title = f'New event: {news.title}' if False else f'New article: {news.title}'
     message = _news_message(news)
     for member in _all_audience_members(session):
         _add_row(session, member.id, title, message)
@@ -511,9 +511,15 @@ def _handle_rsvp(session, rsvp_id, **_kwargs):
     # Find the member: first try member_id, then look up by email.
     member_id = rsvp.member_id
     if not member_id and rsvp.email:
-        user = session.query(User).filter(User.email.ilike(rsvp.email.strip())).first()
+        rsvp_email = (rsvp.email or '').strip().lower()
+        user = session.query(User).filter(db.func.lower(db.func.trim(User.email)) == rsvp_email).first()
         if user and user.member:
             member_id = user.member.id
+        else:
+            try:
+                print(f'RSVP notification skipped: no member matched email {rsvp.email!r} (user={user is not None}, member={bool(user and user.member)})', flush=True)
+            except Exception:
+                pass
     if not member_id:
         return
     event = session.get(Event, rsvp.event_id)
@@ -716,7 +722,7 @@ def _handle_team_enrollment_notice(session, enrollment_id, **_kwargs):
         message = f'Your team was disqualified from {competition.title}. Reason: {enrollment.disqualified_reason or "Contact admin for details."}'
     elif (enrollment.admin_notice or '').strip():
         title = f'Competition notice: {competition.title}'
-        message = enrollment.admin_notice
+        message = f'{enrollment.admin_notice}'
     else:
         return
     for snap in enrollment.members.all():
@@ -886,15 +892,19 @@ def backfill_missing_notifications():
         rsvps = session.query(RSVP).filter(
             RSVP.status.in_(['approved', 'rejected'])
         ).all()
+        rsvp_created = 0
+        rsvp_skipped = 0
         for rsvp in rsvps:
             member_id = rsvp.member_id
             if not member_id and rsvp.email:
+                rsvp_email = (rsvp.email or '').strip().lower()
                 user = session.query(User).filter(
-                    User.email.ilike(rsvp.email.strip())
+                    db.func.lower(db.func.trim(User.email)) == rsvp_email
                 ).first()
                 if user and user.member:
                     member_id = user.member.id
             if not member_id:
+                rsvp_skipped += 1
                 continue
             event = session.get(Event, rsvp.event_id)
             if not event:
@@ -915,7 +925,9 @@ def backfill_missing_notifications():
             _add_row(session, member_id, title, message)
             existing.add(key)
             added += 1
+            rsvp_created += 1
 
+        print(f'Backfill RSVP: created {rsvp_created}, skipped (no member) {rsvp_skipped} of {len(rsvps)} decided RSVPs.', flush=True)
         if added:
             session.commit()
         else:
