@@ -76,6 +76,7 @@
                 {% endif %}
             {% else %}
             <form method="POST" action="{{ url_for('member.event_rsvp', event_id=event.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="admin-btn admin-btn-primary admin-btn-sm">
                     <i class="fas fa-paper-plane"></i> RSVP
                 </button>

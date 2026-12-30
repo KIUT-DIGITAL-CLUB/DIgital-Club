@@ -19,6 +19,52 @@ login_manager = LoginManager()
 migrate = Migrate()
 csrf = CSRFProtect()
 
+
+def _ensure_member_notification_nullable(app):
+    """Apply migration c7f3a9d21b6e when an older local database lacks it.
+
+    Automatic notifications have no admin message batch, so batch_id must
+    allow NULL. Without this, every automatic notification insert fails.
+    """
+    try:
+        from sqlalchemy import Integer, inspect as sa_inspect
+        with app.app_context():
+            inspector = sa_inspect(db.engine)
+            if 'member_notification' not in inspector.get_table_names():
+                return
+            columns = {c['name']: c for c in inspector.get_columns('member_notification')}
+            batch_col = columns.get('batch_id')
+            if not batch_col or batch_col.get('nullable', True):
+                return
+            from alembic.migration import MigrationContext
+            from alembic.operations import Operations
+            with db.engine.begin() as conn:
+                ctx = MigrationContext.configure(conn)
+                ops = Operations(ctx)
+                with ops.batch_alter_table('member_notification') as batch_ops:
+                    batch_ops.alter_column('batch_id', existing_type=Integer(), nullable=True)
+            print('Database fix: member_notification.batch_id now allows NULL. Notifications enabled.', flush=True)
+    except Exception:
+        try:
+            app.logger.exception('Could not make member_notification.batch_id nullable automatically')
+        except Exception:
+            pass
+
+def _backfill_content_notifications(app):
+    """Create notifications for existing news, competitions and events."""
+    try:
+        with app.app_context():
+            from app import notifications
+            count = notifications.backfill_missing_notifications()
+            if count:
+                print(f'Database notice: created {count} notification row(s) for existing content.', flush=True)
+    except Exception:
+        try:
+            app.logger.exception('Could not backfill member notifications')
+        except Exception:
+            pass
+
+
 def create_app():
     app = Flask(__name__)
     
@@ -108,23 +154,37 @@ def create_app():
     @app.context_processor
     def inject_member_notification_counts():
         unread_member_notifications = 0
+        member_notification_total = 0
+        recent_member_notifications = []
         try:
             from app.models import MemberNotification
             if current_user.is_authenticated and current_user.role != 'admin' and getattr(current_user, 'member', None):
-                unread_member_notifications = MemberNotification.query.filter_by(
-                    member_id=current_user.member.id,
-                    is_read=False
-                ).count()
+                member_id = current_user.member.id
+                base = MemberNotification.query.filter_by(member_id=member_id, is_read=False)
+                unread_member_notifications = base.count()
+                member_notification_total = unread_member_notifications
+                recent_member_notifications = base.order_by(
+                    MemberNotification.created_at.desc(),
+                    MemberNotification.id.desc(),
+                ).limit(4).all()
+                from app.routes.member_activities import _notification_category
+                for item in recent_member_notifications:
+                    item.display_category = _notification_category(item)
         except Exception:
+            db.session.rollback()
             unread_member_notifications = 0
+            member_notification_total = 0
+            recent_member_notifications = []
         return {
-            'unread_member_notifications': unread_member_notifications
+            'unread_member_notifications': unread_member_notifications,
+            'member_notification_total': member_notification_total,
+            'recent_member_notifications': recent_member_notifications,
         }
 
     @app.context_processor
     def inject_guards():
         try:
-            from app.models import CompetitionGuard
+            from app.models import CompetitionGuard, SystemSettings, User
             all_guards = CompetitionGuard.query.order_by(
                 CompetitionGuard.created_at.desc(),
                 CompetitionGuard.id.desc()
@@ -143,10 +203,28 @@ def create_app():
         except Exception:
             db.session.rollback()
             guards = []
+        try:
+            registration_approval_mode = SystemSettings.get_setting('registration_approval_mode', 'manual')
+        except Exception:
+            db.session.rollback()
+            registration_approval_mode = 'manual'
+        try:
+            accounts_without_access = User.query.filter_by(is_active_account=False).count()
+        except Exception:
+            db.session.rollback()
+            accounts_without_access = 0
+        try:
+            recent_signups = User.query.order_by(User.created_at.desc()).limit(4).all()
+        except Exception:
+            db.session.rollback()
+            recent_signups = []
         return {
             'guards_week': guards,
             'current_year': datetime.now().year,
-            'app_timezone_label': app_timezone_label()
+            'app_timezone_label': app_timezone_label(),
+            'registration_approval_mode': registration_approval_mode,
+            'accounts_without_access': accounts_without_access,
+            'recent_signups': recent_signups,
         }
 
     @app.before_request
@@ -196,11 +274,15 @@ def create_app():
     def load_user(user_id):
         return User.query.get(int(user_id))
     
+    # Register automatic member notification listeners before handling requests.
+    from app import notifications as _member_notifications  # noqa: F401
+
     # Register blueprints (election route modules must import before register_blueprint)
     from app.routes.main import main_bp
     from app.routes.auth import auth_bp
     from app.routes.admin import admin_bp
     from app.routes.member import member_bp
+    from app.routes.member_activities import member_activities_bp
     from app.routes.verification import verification_bp
     from app.routes import election_admin  # noqa: F401
     from app.routes import election_member  # noqa: F401
@@ -208,6 +290,21 @@ def create_app():
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(admin_bp, url_prefix='/admin')
+    # Override admin members routes with filter-enhanced versions (alumni + no-access).
+    try:
+        from app import admin_members_filters as _amf
+        from flask_login import login_required
+        from app.routes.admin import admin_required
+        _members_view = login_required(admin_required(_amf.members))
+        _export_view = login_required(admin_required(_amf.export_members))
+        admin_bp.view_functions['admin.members'] = _members_view
+        admin_bp.view_functions['admin.export_members'] = _export_view
+        app.view_functions['admin.members'] = _members_view
+        app.view_functions['admin.export_members'] = _export_view
+    except Exception as _exc:
+        print('Could not override admin members filters:', _exc, flush=True)
+    # Register before member_bp so the enhanced /member/notifications GET route wins.
+    app.register_blueprint(member_activities_bp, url_prefix='/member')
     app.register_blueprint(member_bp, url_prefix='/member')
     app.register_blueprint(verification_bp)
 
@@ -221,5 +318,10 @@ def create_app():
         if request.path.startswith('/api/'):
             return jsonify({'error': 'Not found'}), 404
         return redirect(url_for('main.index'))
+
+    # Fix older local databases that missed the notification migration.
+    _ensure_member_notification_nullable(app)
+    # Create notifications for content that existed before the automatic listeners.
+    _backfill_content_notifications(app)
 
     return app

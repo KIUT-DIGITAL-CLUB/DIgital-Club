@@ -160,6 +160,20 @@
                     {% endfor %}
                 </select>
             </div>
+            <div class="col-md-2">
+                <label class="form-label">Access</label>
+                <select name="access" class="form-control">
+                    <option value="all" {% if current_access == 'all' %}selected{% endif %}>All Access ({{ total_members }})</option>
+                    <option value="active" {% if current_access == 'active' %}selected{% endif %}>Active</option>
+                    <option value="no_access" {% if current_access == 'no_access' %}selected{% endif %}>No Access ({{ no_access_count }})</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="alumni" value="1" id="alumniOnly" {% if alumni_only %}checked{% endif %}>
+                    <label class="form-check-label" for="alumniOnly">Alumni only ({{ alumni_count }})</label>
+                </div>
+            </div>
             <div class="col-md-2 d-flex align-items-end">
                 <button type="submit" class="admin-btn admin-btn-primary me-2">
                     <i class="fas fa-filter"></i> Filter
@@ -194,7 +208,7 @@
                     <i class="fas fa-file-csv me-1"></i>
                     Download All Members
                 </a>
-                <a href="{{ url_for('admin.export_members', report_type='filtered', status=current_status, role=current_role, search=search_query, course=current_course, year=current_year) }}" 
+                <a href="{{ url_for('admin.export_members', report_type='filtered', status=current_status, role=current_role, search=search_query, course=current_course, year=current_year, access=current_access, alumni='1' if alumni_only else '') }}" 
                    class="admin-btn admin-btn-info">
                     <i class="fas fa-file-csv me-1"></i>
                     Download Filtered Results
@@ -360,12 +374,12 @@
         </div>
         <div class="d-flex gap-2">
             <a class="admin-btn admin-btn-sm admin-btn-outline {% if page <= 1 %}disabled{% endif %}"
-               href="{{ url_for('admin.members', page=page-1, per_page=per_page, search=search_query, status=current_status, role=current_role, course=current_course, year=current_year) }}">
+               href="{{ url_for('admin.members', page=page-1, per_page=per_page, search=search_query, status=current_status, role=current_role, course=current_course, year=current_year, access=current_access, alumni='1' if alumni_only else '') }}">
                 <i class="fas fa-chevron-left"></i> Prev
             </a>
             <span class="admin-badge admin-badge-secondary">Page {{ page }} / {{ total_pages }}</span>
             <a class="admin-btn admin-btn-sm admin-btn-outline {% if page >= total_pages %}disabled{% endif %}"
-               href="{{ url_for('admin.members', page=page+1, per_page=per_page, search=search_query, status=current_status, role=current_role, course=current_course, year=current_year) }}">
+               href="{{ url_for('admin.members', page=page+1, per_page=per_page, search=search_query, status=current_status, role=current_role, course=current_course, year=current_year, access=current_access, alumni='1' if alumni_only else '') }}">
                 Next <i class="fas fa-chevron-right"></i>
             </a>
         </div>
