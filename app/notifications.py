@@ -511,7 +511,7 @@ def _handle_rsvp(session, rsvp_id, **_kwargs):
     # Find the member: first try member_id, then look up by email.
     member_id = rsvp.member_id
     if not member_id and rsvp.email:
-        user = session.query(User).filter_by(email=rsvp.email).first()
+        user = session.query(User).filter(User.email.ilike(rsvp.email.strip())).first()
         if user and user.member:
             member_id = user.member.id
     if not member_id:
@@ -777,7 +777,7 @@ def _handle_promoted_to_admin(session, user_id, **_kwargs):
     _add_row(
         session, member.id,
         'Promoted to admin',
-        'You have been promoted to an admin role. You now have access to admin features.',
+        'Your club account has been promoted to an admin role. You now have access to admin features.',
     )
 
 
@@ -826,13 +826,18 @@ def backfill_missing_notifications():
             wanted_titles.add(f'New competition: {competition.title}')
         for news in news_items:
             wanted_titles.add(f'New article: {news.title}')
-        if not wanted_titles:
-            return 0
-
-        existing = set(session.query(
+        existing = set()
+        if wanted_titles:
+            existing = set(session.query(
+                MemberNotification.member_id, MemberNotification.title
+            ).filter(
+                MemberNotification.title.in_(wanted_titles)
+            ).all())
+        # Existing RSVP decision notifications (so we don't duplicate them).
+        existing.update(session.query(
             MemberNotification.member_id, MemberNotification.title
         ).filter(
-            MemberNotification.title.in_(wanted_titles)
+            MemberNotification.title.like('Event RSVP%')
         ).all())
 
         added = 0
@@ -876,6 +881,40 @@ def backfill_missing_notifications():
             message = _news_message(news)
             for member in members:
                 _add_once(member.id, title, message)
+
+        # Backfill RSVP decision notifications for already-decided RSVPs.
+        rsvps = session.query(RSVP).filter(
+            RSVP.status.in_(['approved', 'rejected'])
+        ).all()
+        for rsvp in rsvps:
+            member_id = rsvp.member_id
+            if not member_id and rsvp.email:
+                user = session.query(User).filter(
+                    User.email.ilike(rsvp.email.strip())
+                ).first()
+                if user and user.member:
+                    member_id = user.member.id
+            if not member_id:
+                continue
+            event = session.get(Event, rsvp.event_id)
+            if not event:
+                continue
+            when = event.event_date.strftime('%a, %b %d, %Y %H:%M')
+            where = event.location or 'TBA'
+            if rsvp.status == 'approved':
+                title = f'Event RSVP approved: {event.title}'
+                message = f'Your RSVP for {event.title} on {when} at {where} is approved.'
+                if rsvp.acceptance_code:
+                    message += f' Acceptance code: {rsvp.acceptance_code}.'
+            else:
+                title = f'Event RSVP not approved: {event.title}'
+                message = f'Your RSVP for {event.title} on {when} at {where} was not approved. Contact the club for details.'
+            key = (member_id, title[:180])
+            if key in existing:
+                continue
+            _add_row(session, member_id, title, message)
+            existing.add(key)
+            added += 1
 
         if added:
             session.commit()
