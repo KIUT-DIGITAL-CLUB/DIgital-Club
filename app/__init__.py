@@ -184,7 +184,7 @@ def create_app():
     @app.context_processor
     def inject_guards():
         try:
-            from app.models import CompetitionGuard
+            from app.models import CompetitionGuard, SystemSettings, User
             all_guards = CompetitionGuard.query.order_by(
                 CompetitionGuard.created_at.desc(),
                 CompetitionGuard.id.desc()
@@ -203,10 +203,28 @@ def create_app():
         except Exception:
             db.session.rollback()
             guards = []
+        try:
+            registration_approval_mode = SystemSettings.get_setting('registration_approval_mode', 'manual')
+        except Exception:
+            db.session.rollback()
+            registration_approval_mode = 'manual'
+        try:
+            accounts_without_access = User.query.filter_by(is_active_account=False).count()
+        except Exception:
+            db.session.rollback()
+            accounts_without_access = 0
+        try:
+            recent_signups = User.query.order_by(User.created_at.desc()).limit(4).all()
+        except Exception:
+            db.session.rollback()
+            recent_signups = []
         return {
             'guards_week': guards,
             'current_year': datetime.now().year,
-            'app_timezone_label': app_timezone_label()
+            'app_timezone_label': app_timezone_label(),
+            'registration_approval_mode': registration_approval_mode,
+            'accounts_without_access': accounts_without_access,
+            'recent_signups': recent_signups,
         }
 
     @app.before_request
