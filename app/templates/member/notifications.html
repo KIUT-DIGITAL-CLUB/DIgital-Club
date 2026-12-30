@@ -7,185 +7,387 @@
 {% block extra_head %}
 {{ super() }}
 <style>
-  .notice-hero {
-    background: var(--gradient-secondary);
-    border-radius: var(--border-radius-md);
-    padding: 1.5rem;
-    border: 1px solid var(--border-color);
-    margin-bottom: 1.5rem;
-    position: relative;
-    overflow: hidden;
-  }
-  .notice-hero::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--gradient-primary);
-  }
-  .notice-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1rem;
-  }
-  .notice-card {
-    background: var(--surface-1);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-md);
-    padding: 1.1rem;
-    position: relative;
-    overflow: hidden;
-  }
-  .notice-card.unread::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #00c2ff, #22c55e);
-  }
-  .notice-card-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 0.35rem;
-  }
-  .notice-card-body {
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    line-height: 1.55;
-    margin: 0.7rem 0 0.9rem;
-  }
-  .notice-stats {
+  .nt-page {
     display: flex;
-    gap: 0.6rem;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 0.9rem;
+    flex-direction: column;
+    gap: 14px;
+    font-family: 'Inter', sans-serif;
   }
-  .notice-summary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.8rem;
-    margin-bottom: 1rem;
-  }
-  .notice-summary-card {
-    background: var(--surface-1);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-md);
-    padding: 0.9rem 1rem;
-  }
-  .notice-toolbar {
+
+  /* Page head */
+  .nt-head {
     display: flex;
+    align-items: flex-end;
     justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
+    gap: 14px;
     flex-wrap: wrap;
-    margin-bottom: 1rem;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--md-border);
   }
-  .notice-tabs {
+
+  .nt-crumb {
     display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  .notice-tab {
-    display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-color);
-    background: var(--surface-1);
-    color: var(--text-secondary);
-    font-size: 0.86rem;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--md-text-soft);
+    margin-bottom: 6px;
+  }
+
+  .nt-crumb a {
+    color: var(--md-green);
     font-weight: 600;
     text-decoration: none;
   }
-  .notice-tab.active {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
-    color: #fff;
+
+  .nt-crumb a:hover {
+    text-decoration: underline;
   }
-  .notice-empty {
-    border: 1px dashed var(--border-color);
-    background: var(--surface-1);
-    border-radius: var(--border-radius-md);
-    padding: 2rem 1.2rem;
+
+  .nt-title {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--md-green-dark) !important;
+  }
+
+  .nt-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--md-border);
+    background: var(--md-card);
+    color: var(--md-green-dark);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .nt-mark i {
+    font-size: 0.76rem;
+    color: var(--md-green);
+  }
+
+  .nt-mark:hover {
+    border-color: var(--md-green);
+    background: var(--md-green-soft);
+  }
+
+  /* Tabs */
+  .nt-tabs {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .nt-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 0 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--md-text-soft);
+    text-decoration: none;
+  }
+
+  .nt-tab:hover {
+    color: var(--md-green-dark);
+  }
+
+  .nt-tab.active {
+    color: var(--md-green-dark);
+  }
+
+  .nt-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--md-green);
+  }
+
+  /* List */
+  .nt-list {
+    background: var(--md-card);
+    border: 1px solid var(--md-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .nt-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    transition: background 0.2s ease;
+  }
+
+  .nt-row + .nt-row {
+    border-top: 1px solid var(--md-border);
+  }
+
+  .nt-row:hover {
+    background: var(--md-bg-soft);
+  }
+
+  .nt-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--md-green-soft);
+    color: var(--md-green);
+    font-size: 0.82rem;
+  }
+
+  .nt-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .nt-row-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--md-text);
+    line-height: 1.4;
+  }
+
+  .nt-row-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nt-row-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .nt-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--md-green);
+    flex-shrink: 0;
+  }
+
+  .nt-row-body {
+    margin: 4px 0 0;
+    font-size: 0.78rem;
+    color: var(--md-text-soft);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .nt-row-body a {
+    position: relative;
+    z-index: 1;
+    color: var(--md-green-dark);
+    font-weight: 600;
+  }
+
+  .nt-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .nt-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--md-border);
+    background: var(--md-bg-soft);
+    color: var(--md-green-dark);
+    font-size: 0.68rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .nt-date {
+    font-size: 0.72rem;
+    color: var(--md-muted);
+    white-space: nowrap;
+  }
+
+  .nt-row.is-read .nt-row-title {
+    color: var(--md-text-soft);
+  }
+
+  .nt-row.is-read .nt-icon {
+    background: var(--md-bg-soft);
+    color: var(--md-muted);
+  }
+
+  .nt-chev {
+    flex-shrink: 0;
+    margin-top: 10px;
+    font-size: 0.7rem;
+    color: var(--md-muted);
+  }
+
+  /* Empty + pagination */
+  .nt-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 34px 18px;
     text-align: center;
-    color: var(--text-muted);
+    background: var(--md-card);
+    border: 1px dashed var(--md-border);
+    border-radius: 14px;
+    color: var(--md-text-soft);
+    font-size: 0.8rem;
   }
-  @media (max-width: 640px) {
-    .notice-summary {
-      grid-template-columns: 1fr;
+
+  .nt-empty i {
+    font-size: 1.6rem;
+    color: var(--md-green);
+  }
+
+  .nt-empty strong {
+    color: var(--md-text);
+    font-size: 0.88rem;
+  }
+
+  .nt-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--md-text-soft);
+  }
+
+  .nt-pager-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .nt-page-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--md-border);
+    background: var(--md-card);
+    color: var(--md-text);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .nt-page-btn:hover {
+    border-color: var(--md-green);
+    color: var(--md-green-dark);
+  }
+
+  @media (max-width: 520px) {
+    .nt-title {
+      font-size: 1.35rem;
+    }
+
+    .nt-row {
+      padding: 12px 14px;
+      gap: 10px;
     }
   }
 </style>
 {% endblock %}
 
 {% block member_content %}
-<div class="notice-hero">
-  <h1 class="h4 mb-1">Notifications</h1>
-  <p class="mb-0 text-muted">Clear updates about your events, competitions, teams, timetable, points and membership appear here.</p>
-</div>
-
-<div class="notice-summary">
-  <div class="notice-summary-card">
-    <div class="text-muted small text-uppercase">New notifications</div>
-    <div class="fs-4 fw-bold">{{ unread_count }}</div>
+<div class="nt-page">
+  <div class="nt-head">
+    <div>
+      <div class="nt-crumb">
+        <a href="{{ url_for('member.dashboard') }}">Member</a>
+        <span>/</span>
+        <span>Notifications</span>
+      </div>
+      <h1 class="nt-title">Notifications</h1>
+    </div>
+    {% if unread_count > 0 %}
+    <form method="POST" action="{{ url_for('member_activities.notifications_read_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="nt-mark">
+        <i class="fas fa-check-double"></i> Mark all as read
+      </button>
+    </form>
+    {% endif %}
   </div>
-</div>
 
-<div class="notice-toolbar">
-  <div class="text-muted small">Open a notification to read it. It leaves this list after you read it.</div>
-  {% if unread_count > 0 %}
-  <form method="POST" action="{{ url_for('member_activities.notifications_read_all') }}" class="d-inline">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit" class="admin-btn admin-btn-outline admin-btn-sm">
-      <i class="fas fa-check-double"></i> Mark all as read
-    </button>
-  </form>
+  <div class="nt-tabs">
+    <a href="{{ url_for('member_activities.notifications', filter='all') }}" class="nt-tab {{ 'active' if notification_filter != 'unread' }}">All ({{ total_count }})</a>
+    <a href="{{ url_for('member_activities.notifications', filter='unread') }}" class="nt-tab {{ 'active' if notification_filter == 'unread' }}">Unread ({{ unread_count }})</a>
+  </div>
+
+  {% if notifications %}
+  <div class="nt-list">
+    {% for item in notifications %}
+    <div class="nt-row {{ 'is-read' if item.is_read else '' }}">
+      <span class="nt-icon"><i class="fas fa-bell"></i></span>
+      <div class="nt-main">
+        <div class="nt-row-title">
+          <a href="{{ url_for('member_activities.notification_detail', notification_id=item.id) }}">{{ item.title }}</a>
+          {% if not item.is_read %}<span class="nt-dot" aria-label="Unread"></span>{% endif %}
+        </div>
+        <p class="nt-row-body">{{ (item.message[:180] ~ ('...' if item.message|length > 180 else ''))|urlize(target='_blank')|safe }}</p>
+        <div class="nt-meta">
+          <span class="nt-pill">{{ item.display_category or 'Club notice' }}</span>
+          <span class="nt-date">{{ item.created_at.strftime('%d %b %Y') }}</span>
+        </div>
+      </div>
+      <i class="fas fa-chevron-right nt-chev"></i>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="nt-pager">
+    <span>Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+    <div class="nt-pager-btns">
+      {% if pagination.has_prev %}
+      <a href="{{ url_for('member_activities.notifications', filter=notification_filter, page=pagination.prev_num) }}" class="nt-page-btn">Prev</a>
+      {% endif %}
+      {% if pagination.has_next %}
+      <a href="{{ url_for('member_activities.notifications', filter=notification_filter, page=pagination.next_num) }}" class="nt-page-btn">Next</a>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="nt-empty">
+    <i class="fas fa-bell-slash"></i>
+    {% if notification_filter == 'unread' %}
+    <strong>No unread notifications</strong>
+    <span>You have read all your notifications. New updates will appear here.</span>
+    {% else %}
+    <strong>No notifications yet</strong>
+    <span>Updates about events, competitions, teams, timetable and membership will appear here.</span>
+    {% endif %}
+  </div>
   {% endif %}
 </div>
-
-{% if notifications %}
-<div class="notice-grid">
-  {% for item in notifications %}
-  <div class="notice-card unread">
-    <div class="d-flex justify-content-between align-items-start gap-2">
-      <div class="notice-card-title"><a href="{{ url_for('member_activities.notification_detail', notification_id=item.id) }}" style="color:inherit;text-decoration:none;">{{ item.title }}</a></div>
-      <span class="admin-badge admin-badge-primary">New</span>
-    </div>
-    <div class="notice-stats">
-      <span class="admin-badge admin-badge-secondary">{{ item.display_category or 'Club notice' }}</span>
-      <span class="text-muted small">{{ item.created_at.strftime('%b %d, %Y %H:%M') }}</span>
-    </div>
-    <div class="notice-card-body">{{ (item.message[:180] ~ ('...' if item.message|length > 180 else ''))|urlize(target='_blank')|safe }}</div>
-    <a href="{{ url_for('member_activities.notification_detail', notification_id=item.id) }}" class="admin-btn admin-btn-outline">
-      <i class="fas fa-arrow-right"></i> Open
-    </a>
-  </div>
-  {% endfor %}
-</div>
-
-<div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
-  <div class="text-muted small">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</div>
-  <div class="d-flex gap-2">
-    {% if pagination.has_prev %}
-    <a href="{{ url_for('member_activities.notifications', page=pagination.prev_num) }}" class="admin-btn admin-btn-outline admin-btn-sm">Prev</a>
-    {% endif %}
-    {% if pagination.has_next %}
-    <a href="{{ url_for('member_activities.notifications', page=pagination.next_num) }}" class="admin-btn admin-btn-outline admin-btn-sm">Next</a>
-    {% endif %}
-  </div>
-</div>
-{% else %}
-<div class="notice-empty">
-  <i class="fas fa-bell-slash mb-2" style="font-size:2rem;color:var(--primary-color);opacity:0.7;"></i>
-  <div class="fw-semibold mb-1">No new notifications</div>
-  <div>You have read all your notifications. New updates about events, competitions, teams, timetable and membership will appear here.</div>
-</div>
-{% endif %}
 {% endblock %}

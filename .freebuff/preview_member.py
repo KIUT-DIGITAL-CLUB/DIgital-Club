@@ -21,7 +21,7 @@ from flask import redirect, url_for
 from flask_login import login_user
 
 from app import create_app, db
-from app.models import Member, MembershipPayment, RewardTransaction, User
+from app.models import Member, MemberNotification, MembershipPayment, NotificationBatch, RewardTransaction, User
 
 app = create_app()
 
@@ -62,6 +62,34 @@ with app.app_context():
         reason="Preview points",
         admin_id=admin.id,
     ))
+    db.session.commit()
+
+    samples = [
+        ("Competition result published", "Your submission for Weekly Challenge 05 was ranked #2. 80 points were awarded.", False, 0),
+        ("Session room changed", "Week 06 - React Fundamentals will now meet in Computer Lab 2 instead of the Tech Lab.", False, 1),
+        ("Membership valid through 31 December", "Your 2026 membership payment has been recorded. Your digital ID remains active.", True, 3),
+        ("Team request approved", "Byte Builders accepted your request to join the team.", True, 6),
+        ("Warmup quiz published", "React Fundamentals Warmup is now available. Closes on 22 November at 18:00.", True, 9),
+    ]
+    for title, message, is_read, days_ago in samples:
+        batch = NotificationBatch(
+            sender_user_id=admin.id,
+            title=title,
+            message=message,
+            audience_type='group',
+            recipient_count=1,
+        )
+        db.session.add(batch)
+        db.session.flush()
+        db.session.add(MemberNotification(
+            batch_id=batch.id,
+            member_id=member.id,
+            title=title,
+            message=message,
+            is_read=is_read,
+            read_at=datetime.utcnow() if is_read else None,
+            created_at=datetime.utcnow() - timedelta(days=days_ago),
+        ))
     db.session.commit()
 
     member_user_id = member_user.id
