@@ -1019,17 +1019,65 @@ def event_rsvp(event_id):
 def sessions_timetable():
     week = _latest_published_session_week()
     sessions_by_day = []
+    sessions_flat = []
     if week:
         sessions = week.sessions.order_by(SessionSchedule.session_date.asc(), SessionSchedule.start_time.asc()).all()
+        sessions_flat = sessions
         day_map = {}
         for session in sessions:
             day_map.setdefault(session.session_date, []).append(session)
         sessions_by_day = sorted(day_map.items(), key=lambda item: item[0])
+
+    leaderboard_top = []
+    my_points = 0
+    my_rank = None
+    ranked_count = 0
+    if current_user.member:
+        try:
+            point_rows = db.session.query(
+                Member.id,
+                Member.full_name,
+                db.func.coalesce(db.func.sum(RewardTransaction.points), 0).label('points')
+            ).join(User, User.id == Member.user_id).outerjoin(
+                RewardTransaction,
+                RewardTransaction.member_id == Member.id
+            ).filter(
+                User.is_approved == True
+            ).group_by(Member.id, Member.full_name).order_by(db.desc('points')).all()
+            ranked_count = len(point_rows)
+            for idx, (mid, full_name, pts) in enumerate(point_rows, start=1):
+                if idx <= 4:
+                    leaderboard_top.append({'rank': idx, 'name': full_name, 'points': int(pts or 0)})
+                if mid == current_user.member.id:
+                    my_rank = idx
+                    my_points = int(pts or 0)
+        except SQLAlchemyError:
+            db.session.rollback()
+
+    now = datetime.now()
+    up_next = []
+    next_session = None
+    for s in sessions_flat:
+        if datetime.combine(s.session_date, s.start_time) >= now:
+            if next_session is None:
+                next_session = s
+            if len(up_next) < 3:
+                up_next.append(s)
+
+    instructor_ids = {s.instructor_user_id for s in sessions_flat}
     return render_template(
         'member/sessions_timetable.html',
         week=week,
         sessions_by_day=sessions_by_day,
-        now=datetime.now(),
+        sessions_flat=sessions_flat,
+        up_next=up_next,
+        next_session=next_session,
+        instructor_count=len(instructor_ids),
+        leaderboard_top=leaderboard_top,
+        my_points=my_points,
+        my_rank=my_rank,
+        ranked_count=ranked_count,
+        now=now,
         datetime=datetime,
     )
 

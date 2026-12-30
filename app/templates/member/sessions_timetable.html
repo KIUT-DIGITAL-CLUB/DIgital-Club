@@ -1,717 +1,1104 @@
 {% extends "member/member_base.html" %}
 
-{% block title %}Timetable - Digital Club{% endblock %}
-{% block page_title %}Sessions{% endblock %}
-{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Sessions</span>{% endblock %}
+{% block title %}Learning hub - Digital Club{% endblock %}
+{% block page_title %}Learning hub{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Learning hub</span>{% endblock %}
 
 {% block extra_head %}
 {{ super() }}
 <style>
-    /* Timetable Specific Styles */
-    .timetable-header {
-        background: var(--gradient-secondary);
-        border-radius: var(--border-radius-md);
-        padding: 1.5rem;
-        margin-bottom: 2rem;
-        border: 1px solid var(--border-color);
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .timetable-header::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: var(--gradient-primary);
-    }
-    
-    .week-navigation {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 1rem;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-    
-    .week-display {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-    
-    .week-badge {
-        background: var(--surface-1);
-        border: 1px solid var(--border-color);
-        border-radius: var(--border-radius-md);
-        padding: 0.5rem 1rem;
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: var(--primary-color);
-        font-family: 'Fira Code', monospace;
-    }
-    
-    .week-date-range {
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-    }
-    
-    .navigation-controls {
-        display: flex;
-        gap: 0.5rem;
-    }
-    
-    .day-navigation {
-        display: flex;
-        gap: 0.5rem;
-        margin-top: 1rem;
-        overflow-x: auto;
-        padding-bottom: 0.5rem;
-    }
-    
-    .day-nav-button {
+    .lh-page {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        padding: 0.75rem 1rem;
-        background: var(--surface-1);
-        border: 1px solid var(--border-color);
-        border-radius: var(--border-radius-md);
-        text-decoration: none;
-        color: var(--text-secondary);
-        transition: all 0.2s ease;
-        min-width: 80px;
-    }
-    
-    .day-nav-button:hover {
-        background: var(--surface-2);
-        color: var(--primary-color);
-        border-color: var(--primary-color);
-    }
-    
-    .day-nav-button.active {
-        background: var(--gradient-primary);
-        color: var(--bg-primary);
-        border-color: transparent;
-    }
-    
-    .day-nav-day {
-        font-size: 1.1rem;
-        font-weight: 700;
-        margin-bottom: 0.25rem;
-    }
-    
-    .day-nav-date {
-        font-size: 0.8rem;
-        opacity: 0.8;
+        gap: 16px;
+        font-family: 'Inter', sans-serif;
+        color: var(--md-text);
     }
 
-    .session-tabs {
+    /* Hero */
+    .lh-hero {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--md-border);
+        overflow: hidden;
+    }
+
+    .lh-crumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        color: var(--md-text-soft);
+        margin-bottom: 6px;
+    }
+
+    .lh-crumb a {
+        color: var(--md-green);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .lh-crumb a:hover {
+        text-decoration: underline;
+    }
+
+    .lh-title {
+        margin: 0;
+        font-size: 1.65rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--md-green-dark) !important;
+    }
+
+    .lh-sub {
+        margin: 4px 0 0;
+        font-size: 0.78rem;
+        color: var(--md-text-soft);
+    }
+
+    .lh-hero-side {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .lh-wave {
+        display: block;
+        width: 190px;
+        height: 54px;
+    }
+
+    .lh-hero-btn {
         display: inline-flex;
-        gap: 0.5rem;
-        margin: 0.75rem 0 0.25rem;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 10px;
+        background: var(--md-green);
+        color: #fff !important;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background 0.2s ease;
+    }
+
+    .lh-hero-btn:hover {
+        background: var(--md-green-dark);
+    }
+
+    /* Tabs */
+    .lh-tabs {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--md-border);
+    }
+
+    .lh-tab {
+        position: relative;
+        padding: 6px 0 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--md-text-soft);
+        text-decoration: none;
+    }
+
+    .lh-tab:hover {
+        color: var(--md-green-dark);
+    }
+
+    .lh-tab.active {
+        color: var(--md-green-dark);
+    }
+
+    .lh-tab.active::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--md-green);
+    }
+
+    /* Stats */
+    .lh-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: var(--md-card);
+        border: 1px solid var(--md-border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .lh-stat {
+        padding: 14px 16px;
+        border-right: 1px solid var(--md-border);
+    }
+
+    .lh-stat:last-child {
+        border-right: none;
+    }
+
+    .lh-stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .lh-stat-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--md-text-soft);
+    }
+
+    .lh-stat-top i {
+        font-size: 0.75rem;
+        color: var(--md-green);
+    }
+
+    .lh-stat-value {
+        display: block;
+        font-size: 1.45rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: var(--md-green-dark);
+    }
+
+    .lh-stat-note {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.68rem;
+        color: var(--md-text-soft);
+    }
+
+    /* Main grid */
+    .lh-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+    }
+
+    .lh-col {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .lh-block-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .lh-block-title {
+        margin: 0;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--md-green-dark);
+    }
+
+    .lh-block-sub {
+        margin: 2px 0 0;
+        font-size: 0.72rem;
+        color: var(--md-text-soft);
+    }
+
+    .lh-block-link {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--md-green);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .lh-block-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Next session card */
+    .lh-continue {
+        background: var(--md-card);
+        border: 1px solid var(--md-border);
+        border-radius: 14px;
+        padding: 16px 18px;
+    }
+
+    .lh-continue-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
         flex-wrap: wrap;
     }
 
-    .session-tab {
+    .lh-continue-cat {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--md-green);
+        margin-bottom: 4px;
+    }
+
+    .lh-continue-topic {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--md-text);
+    }
+
+    .lh-continue-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+        font-size: 0.74rem;
+        color: var(--md-text-soft);
+    }
+
+    .lh-continue-meta span {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.45rem 0.8rem;
-        border-radius: 999px;
-        border: 1px solid var(--border-color);
+        gap: 6px;
+    }
+
+    .lh-continue-meta i {
+        color: var(--md-green);
+        font-size: 0.72rem;
+    }
+
+    .lh-continue-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .lh-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 9px;
+        border: 1px solid var(--md-green);
+        background: var(--md-green);
+        color: #fff !important;
+        font-size: 0.75rem;
+        font-weight: 600;
         text-decoration: none;
-        color: var(--text-secondary);
-        font-size: 0.8rem;
-        transition: all 0.2s ease;
-        background: var(--surface-1);
+        white-space: nowrap;
+        transition: background 0.2s ease;
     }
 
-    .session-tab:hover {
-        color: var(--primary-color);
-        border-color: var(--primary-color);
+    .lh-btn:hover {
+        background: var(--md-green-dark);
     }
 
-    .session-tab.active {
-        background: var(--gradient-primary);
-        color: var(--bg-primary);
-        border-color: transparent;
-        font-weight: 600;
+    .lh-btn-outline {
+        background: var(--md-card);
+        color: var(--md-green-dark) !important;
+        border-color: var(--md-border);
     }
-    
-    .timetable-grid {
-        display: grid;
-        gap: 1.5rem;
+
+    .lh-btn-outline:hover {
+        background: var(--md-green-soft);
+        border-color: var(--md-green);
     }
-    
-    .day-card {
-        background: var(--card-bg);
-        border: 1px solid var(--border-color);
-        border-radius: var(--border-radius-md);
+
+    .lh-continue-note {
+        margin: 10px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--md-border);
+        font-size: 0.72rem;
+        color: var(--md-text-soft);
+    }
+
+    /* Week list */
+    .lh-list {
+        background: var(--md-card);
+        border: 1px solid var(--md-border);
+        border-radius: 14px;
         overflow: hidden;
-        transition: all 0.3s ease;
-        backdrop-filter: blur(10px);
     }
-    
-    .day-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        border-color: var(--primary-color);
-    }
-    
-    .day-card-header {
-        padding: 1.25rem 1.5rem;
-        background: var(--surface-2);
-        border-bottom: 1px solid var(--border-color);
+
+    .lh-row {
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        color: inherit;
+        text-decoration: none;
+        transition: background 0.2s ease;
     }
-    
-    .day-title {
-        font-size: 1.1rem;
+
+    .lh-row + .lh-row {
+        border-top: 1px solid var(--md-border);
+    }
+
+    .lh-row:hover {
+        background: var(--md-bg-soft);
+    }
+
+    .lh-row-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .lh-row-title {
+        font-size: 0.82rem;
         font-weight: 600;
-        color: var(--text-primary);
+        color: var(--md-text);
+    }
+
+    .lh-row-sub {
+        margin-top: 2px;
+        font-size: 0.7rem;
+        color: var(--md-text-soft);
+    }
+
+    .lh-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--md-border);
+        background: var(--md-bg-soft);
+        color: var(--md-text-soft);
+        font-size: 0.66rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .lh-pill-next {
+        background: var(--md-green-soft);
+        border-color: transparent;
+        color: var(--md-green-dark);
+    }
+
+    .lh-pill-live {
+        background: var(--md-green);
+        border-color: transparent;
+        color: #fff;
+    }
+
+    .lh-row-arrow {
+        font-size: 0.7rem;
+        color: var(--md-green);
+    }
+
+    /* Timetable day cards */
+    .lh-day {
+        background: var(--md-card);
+        border: 1px solid var(--md-border);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+
+    .lh-day-head {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 16px;
+        background: var(--md-bg-soft);
+        border-bottom: 1px solid var(--md-border);
     }
-    
-    .day-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: var(--surface-1);
+
+    .lh-day-title {
         display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--md-green-dark);
+    }
+
+    .lh-day-title small {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 500;
+        color: var(--md-text-soft);
+    }
+
+    .lh-day-icon {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: var(--primary-color);
-        font-size: 1rem;
-        border: 1px solid var(--border-color);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--md-green-soft);
+        color: var(--md-green-dark);
+        font-size: 0.78rem;
     }
-    
-    .day-session-count {
-        background: var(--surface-1);
-        border: 1px solid var(--border-color);
-        border-radius: 20px;
-        padding: 0.25rem 0.75rem;
-        font-size: 0.8rem;
-        color: var(--text-secondary);
+
+    .lh-day-count {
+        font-size: 0.7rem;
+        color: var(--md-text-soft);
+        white-space: nowrap;
     }
-    
-    .sessions-list {
-        padding: 0;
+
+    .lh-session {
+        padding: 14px 16px;
     }
-    
-    .session-card {
-        padding: 1.5rem;
-        border-bottom: 1px solid var(--border-color);
-        transition: all 0.2s ease;
+
+    .lh-session + .lh-session {
+        border-top: 1px solid var(--md-border);
     }
-    
-    .session-card:hover {
-        background: var(--surface-1);
-    }
-    
-    .session-card:last-child {
-        border-bottom: none;
-    }
-    
-    .session-header {
+
+    .lh-session-top {
         display: flex;
-        justify-content: space-between;
         align-items: flex-start;
-        margin-bottom: 1rem;
-        gap: 1rem;
+        justify-content: space-between;
+        gap: 14px;
     }
-    
-    .session-topic {
-        font-size: 1rem;
+
+    .lh-session-cat {
+        font-size: 0.68rem;
         font-weight: 600;
-        color: var(--text-primary);
-        line-height: 1.4;
-        flex: 1;
+        color: var(--md-green);
+        margin-bottom: 2px;
     }
-    
-    .session-time {
+
+    .lh-session-topic {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--md-text);
+    }
+
+    .lh-session-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 6px;
+        font-size: 0.72rem;
+        color: var(--md-text-soft);
+    }
+
+    .lh-session-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .lh-session-meta i {
+        color: var(--md-green);
+        font-size: 0.7rem;
+    }
+
+    .lh-session-side {
         display: flex;
         flex-direction: column;
         align-items: flex-end;
+        gap: 3px;
         text-align: right;
+        white-space: nowrap;
     }
-    
-    .session-start {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: var(--primary-color);
-        font-family: 'Fira Code', monospace;
+
+    .lh-session-time {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--md-green-dark);
     }
-    
-    .session-duration {
-        font-size: 0.8rem;
-        color: var(--text-muted);
+
+    .lh-session-dur {
+        font-size: 0.68rem;
+        color: var(--md-text-soft);
     }
-    
-    .session-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        margin-bottom: 1rem;
-    }
-    
-    .meta-item {
+
+    .lh-session-actions {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-    }
-    
-    .meta-item i {
-        color: var(--primary-color);
-        width: 16px;
-        opacity: 0.8;
-    }
-    
-    .session-tags {
-        display: flex;
+        gap: 8px;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
+        margin-top: 10px;
     }
-    
-    .session-tag {
-        padding: 0.35rem 0.75rem;
-        border-radius: 50px;
-        font-size: 0.75rem;
-        font-weight: 500;
-        border: 1px solid;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
+
+    .lh-session-note {
+        font-size: 0.72rem;
+        color: var(--md-text-soft);
     }
-    
-    .tag-category {
-        background: rgba(var(--particle-color), 0.1);
-        color: var(--primary-color);
-        border-color: rgba(var(--particle-color), 0.3);
+
+    /* Right column cards */
+    .lh-card {
+        background: var(--md-card);
+        border: 1px solid var(--md-border);
+        border-radius: 14px;
+        overflow: hidden;
     }
-    
-    .tag-mode {
-        background: rgba(255, 0, 255, 0.1);
-        color: var(--secondary-color);
-        border-color: rgba(255, 0, 255, 0.3);
-    }
-    
-    .tag-location {
-        background: rgba(255, 255, 0, 0.1);
-        color: var(--accent-color);
-        border-color: rgba(255, 255, 0, 0.3);
-    }
-    
-    .tag-status {
-        background: rgba(0, 255, 0, 0.1);
-        color: var(--success-color);
-        border-color: rgba(0, 255, 0, 0.3);
-    }
-    
-    .session-actions {
+
+    .lh-card-head {
         display: flex;
+        align-items: flex-start;
         justify-content: space-between;
-        align-items: center;
-        padding-top: 1rem;
-        border-top: 1px solid var(--border-color);
-        flex-wrap: wrap;
-        gap: 1rem;
+        gap: 10px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--md-border);
     }
-    
-    .join-button {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        background: var(--gradient-primary);
-        color: var(--bg-primary);
-        text-decoration: none;
-        border-radius: var(--border-radius-lg);
+
+    .lh-card-title {
+        margin: 0;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--md-green-dark);
+    }
+
+    .lh-card-sub {
+        margin: 2px 0 0;
+        font-size: 0.7rem;
+        color: var(--md-text-soft);
+    }
+
+    .lh-card-link {
+        font-size: 0.72rem;
         font-weight: 600;
-        font-size: 0.85rem;
-        transition: all 0.2s ease;
+        color: var(--md-green);
+        text-decoration: none;
+        white-space: nowrap;
     }
-    
-    .join-button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px var(--shadow-color);
+
+    .lh-card-link:hover {
+        text-decoration: underline;
     }
-    
-    .instructor-badge {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.4rem 0.8rem;
-        background: var(--surface-1);
-        border: 1px solid var(--border-color);
-        border-radius: 50px;
+
+    .lh-up-item {
+        padding: 10px 16px;
+    }
+
+    .lh-up-item + .lh-up-item {
+        border-top: 1px solid var(--md-border);
+    }
+
+    .lh-up-topic {
         font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--md-text);
     }
-    
-    .instructor-avatar {
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: var(--surface-2);
+
+    .lh-up-meta {
+        margin-top: 2px;
+        font-size: 0.7rem;
+        color: var(--md-text-soft);
+    }
+
+    .lh-up-actions {
+        margin-top: 6px;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--primary-color);
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .lh-up-actions a {
         font-size: 0.7rem;
         font-weight: 600;
-    }
-    
-    .report-button {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        background: var(--success-color);
-        color: var(--bg-primary);
+        color: var(--md-green);
         text-decoration: none;
-        border-radius: var(--border-radius-lg);
+    }
+
+    .lh-up-actions a:hover {
+        text-decoration: underline;
+    }
+
+    .lh-lb-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px;
+        font-size: 0.76rem;
+    }
+
+    .lh-lb-row + .lh-lb-row {
+        border-top: 1px solid var(--md-border);
+    }
+
+    .lh-lb-row.lh-lb-me {
+        background: var(--md-green-soft);
+    }
+
+    .lh-lb-rank {
+        width: 16px;
+        font-weight: 700;
+        color: var(--md-text-soft);
+    }
+
+    .lh-lb-name {
+        flex: 1;
+        min-width: 0;
+        color: var(--md-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .lh-lb-name em {
+        font-style: normal;
+        color: var(--md-green-dark);
         font-weight: 600;
-        font-size: 0.85rem;
-        transition: all 0.2s ease;
     }
-    
-    .report-button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0, 255, 0, 0.3);
+
+    .lh-lb-pts {
+        font-weight: 700;
+        color: var(--md-green-dark);
     }
-    
-    .empty-state {
+
+    .lh-link-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 16px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--md-green-dark);
+        text-decoration: none;
+        transition: background 0.2s ease;
+    }
+
+    .lh-link-row + .lh-link-row {
+        border-top: 1px solid var(--md-border);
+    }
+
+    .lh-link-row:hover {
+        background: var(--md-bg-soft);
+    }
+
+    .lh-link-row i {
+        font-size: 0.68rem;
+        color: var(--md-green);
+    }
+
+    .lh-empty {
+        margin: 0;
+        padding: 14px 16px;
+        font-size: 0.75rem;
+        color: var(--md-text-soft);
+    }
+
+    .lh-empty-state {
         text-align: center;
-        padding: 3rem 2rem;
-        color: var(--text-muted);
+        padding: 2.5rem 1.5rem;
+        background: var(--md-card);
+        border: 1px dashed var(--md-border);
+        border-radius: 14px;
+        color: var(--md-text-soft);
     }
-    
-    .empty-state i {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        opacity: 0.5;
-        color: var(--primary-color);
+
+    .lh-empty-state i {
+        font-size: 1.6rem;
+        color: var(--md-green);
+        opacity: 0.75;
+        margin-bottom: 0.7rem;
     }
-    
-    .empty-state h5 {
-        color: var(--text-primary);
-        margin-bottom: 0.5rem;
+
+    .lh-empty-state h5 {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--md-green-dark);
+        margin-bottom: 0.3rem;
     }
-    
-    @media (max-width: 768px) {
-        .week-navigation {
+
+    .lh-empty-state p {
+        font-size: 0.76rem;
+        margin: 0;
+    }
+
+    @media (max-width: 1000px) {
+        .lh-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .lh-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .lh-stat:nth-child(2) {
+            border-right: none;
+        }
+
+        .lh-stat:nth-child(1),
+        .lh-stat:nth-child(2) {
+            border-bottom: 1px solid var(--md-border);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .lh-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .lh-stat {
+            border-right: none;
+            border-bottom: 1px solid var(--md-border);
+        }
+
+        .lh-stat:last-child {
+            border-bottom: none;
+        }
+
+        .lh-wave {
+            display: none;
+        }
+
+        .lh-session-top {
             flex-direction: column;
-            align-items: flex-start;
         }
-        
-        .navigation-controls {
-            width: 100%;
-            justify-content: center;
-        }
-        
-        .session-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-        
-        .session-time {
+
+        .lh-session-side {
             align-items: flex-start;
             text-align: left;
-        }
-        
-        .session-actions {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-        
-        .day-navigation {
-            flex-wrap: nowrap;
-        }
-        
-        .day-nav-button {
-            min-width: 70px;
-            padding: 0.5rem 0.75rem;
         }
     }
 </style>
 {% endblock %}
 
 {% block member_content %}
-<div class="timetable-header">
-    <div class="week-navigation">
-        <div class="week-display">
-            <span class="week-badge">Week {{ week.week_number if week else 'N/A' }}</span>
-            {% if week %}
-                <span class="week-date-range">
-                    {{ week.week_start.strftime('%b %d') }} - {{ week.week_end.strftime('%b %d, %Y') }}
-                </span>
-            {% endif %}
+<div class="lh-page">
+    <header class="lh-hero">
+        <div>
+            <div class="lh-crumb">
+                <a href="{{ url_for('member.dashboard') }}">Home</a>
+                <span>/</span>
+                <span>Learning hub</span>
+            </div>
+            <h1 class="lh-title">Learning hub</h1>
+            <p class="lh-sub">
+                {{ current_user.member.full_name if current_user.member else 'Member' }}{% if current_user.member and current_user.member.course %} · {{ current_user.member.course }}{% endif %}{% if current_user.member and current_user.member.year %} · {{ current_user.member.year }}{% endif %}
+            </p>
         </div>
-        
-        <div class="navigation-controls">
-            <!-- Add week navigation buttons here if implemented -->
-            <button class="admin-btn admin-btn-outline admin-btn-sm" disabled>
-                <i class="fas fa-chevron-left"></i> Previous
-            </button>
-            <button class="admin-btn admin-btn-outline admin-btn-sm" disabled>
-                Current Week
-            </button>
-            <button class="admin-btn admin-btn-outline admin-btn-sm" disabled>
-                Next <i class="fas fa-chevron-right"></i>
-            </button>
+        <div class="lh-hero-side">
+            <svg class="lh-wave" viewBox="0 0 190 54" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 46 C 30 46, 44 12, 86 12 C 128 12, 140 40, 190 40 L 190 54 L 0 54 Z" fill="var(--md-green-soft)" />
+                <path d="M0 50 C 34 50, 48 20, 88 20 C 128 20, 144 46, 190 46 L 190 54 L 0 54 Z" fill="var(--md-green)" opacity="0.55" />
+            </svg>
+            <a href="#lh-timetable" class="lh-hero-btn">
+                Week timetable <i class="fas fa-arrow-down"></i>
+            </a>
         </div>
-    </div>
-    
-    <h5 class="mb-2">Weekly Timetable</h5>
-    <div class="session-tabs">
-        <a href="{{ url_for('member.sessions_timetable') }}" class="session-tab active"><i class="fas fa-calendar-alt"></i> Timetable</a>
-        <a href="{{ url_for('member.sessions_instructors') }}" class="session-tab"><i class="fas fa-user-tie"></i> Instructors</a>
-    </div>
-    <p class="mb-0">
-        {% if week %}
-            View and join scheduled sessions for this week. Click on a session to get more details.
-        {% else %}
-            No published timetable for the current week.
-        {% endif %}
-    </p>
-    
-    {% if week and sessions_by_day %}
-    <div class="day-navigation" id="dayNavigation">
-        {% for day, sessions in sessions_by_day %}
-        <a href="#day-{{ day.strftime('%Y-%m-%d') }}" class="day-nav-button {% if loop.first %}active{% endif %}" data-day="{{ day.strftime('%Y-%m-%d') }}">
-            <span class="day-nav-day">{{ day.strftime('%a') }}</span>
-            <span class="day-nav-date">{{ day.strftime('%d') }}</span>
-        </a>
-        {% endfor %}
-    </div>
-    {% endif %}
-</div>
+    </header>
 
-{% if week and sessions_by_day %}
-<div class="timetable-grid">
-    {% for day, sessions in sessions_by_day %}
-    <div class="day-card" id="day-{{ day.strftime('%Y-%m-%d') }}">
-        <div class="day-card-header">
-            <div class="day-title">
-                <div class="day-icon">
-                    <i class="fas fa-calendar-day"></i>
-                </div>
-                <div>
-                    {{ day.strftime('%A') }}
-                    <div class="text-muted" style="font-size: 0.85rem;">{{ day.strftime('%B %d, %Y') }}</div>
-                </div>
+    <nav class="lh-tabs" aria-label="Learning hub views">
+        <a href="{{ url_for('member.sessions_timetable') }}" class="lh-tab active">Overview</a>
+        <a href="#lh-timetable" class="lh-tab">Timetable</a>
+        <a href="{{ url_for('member.sessions_instructors') }}" class="lh-tab">Instructors</a>
+    </nav>
+
+    <div class="lh-stats">
+        <div class="lh-stat">
+            <div class="lh-stat-top">
+                <span class="lh-stat-label">Verified points</span>
+                <i class="fas fa-shield-halved"></i>
             </div>
-            <div class="day-session-count">
-                {{ sessions|length }} session{{ 's' if sessions|length != 1 else '' }}
-            </div>
+            <span class="lh-stat-value">{{ my_points }}</span>
+            <span class="lh-stat-note">From club activities</span>
         </div>
-        
-        <div class="sessions-list">
-            {% for s in sessions %}
-            <div class="session-card">
-                <div class="session-header">
-                    <h6 class="session-topic">{{ s.topic }}</h6>
-                    <div class="session-time">
-                        <span class="session-start">{{ s.start_time.strftime('%H:%M') }}</span>
-                        <span class="session-duration">{{ s.teaching_minutes }} min + {{ s.questions_minutes }} min Q&A</span>
+        <div class="lh-stat">
+            <div class="lh-stat-top">
+                <span class="lh-stat-label">Club rank</span>
+                <i class="fas fa-ranking-star"></i>
+            </div>
+            <span class="lh-stat-value">{% if my_rank %}#{{ my_rank }}{% else %}—{% endif %}</span>
+            <span class="lh-stat-note">of {{ ranked_count }} member{{ 's' if ranked_count != 1 else '' }} ranked</span>
+        </div>
+        <div class="lh-stat">
+            <div class="lh-stat-top">
+                <span class="lh-stat-label">Sessions this week</span>
+                <i class="fas fa-calendar-days"></i>
+            </div>
+            <span class="lh-stat-value">{{ sessions_flat|length }}</span>
+            <span class="lh-stat-note">
+                {% if week %}{{ week.title or 'This week' }}{% else %}No published week{% endif %}
+            </span>
+        </div>
+        <div class="lh-stat">
+            <div class="lh-stat-top">
+                <span class="lh-stat-label">Instructors</span>
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <span class="lh-stat-value">{{ instructor_count }}</span>
+            <span class="lh-stat-note">Teaching this week</span>
+        </div>
+    </div>
+
+    <div class="lh-grid">
+        <div class="lh-col">
+            <section>
+                <div class="lh-block-head">
+                    <div>
+                        <h2 class="lh-block-title">Continue with this week</h2>
+                        <p class="lh-block-sub">Your next scheduled session in the published timetable.</p>
                     </div>
+                    <a href="#lh-timetable" class="lh-block-link">Full timetable</a>
                 </div>
-                
-                <div class="session-meta">
-                    <div class="meta-item">
-                        <i class="fas fa-chalkboard-teacher"></i>
-                        <span>{{ s.instructor.member.full_name if s.instructor.member else s.instructor.email }}</span>
+
+                {% if next_session %}
+                {% set ns_start = datetime.combine(next_session.session_date, next_session.start_time) %}
+                {% set ns_end = next_session.get_end_datetime() %}
+                <div class="lh-continue">
+                    <div class="lh-continue-top">
+                        <div>
+                            <div class="lh-continue-cat">{{ next_session.category }}</div>
+                            <h3 class="lh-continue-topic">{{ next_session.topic }}</h3>
+                            <div class="lh-continue-meta">
+                                <span><i class="far fa-calendar"></i> {{ next_session.session_date.strftime('%a, %d %b %Y') }}</span>
+                                <span><i class="far fa-clock"></i> {{ next_session.start_time.strftime('%H:%M') }} – {{ ns_end.strftime('%H:%M') }}</span>
+                                <span><i class="fas fa-user-tie"></i> {{ next_session.instructor.member.full_name if next_session.instructor.member else next_session.instructor.email }}</span>
+                                <span><i class="fas fa-satellite-dish"></i> {{ next_session.mode|title }}</span>
+                                {% if next_session.location %}
+                                <span><i class="fas fa-location-dot"></i> {{ next_session.location }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="lh-continue-actions">
+                            {% if next_session.meeting_link %}
+                            <a href="{{ next_session.meeting_link }}" target="_blank" rel="noopener" class="lh-btn">
+                                <i class="fas fa-video"></i> Join
+                            </a>
+                            {% endif %}
+                            <a href="#day-{{ next_session.session_date.strftime('%Y-%m-%d') }}" class="lh-btn lh-btn-outline">
+                                View day
+                            </a>
+                        </div>
                     </div>
-                    <div class="meta-item">
-                        <i class="fas fa-clock"></i>
-                        <span>Ends at {{ s.get_end_datetime().strftime('%H:%M') }}</span>
-                    </div>
-                </div>
-                
-                <div class="session-tags">
-                    <span class="session-tag tag-category">
-                        <i class="fas fa-tag"></i>{{ s.category }}
-                    </span>
-                    <span class="session-tag tag-mode">
-                        <i class="fas fa-satellite-dish"></i>{{ s.mode|title }}
-                    </span>
-                    {% if s.location %}
-                    <span class="session-tag tag-location">
-                        <i class="fas fa-map-marker-alt"></i>{{ s.location }}
-                    </span>
-                    {% endif %}
-                    <span class="session-tag tag-status">
-                        <i class="fas fa-circle"></i>{{ s.status|title }}
-                    </span>
-                </div>
-                
-                <div class="session-actions">
-                    
-                    
-                    <div style="display: flex; gap: 0.75rem; align-items: center;">
-                        {% if s.meeting_link %}
-                        <a href="{{ s.meeting_link }}" target="_blank" class="join-button">
-                            <i class="fas fa-video"></i> Join
-                        </a>
-                        {% endif %}
-                        
-                        {% if s.instructor_user_id == current_user.id %}
-                            {% if now >= s.get_end_datetime() %}
-                                <a href="{{ url_for('member.session_report_submit', session_id=s.id) }}" class="report-button">
-                                    <i class="fas fa-clipboard-check"></i> Submit Report
-                                </a>
+                    <p class="lh-continue-note">
+                        {{ next_session.teaching_minutes }} min lesson + {{ next_session.questions_minutes }} min Q&amp;A.
+                        Status: {{ next_session.status|title }}.
+                        {% if current_user.id == next_session.instructor_user_id %}
+                            {% if now >= ns_end %}
+                                Your report can be submitted from the session card below.
                             {% else %}
-                                <span class="text-muted" style="font-size: 0.8rem;">
-                                    <i class="fas fa-clock"></i> Report opens after session
-                                </span>
+                                Report opens after the session ends.
                             {% endif %}
                         {% endif %}
+                    </p>
+                </div>
+                {% elif sessions_flat %}
+                <div class="lh-continue">
+                    <div class="lh-continue-cat">{{ sessions_flat[-1].category }}</div>
+                    <h3 class="lh-continue-topic">{{ sessions_flat[-1].topic }}</h3>
+                    <div class="lh-continue-meta">
+                        <span><i class="far fa-calendar"></i> {{ sessions_flat[-1].session_date.strftime('%a, %d %b %Y') }}</span>
+                        <span><i class="far fa-clock"></i> {{ sessions_flat[-1].start_time.strftime('%H:%M') }}</span>
+                    </div>
+                    <p class="lh-continue-note">No more sessions are scheduled later this week.</p>
+                </div>
+                {% else %}
+                <div class="lh-card">
+                    <p class="lh-empty">No sessions are published for this week yet.</p>
+                </div>
+                {% endif %}
+            </section>
+
+            <section>
+                <div class="lh-block-head">
+                    <div>
+                        <h2 class="lh-block-title">Your week</h2>
+                        <p class="lh-block-sub">
+                            {{ sessions_flat|length }} session{{ 's' if sessions_flat|length != 1 else '' }}{% if week %} in {{ week.title or 'this week' }}{% endif %}.
+                        </p>
                     </div>
                 </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% endfor %}
-</div>
-{% else %}
-<div class="admin-card">
-    <div class="admin-card-body">
-        <div class="empty-state">
-            <i class="fas fa-calendar-times"></i>
-            <h5>No Sessions Scheduled</h5>
-            <p class="mb-0">There are no sessions published for this week yet.<br>Check back soon for updates!</p>
-        </div>
-    </div>
-</div>
-{% endif %}
+                {% if sessions_by_day %}
+                <div class="lh-list">
+                    {% for day, sessions in sessions_by_day %}
+                        {% for s in sessions %}
+                        {% set s_start = datetime.combine(s.session_date, s.start_time) %}
+                        {% set s_end = s.get_end_datetime() %}
+                        <a class="lh-row" href="#day-{{ day.strftime('%Y-%m-%d') }}">
+                            <div class="lh-row-main">
+                                <div class="lh-row-title">{{ s.topic }}</div>
+                                <div class="lh-row-sub">
+                                    {{ day.strftime('%a, %d %b') }} · {{ s.start_time.strftime('%H:%M') }} – {{ s_end.strftime('%H:%M') }}
+                                    · {{ s.mode|title }}
+                                </div>
+                            </div>
+                            {% if s_start <= now and now < s_end %}
+                            <span class="lh-pill lh-pill-live">Live</span>
+                            {% elif now >= s_end %}
+                            <span class="lh-pill">Done</span>
+                            {% else %}
+                            <span class="lh-pill lh-pill-next">Scheduled</span>
+                            {% endif %}
+                            <i class="fas fa-arrow-right lh-row-arrow"></i>
+                        </a>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="lh-card">
+                    <p class="lh-empty">Sessions will appear here when the week is published.</p>
+                </div>
+                {% endif %}
+            </section>
 
-{% if week and sessions_by_day %}
-<div class="admin-card mt-4">
-    <div class="admin-card-header">
-        <h5>Quick Actions</h5>
-    </div>
-    <div class="admin-card-body">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <a href="{{ url_for('member.sessions_instructors') }}" class="admin-btn admin-btn-outline w-100">
-                    <i class="fas fa-users"></i> View All Instructors
+            <section id="lh-timetable">
+                <div class="lh-block-head">
+                    <div>
+                        <h2 class="lh-block-title">Lesson timetable</h2>
+                        <p class="lh-block-sub">
+                            {% if week %}
+                                {{ week.title or 'This week' }} · {{ week.week_start.strftime('%b %d') }} – {{ week.week_end.strftime('%b %d, %Y') }}
+                            {% else %}
+                                No published timetable for the current week.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                {% if week and sessions_by_day %}
+                    {% for day, sessions in sessions_by_day %}
+                    <div class="lh-day" id="day-{{ day.strftime('%Y-%m-%d') }}">
+                        <div class="lh-day-head">
+                            <div class="lh-day-title">
+                                <span class="lh-day-icon"><i class="fas fa-calendar-day"></i></span>
+                                <div>
+                                    {{ day.strftime('%A') }}
+                                    <small>{{ day.strftime('%B %d, %Y') }}</small>
+                                </div>
+                            </div>
+                            <span class="lh-day-count">{{ sessions|length }} session{{ 's' if sessions|length != 1 else '' }}</span>
+                        </div>
+
+                        {% for s in sessions %}
+                        {% set s_start = datetime.combine(s.session_date, s.start_time) %}
+                        {% set s_end = s.get_end_datetime() %}
+                        <div class="lh-session">
+                            <div class="lh-session-top">
+                                <div>
+                                    <div class="lh-session-cat">{{ s.category }}</div>
+                                    <h3 class="lh-session-topic">{{ s.topic }}</h3>
+                                    <div class="lh-session-meta">
+                                        <span><i class="fas fa-user-tie"></i> {{ s.instructor.member.full_name if s.instructor.member else s.instructor.email }}</span>
+                                        <span><i class="fas fa-satellite-dish"></i> {{ s.mode|title }}</span>
+                                        {% if s.location %}
+                                        <span><i class="fas fa-location-dot"></i> {{ s.location }}</span>
+                                        {% endif %}
+                                        <span><i class="far fa-clock"></i> Ends at {{ s_end.strftime('%H:%M') }}</span>
+                                    </div>
+                                </div>
+                                <div class="lh-session-side">
+                                    <span class="lh-session-time">{{ s.start_time.strftime('%H:%M') }}</span>
+                                    <span class="lh-session-dur">{{ s.teaching_minutes }} min + {{ s.questions_minutes }} min Q&amp;A</span>
+                                    {% if s_start <= now and now < s_end %}
+                                    <span class="lh-pill lh-pill-live"><i class="fas fa-circle"></i> Live now</span>
+                                    {% elif now >= s_end %}
+                                    <span class="lh-pill">Done</span>
+                                    {% else %}
+                                    <span class="lh-pill lh-pill-next">{{ s.status|title }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="lh-session-actions">
+                                {% if s.meeting_link %}
+                                <a href="{{ s.meeting_link }}" target="_blank" rel="noopener" class="lh-btn">
+                                    <i class="fas fa-video"></i> Join
+                                </a>
+                                {% endif %}
+                                {% if s.instructor_user_id == current_user.id %}
+                                    {% if now >= s_end %}
+                                    <a href="{{ url_for('member.session_report_submit', session_id=s.id) }}" class="lh-btn">
+                                        <i class="fas fa-clipboard-check"></i> Submit report
+                                    </a>
+                                    {% else %}
+                                    <span class="lh-session-note"><i class="fas fa-clock"></i> Report opens after the session</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="lh-empty-state">
+                    <i class="fas fa-calendar-times"></i>
+                    <h5>No sessions scheduled</h5>
+                    <p>There are no sessions published for this week yet. Check back soon for updates.</p>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+
+        <aside class="lh-col">
+            <div class="lh-card">
+                <div class="lh-card-head">
+                    <div>
+                        <h2 class="lh-card-title">Up next</h2>
+                        <p class="lh-card-sub">Sessions still to come this week.</p>
+                    </div>
+                </div>
+                {% if up_next %}
+                    {% for s in up_next %}
+                    <div class="lh-up-item">
+                        <div class="lh-up-topic">{{ s.topic }}</div>
+                        <div class="lh-up-meta">
+                            {{ s.session_date.strftime('%a, %d %b') }} · {{ s.start_time.strftime('%H:%M') }} – {{ s.get_end_datetime().strftime('%H:%M') }} · {{ s.mode|title }}
+                        </div>
+                        <div class="lh-up-actions">
+                            {% if s.meeting_link %}
+                            <a href="{{ s.meeting_link }}" target="_blank" rel="noopener">Join session</a>
+                            {% endif %}
+                            <a href="#day-{{ s.session_date.strftime('%Y-%m-%d') }}">Open details</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="lh-empty">No more sessions are scheduled this week.</p>
+                {% endif %}
+            </div>
+
+            <div class="lh-card">
+                <div class="lh-card-head">
+                    <div>
+                        <h2 class="lh-card-title">Club leaderboard</h2>
+                        <p class="lh-card-sub">Top members by verified points.</p>
+                    </div>
+                    <a href="{{ url_for('member.competitions_rankings') }}" class="lh-card-link">Rankings</a>
+                </div>
+                {% if leaderboard_top %}
+                    {% for row in leaderboard_top %}
+                    <div class="lh-lb-row{% if my_rank == row.rank %} lh-lb-me{% endif %}">
+                        <span class="lh-lb-rank">{{ row.rank }}</span>
+                        <span class="lh-lb-name">{{ row.name }}{% if my_rank == row.rank %} <em>(you)</em>{% endif %}</span>
+                        <span class="lh-lb-pts">{{ row.points }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="lh-empty">No ranked members yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="lh-card">
+                <div class="lh-card-head">
+                    <div>
+                        <h2 class="lh-card-title">Sessions and practice</h2>
+                    </div>
+                </div>
+                <a class="lh-link-row" href="{{ url_for('member.sessions_instructors') }}">
+                    <span>Instructors</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a class="lh-link-row" href="#lh-timetable">
+                    <span>Session timetable</span>
+                    <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
-            <div class="col-md-6">
-                <a href="{{ url_for('member.session_history') if 'session_history' in url_for.__code__.co_names else '#' }}" class="admin-btn admin-btn-outline w-100">
-                    <i class="fas fa-history"></i> Session History
-                </a>
-            </div>
-        </div>
+        </aside>
     </div>
 </div>
-{% endif %}
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    // Day navigation
-    document.querySelectorAll('.day-nav-button').forEach(button => {
-        button.addEventListener('click', (e) => {
-            e.preventDefault();
-            const targetDay = button.getAttribute('data-day');
-            
-            // Remove active class from all buttons
-            document.querySelectorAll('.day-nav-button').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            
-            // Add active class to clicked button
-            button.classList.add('active');
-            
-            // Scroll to the corresponding day card
-            const targetElement = document.getElementById(`day-${targetDay}`);
-            if (targetElement) {
-                window.scrollTo({
-                    top: targetElement.offsetTop - 100,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-    
-    // Highlight current day based on scroll position
-    const observerOptions = {
-        root: null,
-        rootMargin: '-100px 0px -80% 0px',
-        threshold: 0
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const dayId = entry.target.id.replace('day-', '');
-                document.querySelectorAll('.day-nav-button').forEach(btn => {
-                    btn.classList.remove('active');
-                    if (btn.getAttribute('data-day') === dayId) {
-                        btn.classList.add('active');
-                    }
-                });
-            }
-        });
-    }, observerOptions);
-    
-    // Observe all day cards
-    document.querySelectorAll('.day-card').forEach(card => {
-        observer.observe(card);
-    });
-    
-    // Add live clock to current sessions
-    function updateLiveClocks() {
-        document.querySelectorAll('.session-card').forEach(card => {
-            const sessionTime = card.querySelector('.session-start').textContent;
-            const sessionDate = card.closest('.day-card').id.replace('day-', '');
-            
-            // Parse the full datetime
-            const sessionDateTime = new Date(`${sessionDate}T${sessionTime}:00`);
-            const now = new Date();
-            
-            // Add live indicator if session is currently happening
-            if (now >= sessionDateTime && now <= new Date(sessionDateTime.getTime() + (parseInt('{{ s.teaching_minutes + s.questions_minutes if s else 90 }}') * 60000))) {
-                const timeIndicator = document.createElement('div');
-                timeIndicator.className = 'live-indicator';
-                timeIndicator.innerHTML = `
-                    <span style="display: flex; align-items: center; gap: 0.5rem; color: var(--success-color); font-size: 0.8rem; font-weight: 600;">
-                        <i class="fas fa-circle" style="animation: pulse 1.5s infinite;"></i>
-                        Live Now
-                    </span>
-                `;
-                const header = card.querySelector('.session-header');
-                if (!card.querySelector('.live-indicator')) {
-                    header.appendChild(timeIndicator);
-                }
-            }
-        });
-    }
-    
-    // Update clocks every minute
-    updateLiveClocks();
-    setInterval(updateLiveClocks, 60000);
-</script>
-<style>
-    @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.5; }
-    }
-    
-    .live-indicator {
-        margin-left: auto;
-    }
-</style>
 {% endblock %}

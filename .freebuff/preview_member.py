@@ -21,7 +21,7 @@ from flask import redirect, url_for
 from flask_login import login_user
 
 from app import create_app, db
-from app.models import Member, MemberNotification, MembershipPayment, NotificationBatch, RewardTransaction, User
+from app.models import Member, MemberNotification, MembershipPayment, NotificationBatch, RewardTransaction, SessionSchedule, SessionWeek, User
 
 app = create_app()
 
@@ -82,6 +82,43 @@ with app.app_context():
         ))
 
     today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    week = SessionWeek(
+        title="Week 01",
+        week_start=week_start,
+        week_end=week_start + timedelta(days=6),
+        status="published",
+        published_at=datetime.utcnow(),
+        published_by=admin.id,
+    )
+    db.session.add(week)
+    db.session.flush()
+    session_samples = [
+        (week_start, "10:00", "Introduction to Frontend Basics", "Web Development", "online", "https://meet.example.com/frontend", None, "completed"),
+        (week_start + timedelta(days=1), "14:00", "HTML and CSS Layouts", "Web Development", "physical", None, "Computer Lab 2", "completed"),
+        (today, "23:00", "JavaScript Fundamentals", "Programming", "online", "https://meet.example.com/js", None, "scheduled"),
+        (today + timedelta(days=1), "14:00", "React Components", "Programming", "physical", None, "Tech Lab", "scheduled"),
+        (today + timedelta(days=3), "10:00", "Introduction to Computer Networking", "Networking", "online", "https://meet.example.com/net", None, "scheduled"),
+    ]
+    for sess_date, start_time, topic, category, mode, link, location, status in session_samples:
+        hour, minute = (int(part) for part in start_time.split(":"))
+        db.session.add(SessionSchedule(
+            week_id=week.id,
+            session_date=sess_date,
+            day_of_week=sess_date.weekday(),
+            start_time=datetime.strptime(start_time, "%H:%M").time(),
+            topic=topic,
+            category=category,
+            mode=mode,
+            meeting_link=link,
+            location=location,
+            teaching_minutes=60,
+            questions_minutes=15,
+            instructor_user_id=admin.id,
+            status=status,
+            created_by=admin.id,
+        ))
+
     db.session.add(MembershipPayment(
         member_id=member.id,
         amount=10000,
