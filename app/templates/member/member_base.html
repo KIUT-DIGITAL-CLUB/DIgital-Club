@@ -34,7 +34,7 @@
                 <span class="member-nav-label">Learning Hub</span>
             </a>
 
-            <a href="{{ url_for('member.events') }}" class="member-nav-item {% if request.endpoint in ['member.events', 'member.event_rsvp'] %}active{% endif %}">
+            <a href="{{ url_for('member_activities.activities') }}" class="member-nav-item {% if request.endpoint in ['member_activities.activities', 'member.events', 'member.event_rsvp'] %}active{% endif %}">
                 <i class="fas fa-wave-square"></i>
                 <span class="member-nav-label">Activities</span>
             </a>
@@ -117,7 +117,7 @@
                         <span class="theme-label d-none">Light</span>
                     </button>
 
-                    <a href="{{ url_for('member.notifications') }}" class="member-icon-btn" title="Notifications" aria-label="Notifications">
+                    <a href="{{ url_for('member_activities.notifications') }}" class="member-icon-btn" title="Notifications" aria-label="Notifications">
                         <i class="fas fa-bell"></i>
                         {% if unread_member_notifications > 0 %}
                         <span class="member-icon-badge">{{ unread_member_notifications }}</span>

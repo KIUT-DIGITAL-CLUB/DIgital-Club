@@ -125,6 +125,7 @@
       </div>
       <div class="admin-card-body">
         <form method="POST" action="{{ url_for('admin.notifications_send') }}" id="notification_form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label class="form-label">Audience</label>
             <div class="d-flex flex-wrap gap-3">

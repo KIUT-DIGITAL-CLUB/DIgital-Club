@@ -5,46 +5,105 @@
 {% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Dashboard</span>{% endblock %}
 
 {% block admin_content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h2 class="h5 mb-0">Dashboard</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.notifications') }}" class="admin-btn admin-btn-outline admin-btn-sm">
+            <i class="fas fa-paper-plane"></i> Send message
+        </a>
+        <a href="{{ url_for('admin.add_event') }}" class="admin-btn admin-btn-primary admin-btn-sm">
+            <i class="fas fa-calendar-plus"></i> New event
+        </a>
+    </div>
+</div>
+
+{% if registration_approval_mode == 'auto' %}
+<div class="admin-card mb-4">
+    <div class="admin-card-body">
+        <div class="d-flex align-items-center">
+            <div class="admin-alert-icon warning">
+                <i class="fas fa-circle-info"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h5 class="mb-1">Registration is automatic</h5>
+                <p class="mb-0">New student accounts are active immediately and can sign in without approval. Deactivate an account to block access.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('admin.users') }}" class="admin-btn admin-btn-primary admin-btn-sm">Manage accounts</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 <!-- Statistics Cards -->
 <div class="admin-stats-grid">
-    <div class="admin-stat-card primary">
+    <a href="{{ url_for('admin.members') }}" class="admin-stat-card primary" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-users"></i>
         </div>
         <h3 class="admin-stat-value">{{ total_members }}</h3>
         <p class="admin-stat-label">Total Members</p>
-    </div>
+    </a>
 
-    <div class="admin-stat-card info">
+    <a href="{{ url_for('admin.users') }}" class="admin-stat-card info" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-user-check"></i>
         </div>
         <h3 class="admin-stat-value">{{ daily_active_users }}</h3>
         <p class="admin-stat-label">Active Today</p>
-    </div>
+    </a>
     
-    <div class="admin-stat-card warning">
+    <a href="{{ url_for('admin.users') }}" class="admin-stat-card warning" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-clock"></i>
         </div>
         <h3 class="admin-stat-value">{{ pending_approvals }}</h3>
         <p class="admin-stat-label">Pending Approvals</p>
-    </div>
+    </a>
     
-    <div class="admin-stat-card success">
+    <a href="{{ url_for('admin.events') }}" class="admin-stat-card success" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-calendar"></i>
         </div>
         <h3 class="admin-stat-value">{{ upcoming_events }}</h3>
         <p class="admin-stat-label">Upcoming Events</p>
-    </div>
+    </a>
     
-    <div class="admin-stat-card info">
+    <a href="{{ url_for('admin.newsletter') }}" class="admin-stat-card info" style="text-decoration:none;">
         <div class="admin-stat-icon">
             <i class="fas fa-envelope"></i>
         </div>
         <h3 class="admin-stat-value">{{ newsletter_subscribers }}</h3>
         <p class="admin-stat-label">Newsletter Subscribers</p>
+    </a>
+</div>
+
+<!-- Club at a glance -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h5><i class="fas fa-chart-pie"></i> Club at a glance</h5>
+    </div>
+    <div class="admin-card-body">
+        <ul class="list-unstyled mb-2">
+            <li class="d-flex justify-content-between py-1">
+                <a href="{{ url_for('admin.users') }}">Accounts without access</a>
+                <span>{{ accounts_without_access }}</span>
+            </li>
+            <li class="d-flex justify-content-between py-1">
+                <a href="{{ url_for('admin.users') }}">Accounts awaiting approval</a>
+                <span>{{ pending_approvals }}</span>
+            </li>
+            <li class="d-flex justify-content-between py-1">
+                <a href="{{ url_for('admin.events') }}">Upcoming events</a>
+                <span>{{ upcoming_events }}</span>
+            </li>
+            <li class="d-flex justify-content-between py-1">
+                <a href="{{ url_for('admin.newsletter') }}">Active newsletter subscribers</a>
+                <span>{{ newsletter_subscribers }}</span>
+            </li>
+        </ul>
+        <a href="{{ url_for('admin.members') }}" class="admin-btn admin-btn-outline admin-btn-sm">Open member directory</a>
     </div>
 </div>
 
@@ -220,6 +279,30 @@
                 {% endif %}
             </div>
         </div>
+    </div>
+</div>
+
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h5><i class="fas fa-user-plus"></i> Recent sign-ups</h5>
+        <span class="text-muted small">Newest accounts</span>
+    </div>
+    <div class="admin-card-body">
+        {% if recent_signups %}
+        <ul class="list-unstyled mb-0">
+            {% for u in recent_signups %}
+            <li class="d-flex justify-content-between align-items-center py-1">
+                <div>
+                    <div class="fw-semibold">{{ u.member.full_name if u.member else u.email }}</div>
+                    <small class="text-muted">{{ u.email }}</small>
+                </div>
+                <small class="text-muted">{{ u.created_at.strftime('%d %b %Y') }}</small>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mb-0">No sign-ups yet.</p>
+        {% endif %}
     </div>
 </div>
 

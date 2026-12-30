@@ -50,8 +50,7 @@ def about():
 @main_bp.route('/leaders')
 def leaders():
     try:
-        from sqlalchemy.orm import joinedload
-        leaders = Leader.query.options(joinedload(Leader.user).joinedload(User.member)).order_by(Leader.display_order.asc()).all()
+        leaders = Leader.query.order_by(Leader.display_order.asc()).all()
         active_elections = Election.query.filter(
             ~Election.status.in_(['draft', 'cancelled', 'archived'])
         ).order_by(Election.created_at.desc()).limit(3).all()
@@ -104,8 +103,8 @@ def alumni():
         year_filter = request.args.get('year', '')
         
         # Query only alumni members
-        query = Member.query.join(Member.user).filter(
-            Member.user.has(is_approved=True),
+        query = Member.query.join(User, Member.user_id == User.id).filter(
+            User.is_approved == True,
             Member.status == 'alumni'
         )
         
@@ -195,8 +194,8 @@ def students():
         year_filter = request.args.get('year', '')
         
         # Query only student members
-        query = Member.query.join(Member.user).filter(
-            Member.user.has(is_approved=True),
+        query = Member.query.join(User, Member.user_id == User.id).filter(
+            User.is_approved == True,
             Member.status == 'student'
         )
         
@@ -417,7 +416,9 @@ def newsletter_subscribe():
             return jsonify({'success': False, 'message': 'Already subscribed to newsletter'})
         
         # Add new subscription
-        subscription = Newsletter(email=email, phone=phone)
+        subscription = Newsletter()
+        subscription.email = email
+        subscription.phone = phone
         db.session.add(subscription)
         db.session.commit()
         
@@ -549,26 +550,25 @@ def event_rsvp(event_id):
             return redirect(url_for('main.events'))
         
         # Try to link with member if exists
-        member = Member.query.join(Member.user).filter(Member.user.has(email=email)).first()
+        member = Member.query.join(User, Member.user_id == User.id).filter(User.email == email).first()
         
         # Create RSVP with linked member when available.
-        rsvp = RSVP(
-            event_id=event_id,
-            member_id=member.id if member else None,
-            full_name=full_name,
-            email=email,
-            phone=phone,
-            course=course,
-            year=year,
-            attendee_type=attendee_type,
-            study_field=study_field if attendee_type == 'student' else None,
-            study_year=study_year if attendee_type == 'student' else None,
-            non_student_role=non_student_role if attendee_type == 'non_student' else None,
-            dietary_requirements=dietary_requirements,
-            emergency_contact=emergency_contact,
-            emergency_phone=emergency_phone,
-            additional_notes=additional_notes
-        )
+        rsvp = RSVP()
+        rsvp.event_id = event_id
+        rsvp.member_id = member.id if member else None
+        rsvp.full_name = full_name
+        rsvp.email = email
+        rsvp.phone = phone
+        rsvp.course = course
+        rsvp.year = year
+        rsvp.attendee_type = attendee_type
+        rsvp.study_field = study_field if attendee_type == 'student' else None
+        rsvp.study_year = study_year if attendee_type == 'student' else None
+        rsvp.non_student_role = non_student_role if attendee_type == 'non_student' else None
+        rsvp.dietary_requirements = dietary_requirements
+        rsvp.emergency_contact = emergency_contact
+        rsvp.emergency_phone = emergency_phone
+        rsvp.additional_notes = additional_notes
         
         db.session.add(rsvp)
         db.session.commit()
@@ -579,4 +579,3 @@ def event_rsvp(event_id):
     return render_template('rsvp_form.html', event=event, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
 
 ## RSVP status page removed. Use flash notifications on events listing instead.
-
